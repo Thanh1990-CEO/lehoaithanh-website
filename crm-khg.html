@@ -2568,7 +2568,7 @@ async function openAccess(p){
   const baseOf=k=>{const t=TABS.find(x=>x[0]===k);return t&&[p.role,...extra].some(r=>t[2].includes(r))};
   modal(`<h3>🔐 Tài khoản & phân quyền · ${esc(p.full_name)}</h3>
    <div class="subtabs" id="at"><button data-s="acc" class="on">Tài khoản đăng nhập</button>${admin?'<button data-s="perm">Phân quyền</button>':''}</div>
-   <div id="acc">
+   <div id="acc"><div id="aInfo" style="margin-bottom:10px"></div>
     <div class="form"><label>Đăng nhập bằng<select id="alog"><option value="phone">Số điện thoại (${esc(p.phone||'chưa có')})</option><option value="email" ${p.email&&p.role!=='tai_xe'?'selected':''}>Email</option></select></label>
      <label>Email<input id="aem" type="email" value="${esc(p.email||'')}" placeholder="ten@congty.vn"></label>
      <label>Mật khẩu tạm<input id="apw" placeholder="Để trống: hệ thống tự tạo"></label></div>
@@ -2583,7 +2583,7 @@ async function openAccess(p){
     <div class="tw" style="max-height:46vh"><table class="pm"><thead><tr><th>Mục</th><th>Vai trò hiện có quyền?</th><th class="c">Theo vai trò</th><th class="c">Không</th><th class="c">Chỉ xem</th><th class="c">Toàn quyền</th></tr></thead><tbody>${MODS.map(([k,l])=>`<tr><td><b>${esc(l)}</b></td><td>${baseOf(k)?'<span class="pill green">có</span>':'<span class="pill">không</span>'}</td>${['','none','view','edit'].map(v=>`<td class="c"><input type="radio" name="pm-${k}" value="${v}" ${(perms[k]||'')===v?'checked':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="acts" style="justify-content:flex-start"><button class="btn" data-preset="view">Tất cả: chỉ xem</button><button class="btn" data-preset="">Tất cả: theo vai trò</button><span class="sp"></span><button class="btn p" id="psave">Lưu phân quyền</button></div></div>`:''}
    <div class="acts"><span class="sp"></span><button class="btn" id="aclose">Đóng</button></div>`);
-  $('#aclose').onclick=closeModal;
+  $('#aclose').onclick=closeModal;if(p.user_id)appAccBox($('#aInfo'),p);
   $$('#at button').forEach(b=>b.onclick=()=>{$$('#at button').forEach(x=>x.classList.toggle('on',x===b));$('#acc').classList.toggle('hidden',b.dataset.s!=='acc');$('#perm')?.classList.toggle('hidden',b.dataset.s!=='perm')});
   const shareBox=r=>{$('#aout').innerHTML=`<div class="card" style="margin-top:12px"><b>✅ ${p.user_id?'Đã cấp lại':'Đã tạo'} tài khoản – gửi cho ${esc(p.full_name)}:</b><div class="share" id="stx" style="margin-top:8px">${esc(r.share)}</div>
      <div class="acts" style="justify-content:flex-start"><button class="btn p" id="scp">📋 Sao chép</button><a class="btn" target="_blank" rel="noopener" href="https://zalo.me/${esc((p.phone||'').replace(/\\D/g,''))}">Zalo</a><a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(r.url)}&text=${encodeURIComponent(r.share)}">Telegram</a><a class="btn" href="sms:${esc(p.phone||'')}?body=${encodeURIComponent(r.share)}">SMS</a><button class="btn" id="ssh">Chia sẻ…</button></div></div>`;
@@ -5178,6 +5178,37 @@ function hrCss(){if(document.getElementById('hrdCss'))return;const s=document.cr
 .hrd{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px}.hrs{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;display:flex;flex-direction:column;gap:6px}.hrs.miss{border-color:#FCA5A5;background:#FFF7F7}.hrs .t{font-size:12.5px;font-weight:700}
 .hrs .th{display:flex;gap:5px;flex-wrap:wrap;min-height:54px;align-items:center}.hrs .th img{width:64px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}.hrs .fic{width:64px;height:54px;border-radius:6px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#374151;text-decoration:none}.hrs label.btn{align-self:flex-start;cursor:pointer}`;document.head.appendChild(s)}
 {const of=E.people.onForm;E.people.onForm=(frm,row)=>{of&&of(frm,row);hrCss();const box=document.createElement('div');box.className='hrdw';frm.appendChild(box);hrDocsBox(box,row)}}
+// ===== v95: Tài khoản app Nhận Hàng Nhanh ngay trong hồ sơ nhân sự (tự cấp khi tạo mới, xem lại link – tên đăng nhập – mật khẩu tạm) =====
+function accShareHTML(p,r){const ph=String(p.phone||'').replace(/\D/g,'');
+  return `<div class="share" style="margin-top:8px">${esc(r.share)}</div><div class="acts" style="justify-content:flex-start;flex-wrap:wrap">
+   <button type="button" class="btn p" data-ac="cp">📋 Sao chép gửi nhân sự</button>${ph?`<a class="btn" target="_blank" rel="noopener" href="https://zalo.me/${esc(ph)}">Zalo</a><a class="btn" href="sms:${esc(ph)}?body=${encodeURIComponent(r.share)}">SMS</a>`:''}<button type="button" class="btn" data-ac="sh">Chia sẻ…</button></div>`}
+function accShareBind(host,r){const cp=host.querySelector('[data-ac="cp"]');if(cp)cp.onclick=()=>copyText(r.share,'Đã sao chép link app, tên đăng nhập và mật khẩu');
+  const sh=host.querySelector('[data-ac="sh"]');if(sh)sh.onclick=()=>navigator.share?navigator.share({title:'Tài khoản app KHG',text:r.share}).catch(()=>{}):copyText(r.share)}
+async function appAccBox(host,p){
+  host.innerHTML='<div class="sub">Đang tải tài khoản app…</div>';
+  const r=await kh({action:'account_info',person_id:p.id});
+  if(r.error){host.innerHTML=`<div class="sub">${esc(r.error)}</div>`;return}
+  if(r.hidden){host.innerHTML='<div class="sub">Tài khoản nhân sự văn phòng – chỉ quản trị xem được.</div>';return}
+  const issue=async(btn)=>{if(!p.phone)return toast('Nhập số điện thoại cho nhân sự trước');btn.disabled=true;const x=await kh({action:'account',person_id:p.id,login:'phone',must_change:true});btn.disabled=false;if(x.error)return toast(x.error);delete REF.people;toast('Đã cấp tài khoản app');appAccBox(host,p)};
+  if(!r.has){host.innerHTML=`<div class="sub">Chưa cấp tài khoản app. Bấm để hệ thống tự tạo tên đăng nhập (SĐT ${esc(p.phone||'—')}) và mật khẩu tạm.</div><div class="acts" style="justify-content:flex-start"><button type="button" class="btn p" data-ac="new">📱 Cấp tài khoản app Nhận Hàng Nhanh</button></div>`;
+    host.querySelector('[data-ac="new"]').onclick=e=>issue(e.target);return}
+  host.innerHTML=`<table class="t" style="width:100%;font-size:14px"><tr><td style="width:34%;color:var(--mut)">App</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url.replace('https://',''))}</a></td></tr>
+    <tr><td style="color:var(--mut)">Tên đăng nhập</td><td><b>${esc(r.login)}</b></td></tr>
+    <tr><td style="color:var(--mut)">Mật khẩu</td><td>${r.password?`<b style="font-family:ui-monospace,Consolas,monospace">${esc(r.password)}</b> <span class="pill amber">tạm – chưa đổi</span>`:r.changed?'<span class="pill green">Nhân sự đã đổi mật khẩu riêng</span>':'<span class="pill">Không lưu – bấm Cấp lại để tạo mật khẩu tạm mới</span>'}</td></tr>
+    <tr><td style="color:var(--mut)">Trạng thái</td><td>${r.banned?'<span class="pill red">Đang khóa</span>':'<span class="pill green">Đang hoạt động</span>'} · ${r.last_sign_in_at?'Đăng nhập gần nhất '+esc(new Date(r.last_sign_in_at).toLocaleString('vi-VN')):'Chưa đăng nhập lần nào'}</td></tr></table>
+   ${accShareHTML(p,r)}<div class="acts" style="justify-content:flex-start"><button type="button" class="btn" data-ac="re">🔄 Cấp lại mật khẩu tạm</button></div>`;
+  accShareBind(host,r);host.querySelector('[data-ac="re"]').onclick=e=>{if(confirm('Tạo mật khẩu tạm mới cho '+p.full_name+'? Mật khẩu cũ sẽ không dùng được nữa.'))issue(e.target)}}
+{const of=E.people.onForm;E.people.onForm=(frm,row)=>{of&&of(frm,row);const box=document.createElement('div');box.className='card';box.style.cssText='margin-top:12px;border:1px solid #BFE3CF;background:#F4FBF7';
+  box.innerHTML=`<b>📱 Tài khoản app Nhận Hàng Nhanh</b><div class="sub" style="margin:2px 0 8px">Nhân sự dùng app để nhận đơn điều phối giao, cập nhật chuyến, chấm công, xem lương. Đăng nhập bằng số điện thoại + mật khẩu tạm, lần đầu app yêu cầu đổi mật khẩu.</div><div id="aaB"></div>`;frm.appendChild(box);
+  const host=box.querySelector('#aaB');
+  if(row)appAccBox(host,row);else{host.innerHTML='<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="aaAuto" checked> Tự động cấp tài khoản app khi lưu nhân sự mới (tên đăng nhập = số điện thoại, mật khẩu tạm tự tạo)</label>'}}}
+{const a0=E.people.afterSave;E.people.afterSave=async(r,row)=>{if(a0)await a0(r,row);
+  const cb=document.getElementById('aaAuto');if(row||!cb||!cb.checked||!r||!r.id)return;
+  if(!r.phone){setTimeout(()=>toast('Chưa có số điện thoại – chưa cấp được tài khoản app. Bổ sung SĐT rồi mở lại hồ sơ để cấp.',6000),500);return}
+  const x=await kh({action:'account',person_id:r.id,login:'phone',must_change:true});delete REF.people;
+  setTimeout(()=>{if(x.error)return toast('Chưa cấp được tài khoản app: '+x.error,6000);
+    modal(`<h3>✅ Đã tạo nhân sự & cấp tài khoản app</h3><p class="sub">Gửi cho <b>${esc(r.full_name)}</b> để cài app Nhận Hàng Nhanh lên điện thoại. Xem lại bất cứ lúc nào trong hồ sơ nhân sự → mục Tài khoản app.</p><div id="aaS"></div><div class="acts"><span class="sp"></span><button class="btn" id="aaX">Xong</button></div>`);
+    const h=$('#aaS');h.innerHTML=accShareHTML(r,x);accShareBind(h,x);$('#aaX').onclick=closeModal},450)}}
 // bảng kiểm hồ sơ giấy tờ toàn bộ nhân sự
 async function hrDocsMatrix(h){hrCss();const [{data:P},{data:F}]=await Promise.all([sb.from('khg_people').select('id,full_name,role,emp_code,employment_status,active').eq('active',true).order('full_name'),sb.from('khg_files').select('id,entity_id,doc_type,note,mime,file_path').eq('entity_type','person')]);
   const L=(P||[]).filter(p=>!['ung_vien'].includes(p.employment_status)||true);const by={};(F||[]).forEach(f=>{const i=hrSlotOf(f);(by[f.entity_id]=by[f.entity_id]||{})[i]=1});
