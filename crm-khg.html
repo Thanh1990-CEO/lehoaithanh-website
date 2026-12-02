@@ -3331,6 +3331,54 @@ function extAccount(kind,r){
       <div class="acts" style="justify-content:flex-start"><button class="btn p" id="exCp">📋 Sao chép</button><a class="btn" target="_blank" rel="noopener" href="https://zalo.me/${esc(String(r.phone||'').replace(/\D/g,''))}">Mở Zalo</a></div><p class="sub">Mật khẩu chỉ hiện một lần. Quên thì cấp lại.</p></div>`;
     $('#exCp').onclick=()=>copyText(res.share,'Đã sao chép thông tin đăng nhập')};
 }
+// ---- Duyệt nhanh & cấp tài khoản app Nhận Hàng Nhanh cho đối tác xe ----
+async function partnerQuick(preIds){
+  const {data:P0,error}=await sb.from('khg_partners').select('id,code,name,short_name,phone,login_phone,status,user_id,rep_name').is('archived_at',null).not('status','in','(tu_choi,ngung)').order('status').order('name');
+  if(error)return toast(error.message);const P=P0||[];const adm=isAdmin();
+  const {data:OC}=await sb.from('khg_orders').select('partner_id').not('partner_id','is',null).is('archived_at',null).limit(5000);const cnt={};(OC||[]).forEach(o=>cnt[o.partner_id]=(cnt[o.partner_id]||0)+1);
+  const dg=s=>{let d=String(s||'').replace(/\D/g,'');if(d.startsWith('84'))d='0'+d.slice(2);return d};
+  const pre=new Set(preIds&&preIds.length?preIds:P.filter(x=>!x.user_id||x.status==='cho_duyet').map(x=>x.id));
+  const stp={cho_duyet:['Chờ duyệt','amber'],dang_hop_tac:['Đang hợp tác','green'],tam_dung:['Tạm dừng','']};
+  modal(`<h3>⚡ Duyệt nhanh & cấp tài khoản đối tác</h3><p class="sub">Tick đối tác → bấm một nút: ${adm?'duyệt sang <b>Đang hợp tác</b> và ':''}cấp tên đăng nhập (số điện thoại) + mật khẩu app <b>Nhận Hàng Nhanh</b>. Đối tác đăng nhập là theo dõi được đơn, chuyến, doanh thu – chi phí và đối soát với KHG. Số điện thoại đăng nhập sửa được ngay trong bảng (ví dụ công ty chỉ có số bàn thì nhập số di động của người phụ trách).</p>
+   <div class="bar" style="gap:6px;flex-wrap:wrap"><input id="pqQ" placeholder="Tìm tên, mã, SĐT…" style="max-width:220px"><button class="btn s" id="pqA">Chọn tất cả</button><button class="btn s" id="pqN">Chọn chưa có tài khoản</button><button class="btn s" id="pqW">Chọn chờ duyệt</button><button class="btn s" id="pqZ">Bỏ chọn</button></div>
+   <div class="tw" style="max-height:48vh"><table><thead><tr><th></th><th>Mã</th><th>Đối tác</th><th>Trạng thái</th><th>SĐT liên hệ</th><th>SĐT đăng nhập app</th><th>Tài khoản</th><th class="n">Đơn</th></tr></thead><tbody id="pqB"></tbody></table></div>
+   <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:10px;align-items:center">${adm?'<label class="sub" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="pqAp" checked> Duyệt sang Đang hợp tác (đối tác chờ duyệt)</label>':''}
+    <label class="sub" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="pqMc" checked> Bắt đổi mật khẩu khi đăng nhập lần đầu</label>
+    <label class="sub" style="margin:0">Mật khẩu chung <input id="pqPw" placeholder="Để trống: mỗi đối tác 1 mật khẩu riêng" style="width:230px"></label></div>
+   <div id="pqOut"></div><div class="acts"><span class="sp"></span><button class="btn" id="pqX">Đóng</button><button class="btn p" id="pqGo">⚡ Duyệt & cấp tài khoản</button></div>`,true);
+  const sel=new Set(pre),lp={};P.forEach(x=>lp[x.id]=dg(x.login_phone||x.phone));
+  const cntBtn=()=>{$('#pqGo').textContent=`⚡ Duyệt & cấp tài khoản (${sel.size})`};
+  const draw=()=>{const q=($('#pqQ').value||'').toLowerCase();
+    $('#pqB').innerHTML=P.filter(x=>!q||[x.code,x.name,x.short_name,x.phone,x.login_phone,x.rep_name].join(' ').toLowerCase().includes(q)).map(x=>{const s=stp[x.status]||[x.status,''];const bad=lp[x.id].length<9||lp[x.id].length>11;
+      return `<tr><td><input type="checkbox" data-c="${x.id}" ${sel.has(x.id)?'checked':''}></td><td>${esc(x.code||'')}</td><td><b>${esc(x.short_name||x.name)}</b>${x.short_name?`<br><small class="sub" style="margin:0">${esc(x.name)}</small>`:''}</td><td><span class="pill ${s[1]}">${esc(s[0])}</span></td><td>${esc(x.phone||'')}</td>
+        <td><input data-l="${x.id}" value="${esc(lp[x.id])}" inputmode="numeric" style="width:130px;${bad?'border-color:#B91C1C':''}"></td><td>${x.user_id?'<span class="pill green">Đã có</span>':'<span class="pill">Chưa có</span>'}</td><td class="n">${cnt[x.id]||0}</td></tr>`}).join('')||'<tr><td colspan="8" class="sub">Không có đối tác</td></tr>';
+    $('#pqB').querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.c):sel.delete(c.dataset.c);cntBtn()});
+    $('#pqB').querySelectorAll('[data-l]').forEach(i=>i.oninput=()=>{lp[i.dataset.l]=dg(i.value)});cntBtn()};
+  $('#pqQ').oninput=draw;$('#pqX').onclick=closeModal;
+  $('#pqA').onclick=()=>{P.forEach(x=>sel.add(x.id));draw()};$('#pqZ').onclick=()=>{sel.clear();draw()};
+  $('#pqN').onclick=()=>{sel.clear();P.filter(x=>!x.user_id).forEach(x=>sel.add(x.id));draw()};$('#pqW').onclick=()=>{sel.clear();P.filter(x=>x.status==='cho_duyet').forEach(x=>sel.add(x.id));draw()};
+  draw();
+  $('#pqGo').onclick=async()=>{const ids=P.filter(x=>sel.has(x.id));if(!ids.length)return toast('Tick chọn đối tác');
+    const badP=ids.filter(x=>lp[x.id].length<9||lp[x.id].length>11);if(badP.length)return toast('SĐT đăng nhập chưa hợp lệ: '+badP.map(x=>x.short_name||x.name).join(', '));
+    const dup={};ids.forEach(x=>(dup[lp[x.id]]=dup[lp[x.id]]||[]).push(x.short_name||x.name));const d2=Object.entries(dup).filter(([,v])=>v.length>1);if(d2.length)return toast('Trùng SĐT đăng nhập: '+d2.map(([k,v])=>k+' ('+v.join(', ')+')').join('; '));
+    const pw=$('#pqPw').value.trim();if(pw&&pw.length<6)return toast('Mật khẩu tối thiểu 6 ký tự');
+    const doAp=adm&&$('#pqAp')&&$('#pqAp').checked;
+    if(!confirm(`Cấp tài khoản app Nhận Hàng Nhanh cho ${ids.length} đối tác?${doAp?' Đối tác chờ duyệt sẽ chuyển sang Đang hợp tác.':''}\nĐối tác đã có tài khoản sẽ được đổi sang mật khẩu mới.`))return;
+    const b=$('#pqGo');b.disabled=true;const out=[];
+    for(let i=0;i<ids.length;i++){const x=ids[i];b.textContent=`Đang xử lý ${i+1}/${ids.length}…`;const r={x,ok:false,msg:''};
+      try{if(doAp&&x.status!=='dang_hop_tac'){const {error:e}=await sb.rpc('khg_partner_approve',{p_partner:x.id,p_note:'Duyệt nhanh'});if(e)throw e;r.approved=true}
+        const res=await kh({action:'ext_account',kind:'partner',id:x.id,login_phone:lp[x.id],password:pw||undefined,must_change:$('#pqMc').checked});if(res.error)throw new Error(res.error);Object.assign(r,res,{ok:true})}catch(e){r.msg=e.message||String(e)}
+      out.push(r)}
+    b.disabled=false;const okL=out.filter(r=>r.ok);
+    const all=okL.map(r=>r.share).join('\n\n————————\n\n');
+    $('#pqOut').innerHTML=`<div class="card" style="margin-top:12px"><b>✅ Đã cấp ${okL.length}/${out.length} tài khoản${okL.some(r=>r.approved)?' · đã duyệt '+okL.filter(r=>r.approved).length+' đối tác':''}</b>
+      <div class="tw" style="max-height:34vh;margin-top:8px"><table><thead><tr><th>Đối tác</th><th>Tên đăng nhập</th><th>Mật khẩu tạm</th><th></th></tr></thead><tbody>${out.map((r,i)=>r.ok?`<tr><td>${esc(r.x.short_name||r.x.name)}</td><td><b>${esc(r.login)}</b></td><td><b>${esc(r.password)}</b></td><td><button class="btn s" data-cp="${i}">📋 Sao chép</button> <a class="btn s" target="_blank" rel="noopener" href="https://zalo.me/${esc(r.login)}">Zalo</a></td></tr>`:`<tr><td>${esc(r.x.short_name||r.x.name)}</td><td colspan="3" style="color:#B91C1C">${esc(r.msg)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="acts" style="justify-content:flex-start">${okL.length?'<button class="btn p" id="pqAll">📋 Sao chép tất cả</button>':''}</div><p class="sub">Mật khẩu chỉ hiện lần này – sao chép gửi đối tác qua Zalo. Quên thì cấp lại.</p></div>`;
+    $('#pqOut').querySelectorAll('[data-cp]').forEach(c=>c.onclick=()=>copyText(out[+c.dataset.cp].share,'Đã sao chép thông tin đăng nhập'));
+    const ca=$('#pqAll');if(ca)ca.onclick=()=>copyText(all,'Đã sao chép thông tin '+okL.length+' tài khoản');
+    for(const r of okL){const x=P.find(p=>p.id===r.x.id);if(x){x.user_id=x.user_id||'1';if(r.approved)x.status='dang_hop_tac';x.login_phone=r.login}}sel.clear();draw()};
+}
+
 // ===================== Đối tác xe liên kết & Fast Driver =====================
 Object.assign(O,{
   partner_kind:{ca_nhan:'Cá nhân chủ xe',ho_kd:'Hộ kinh doanh',doanh_nghiep:'Doanh nghiệp',hop_tac_xa:'Hợp tác xã'},
@@ -3499,11 +3547,12 @@ VIEWS.partners=async m=>{
    <div class="kpi ${c(st,x=>['gui_doi_tac','doi_tac_xac_nhan','khieu_nai'].includes(x.status))?'hot':''}"><div class="l">Đối soát chờ thanh toán</div><div class="v">${fmtM((st||[]).filter(x=>['doi_tac_xac_nhan','gui_doi_tac','khieu_nai'].includes(x.status)).reduce((a,x)=>a+Number(x.net||0),0))}</div><div class="h">${c(st,x=>x.status==='khieu_nai')} khiếu nại</div></div>`;
   const h=m.querySelector('#h');
   const subs={
-    dt:()=>renderList('partners',h,{newDefaults:{source:'khg_moi',owner_id:ME?.id},
-      rowActions:r=>(RO?'':(['cho_duyet','tam_dung','tu_choi','ngung'].includes(r.status)?`<button class="btn s" data-act="ok" data-id="${r.id}">🔎 Xét duyệt hồ sơ</button>`:'')+(r.status==='cho_duyet'?`<button class="btn s" data-act="no" data-id="${r.id}">✕ Từ chối</button>`:'')+(r.status==='dang_hop_tac'?`<button class="btn s" data-act="pause" data-id="${r.id}">⏸ Tạm dừng</button>`:''))+`<button class="btn s" data-act="inv" data-id="${r.id}" title="Sao chép tin mời cài app gửi đối tác">📲 Mời cài app</button>`+(RO?'':`<button class="btn s" data-act="pw" data-id="${r.id}" title="Cấp mật khẩu đăng nhập app">🔑 Mật khẩu</button>`),
+    dt:()=>renderList('partners',h,{extraBtns:RO?'':'<button class="btn p" id="pQk">⚡ Duyệt nhanh & cấp tài khoản</button>',bind:(host)=>{const q=host.querySelector('#pQk');if(q)q.onclick=()=>partnerQuick()},newDefaults:{source:'khg_moi',owner_id:ME?.id},
+      rowActions:r=>(RO?'':(['cho_duyet','tam_dung','tu_choi','ngung'].includes(r.status)?`<button class="btn s" data-act="ok" data-id="${r.id}">🔎 Xét duyệt hồ sơ</button>`:'')+(r.status==='cho_duyet'?`<button class="btn s" data-act="no" data-id="${r.id}">✕ Từ chối</button>`:'')+(r.status==='dang_hop_tac'?`<button class="btn s" data-act="pause" data-id="${r.id}">⏸ Tạm dừng</button>`:''))+`<button class="btn s" data-act="inv" data-id="${r.id}" title="Sao chép tin mời cài app gửi đối tác">📲 Mời cài app</button>`+(RO?'':`<button class="btn s" data-act="qk" data-id="${r.id}" title="Duyệt và cấp tài khoản app trong 1 bước">⚡ Duyệt nhanh</button>`)+(RO?'':`<button class="btn s" data-act="pw" data-id="${r.id}" title="Cấp mật khẩu đăng nhập app">🔑 Mật khẩu</button>`),
       onActs:async(a,id,r)=>{
         if(a==='pw')return extAccount('partner',r);
-        if(a==='inv')return copyText(`Chào ${r.rep_name||r.name}, KIM HOÀNG GIA gửi link app Đối tác KHG: ${appUrl('doi-tac.html','?sdt='+encodeURIComponent(r.phone||''))}\nĐăng ký bằng SĐT ${r.phone} để nhận đơn, cập nhật chuyến và xem đối soát. Hotline 0399 831 228.`,'Đã sao chép tin mời – gửi qua Zalo/SMS');
+        if(a==='qk')return partnerQuick([id]);
+        if(a==='inv')return copyText(`Chào ${r.rep_name||r.name}, KIM HOÀNG GIA gửi link app Nhận Hàng Nhanh (đối tác KHG): ${appUrl('nhan-hang-nhanh.html','?sdt='+encodeURIComponent(String(r.login_phone||r.phone||'').replace(/\D/g,'')))}\nĐăng nhập bằng SĐT ${r.login_phone||r.phone} và mật khẩu KHG cấp để nhận đơn, cập nhật chuyến, xem doanh thu – chi phí và đối soát. Hotline 0399 831 228.`,'Đã sao chép tin mời – gửi qua Zalo/SMS');
         let up=null;
         if(a==='ok')return kycReview('partner',id);
         if(a==='no'||a==='pause'){const why=prompt(a==='no'?'Lý do từ chối (đối tác xem được):':'Lý do tạm dừng (đối tác xem được):');if(why===null)return;up={status:a==='no'?'tu_choi':'tam_dung',reject_reason:why||null}}
