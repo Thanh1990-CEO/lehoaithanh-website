@@ -92,7 +92,7 @@ label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:1px solid #D1D5DB;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px}.chips button.on{border-color:var(--o);color:var(--o);background:var(--ol)}
 .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#eee}
 .hero{background:linear-gradient(160deg,#12A087,var(--o));height:200px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
-.hero svg{position:absolute;bottom:-4px;left:0;width:100%}
+.hero>svg{position:absolute;bottom:-4px;left:0;width:100%}.hero .hlg svg{position:static;display:block;width:46px;height:46px;flex:none}
 .logo{width:52px;height:52px;border-radius:14px;background:var(--o);display:flex;align-items:center;justify-content:center}
 .cd{font-variant-numeric:tabular-nums}
 .done-ic{width:84px;height:84px;border-radius:50%;background:#ECFDF3;color:var(--g);display:flex;align-items:center;justify-content:center;font-size:44px;margin:30px auto 10px}
@@ -259,8 +259,8 @@ function authView(step,phone){
   const ph=phone||normPhone(qs('sdt')||qs('u'));const reg=step==='reg';
   $('#main').innerHTML=`<div style="margin:-10px">
    <div class="hero" style="background:linear-gradient(150deg,#0A6E5C,#064E43)"><svg viewBox="0 0 400 200" style="height:100%"><g opacity=".25" fill="none" stroke="#fff" stroke-width="2"><path d="M-10 160 C80 160 90 70 190 80 S320 20 420 40" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="330" cy="40" r="46"/><circle cx="330" cy="40" r="80"/></g><circle cx="190" cy="80" r="7" fill="#FFB020"/><circle cx="60" cy="150" r="6" fill="#fff"/></svg>
-     <div style="position:absolute;left:18px;top:calc(22px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;color:#fff">${LOGO(46)}<div><b style="font-size:20px">Nhận Hàng <span style="color:#FFB020">Nhanh</span></b><div style="font-size:12px;opacity:.85">Đối tác vận tải liên kết · KHG</div></div></div></div>
-   <div style="padding:20px 18px"><h2 style="font-size:24px;margin:0 0 4px">${reg?'Đăng ký đối tác xe':'Nhận Hàng Nhanh xin chào'}</h2><div class="mut">${reg?'Chỉ cần thông tin cơ bản và số điện thoại. Nhân viên KHG sẽ liên hệ để thỏa thuận và ký hợp đồng hợp tác.':'Ứng dụng nhận đơn chung cho đối tác nhà xe liên kết và tài xế, nhân viên Kim Hoàng Gia – đăng nhập bằng số điện thoại.'}</div>
+     <div style="position:absolute;left:18px;top:calc(22px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;color:#fff"><span class="hlg">${LOGO(46)}</span><div><b style="font-size:20px">Nhận Hàng <span style="color:#FFB020">Nhanh</span></b><div style="font-size:12px;opacity:.85">Đối tác vận tải · Kim Hoàng Gia</div></div></div></div>
+   <div style="padding:20px 18px"><h2 style="font-size:24px;margin:0 0 4px">${reg?'Đăng ký đối tác xe':'Nhận Hàng Nhanh xin chào'}</h2><div class="mut">${reg?'Chỉ cần thông tin cơ bản và số điện thoại. Nhân viên KHG sẽ liên hệ để thỏa thuận và ký hợp đồng hợp tác.':'Ứng dụng nhận đơn dành cho đối tác vận tải của Kim Hoàng Gia – đăng nhập bằng số điện thoại và mật khẩu KHG cấp.'}</div>
    <div class="tabs full" style="margin-top:14px;border-bottom:1px solid var(--line)"><button data-m="ph" class="${reg?'':'on'}">Đăng nhập</button><button data-m="reg" class="${reg?'on':''}">Đăng ký mới</button></div>
    <form id="af"><input type="text" id="aHp" style="display:none" tabindex="-1" autocomplete="off">
    <input class="i" style="margin-top:14px" id="aPh" inputmode="tel" autocomplete="tel" placeholder="Số điện thoại" value="${esc(ph)}">
@@ -270,7 +270,6 @@ function authView(step,phone){
      <input class="i" style="margin-top:10px" id="aVt" placeholder="Loại xe đang có (VD: 2 xe 1,9T thùng kín, 1 xe 8T) – không bắt buộc">
      <input class="i" style="margin-top:10px" id="aAr" placeholder="Khu vực hoạt động (VD: TP.HCM, Bình Dương) – không bắt buộc">`:''}
    <button class="btn" style="margin-top:14px" id="aGo">${reg?'Đăng ký':step==='pw'?'Đăng nhập':'Tiếp tục'}</button><div id="aErr"></div></form>
-   ${reg?'':`<a class="sm" href="/tai-xe.html?login=1${ph?'&sdt='+encodeURIComponent(ph):''}" style="display:block;margin-top:12px;color:var(--o);font-weight:600">🚚 Tài xế / nhân viên KHG: đăng nhập bằng mã OTP Telegram</a>`}
    ${reg?'<p class="sm mut" style="margin-top:14px">Sau khi đăng ký: nhân viên KHG gọi điện trao đổi, thỏa thuận và ký hợp đồng hợp tác. Hồ sơ giấy tờ do KHG cập nhật. CEO KHG duyệt tài khoản là bạn nhận được đơn ngay trên app.</p>':''}
    <p class="sm mut">Cần hỗ trợ / quên mật khẩu: điều phối KHG – hotline <a href="tel:0399831228" style="color:var(--o)">0399 831 228</a>.</p></div></div>`;
   $$('#main .tabs button').forEach(b=>b.onclick=()=>authView(b.dataset.m,normPhone($('#aPh').value)));

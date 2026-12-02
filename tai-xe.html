@@ -106,7 +106,7 @@ nav.bn button em{position:absolute;top:4px;right:calc(50% - 22px);background:var
 </style></head><body>
 
 <section id="login" class="hidden">
-  <div class="brand"><div class="lg">KHG</div><div><h1>Nhận Hàng Nhanh · Tài xế KHG</h1><div class="small">Công ty TNHH Kim Hoàng Gia</div></div></div>
+  <div class="brand"><div class="lg">KHG</div><div><h1>Nhận Hàng Nhanh</h1><div class="small">Công ty TNHH Kim Hoàng Gia</div></div></div>
   <form id="lf" style="display:flex;flex-direction:column;gap:12px">
     <input class="in" id="lphone" type="tel" inputmode="tel" placeholder="Số điện thoại" autocomplete="username" required>
     <input class="in" id="lpass" type="password" placeholder="Mật khẩu do công ty cấp" autocomplete="current-password" required>
@@ -199,7 +199,7 @@ async function start(){
   const {data:p}=await sb.from('khg_people').select('*').eq('id',id).maybeSingle();ME=p;
   const {data:v}=await sb.from('khg_vehicles').select('id,plate,load_t');(v||[]).forEach(x=>VEH[x.id]=x);
   $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
-  $('#hname').textContent=ME.full_name;$('#hsub').textContent=(ME.vehicle_id&&VEH[ME.vehicle_id]?'Xe '+VEH[ME.vehicle_id].plate+' · ':'')+'Tài xế KHG';
+  $('#hname').textContent=ME.full_name;$('#hsub').textContent=(ME.vehicle_id&&VEH[ME.vehicle_id]?'Xe '+VEH[ME.vehicle_id].plate+' · ':'')+'Đối tác Nhận Hàng Nhanh';
   const drv=ME.role==='tai_xe';document.querySelectorAll('#bn [data-v="don"],#bn [data-v="vi"]').forEach(b=>b.classList.toggle('hidden',!drv));
   if(!drv){$('#bn').style.gridTemplateColumns='repeat(4,1fr)';$('#hsub').textContent=({boc_xep:'Bốc xếp',kho:'Thủ kho',dieu_phoi:'Điều phối',ke_toan:'Kế toán',kinh_doanh:'Kinh doanh',admin:'Quản trị'})[ME.role]||'Nhân viên KHG'}
   go(drv||/^#nhan\//.test(location.hash)?'don':'cong');loadNotif();subscribe();
