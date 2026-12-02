@@ -113,6 +113,14 @@ textarea.i{min-height:70px;resize:vertical}
 .install.show{display:flex}
 .hp{position:absolute;left:-5000px;width:1px;height:1px;opacity:0}
 
+/* v91: kiểm tra đơn + phiếu báo giá */
+.rv{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}.rv h4{margin:0;padding:8px 12px;background:#F8F5F4;font-size:13px;display:flex;justify-content:space-between}
+.rv .r{display:flex;gap:10px;padding:7px 12px;border-top:1px solid #F2EEED}.rv .r>span:first-child{color:var(--muted);flex:0 0 38%}.rv .r>span:last-child{flex:1;font-weight:600;word-break:break-word}
+.rv .r.bad>span:last-child{color:var(--red)}.rv .r.warn>span:last-child{color:var(--amber)}
+.rvs{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}.rvs.ok{background:#E5F4EC;color:var(--green)}.rvs.no{background:#FDECEC;color:#9B1C1C}.rvs.am{background:#FBEFE3;color:#8A4B14}.rvs ul{margin:4px 0 0;padding-left:18px}
+.qm{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.qm .bx{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:14px}.qm img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.qm .acts{margin-top:10px}.qm .acts .btn{flex:1;min-width:140px}
 /* Logo "Powered by Netlify" (Netlify tự chèn) – nâng lên trên thanh nút */#nl-badge-frame{bottom:calc(70px + env(safe-area-inset-bottom))!important}
 </style></head><body>
 <header><div class="hd">
@@ -128,7 +136,7 @@ textarea.i{min-height:70px;resize:vertical}
 
   <!-- ĐẶT XE -->
   <section id="v-book">
-    <div class="hero"><h1>Đặt xe tải chở hàng</h1><p>1 điểm lấy – nhiều điểm giao. Báo giá tạm tính ngay, điều phối KHG xác nhận và giao tài xế trong ít phút.</p>
+    <div class="hero"><h1>Đặt xe tải chở hàng</h1><p>Nhiều điểm lấy – nhiều điểm giao. Báo giá tạm tính ngay, điều phối KHG xác nhận và giao tài xế trong ít phút.</p>
       <div class="chips"><span>Xe 1 – 18 tấn</span><span>Thùng kín · thùng bạt</span><span>Thu hộ COD</span><span>Bốc xếp</span><span>Theo dõi realtime</span></div></div>
     <form id="fBook" class="grid book" autocomplete="on" novalidate>
       <div class="grid">
@@ -139,6 +147,8 @@ textarea.i{min-height:70px;resize:vertical}
             <div class="row" style="margin-top:6px"><div><label class="f">Người giao hàng tại kho</label><input class="i" id="pickContact" placeholder="Tên (không bắt buộc)"></div>
               <div><label class="f">SĐT tại điểm lấy</label><input class="i" id="pickPhone" inputmode="tel" placeholder="Số điện thoại"></div></div>
           </div>
+          <div id="picks"></div>
+          <button type="button" class="add" id="btnAddPick" style="color:var(--green);margin-bottom:10px">+ Thêm điểm lấy hàng</button>
           <div id="drops"></div>
           <button type="button" class="add" id="btnAdd">+ Thêm điểm giao</button>
           <div id="map" style="margin-top:12px"></div>
@@ -174,11 +184,17 @@ textarea.i{min-height:70px;resize:vertical}
           <label class="chk"><input type="checkbox" id="vat"><span>Xuất hóa đơn GTGT (VAT 8%)</span></label>
           <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         </div>
+
+        <div class="card" id="revCard"><h2><span class="n">5</span>Kiểm tra thông tin đơn hàng</h2>
+          <div class="note" style="margin:-4px 0 8px">Xem lại toàn bộ thông tin trước khi đặt. Mục <b style="color:var(--red)">đỏ</b> là bắt buộc, mục <b style="color:var(--amber)">cam</b> nên bổ sung để tài xế làm việc nhanh hơn.</div>
+          <div id="rev"></div>
+          <button type="button" class="btn g w" style="margin-top:10px" id="btnQuoteImg">🧾 Tạo phiếu báo giá KHG (hình ảnh)</button>
+        </div>
       </div>
 
       <div class="sticky">
         <div class="card"><h2>Báo giá tạm tính</h2>
-          <div class="sum"><div><small>Quãng đường</small><b id="sKm">–</b></div><div><small>Thời gian chạy</small><b id="sTime">–</b></div><div><small>Điểm giao</small><b id="sStops">1</b></div></div>
+          <div class="sum"><div><small>Quãng đường</small><b id="sKm">–</b></div><div><small>Thời gian chạy</small><b id="sTime">–</b></div><div><small>Điểm lấy · giao</small><b id="sStops">1 · 1</b></div></div>
           <div class="lines" id="fLines"></div>
           <div class="promo"><input class="i" id="promo" placeholder="Mã giảm giá (nếu có)" autocomplete="off"><button type="button" id="promoBtn">Áp dụng</button></div><div class="pm" id="promoMsg"></div>
           <div class="fare"><span>Tạm tính<br><small style="color:var(--muted)" id="fVatNote">chưa gồm VAT</small></span><span class="big" id="fTotal">–</span></div>
@@ -186,6 +202,7 @@ textarea.i{min-height:70px;resize:vertical}
           <div class="note">Giá đã gồm nhiên liệu, phí cầu đường và tài xế. Giá và thời gian là tạm tính; điều phối KHG xác nhận khi nhận đơn.</div>
           <div class="err hidden" id="bErr"></div>
           <button class="btn p w" style="margin-top:12px" id="btnBook" type="submit">Đặt xe ngay</button>
+          <button class="btn g w" style="margin-top:8px" id="btnQuoteImg2" type="button">🧾 Phiếu báo giá (hình) – gửi so sánh giá</button>
           <a class="btn g w" style="margin-top:8px;text-decoration:none" id="gmap" target="_blank" rel="noopener">Xem lộ trình trên Google Maps</a>
         </div>
       </div>
@@ -429,7 +446,7 @@ sb.rpc('khg_public_vehicles').then(({data})=>{if(!data||!(data.cards||[]).length
   if(!VC.find(x=>x.k===S.vc))S.vc=VC[0].k;renderVC();calc()}).catch(()=>{});
 
 // ===== Trạng thái
-const S={pick:{addr:'',lat:null,lng:null},drops:[],vc:'2t',route:null,when:'now',svc:/[?&]cau=1/.test(location.search)?'xe_cau':'xe_tai',promo:'',Q:null};
+const S={pick:{addr:'',lat:null,lng:null},picks:[],drops:[],vc:'2t',route:null,when:'now',svc:/[?&]cau=1/.test(location.search)?'xe_cau':'xe_tai',promo:'',Q:null};
 const DCOL=['#C8102E','#1C5FA8','#B5651D','#6A3FA0','#1E7A4C','#A23B72','#2B6F77','#8A6D1D'];
 
 // ===== Gợi ý địa chỉ (Photon/OSM) + định vị (Nominatim)
@@ -437,6 +454,24 @@ let acTimer=null;
 function attachAC(inp,onPick){KADDR.attach(inp,g=>{if(g)onPick({addr:g.addr,lat:g.lat,lng:g.lng});else onPick(null)});
   inp.addEventListener('blur',()=>setTimeout(async()=>{if(inp.value.trim().length>=5&&!inp._geo){const g=await KADDR.geocode(inp.value.trim());if(g&&!inp._geo)onPick({addr:inp.value.trim(),lat:g.lat,lng:g.lng,soft:true})}},250))}
 async function geocode(q){return KADDR.geocode(q)}
+
+// ===== Điểm lấy thêm (v91)
+const PCOL=['#1E7A4C','#2E8B57','#3A9D6A','#14532D','#4D7C0F','#166534','#15803D','#065F46','#047857'];
+function addPick(d={}){if(S.picks.length>=9)return toast('Tối đa 10 điểm lấy');S.picks.push({addr:d.addr||'',lat:d.lat??null,lng:d.lng??null,contact:d.contact||'',phone:d.phone||'',note:d.note||''});renderPicks();
+  setTimeout(()=>{const ins=$$('#picks .addr');ins[ins.length-1]?.focus()},30)}
+function renderPicks(){const host=$('#picks');
+  host.innerHTML=S.picks.map((d,i)=>`<div class="pt" data-i="${i}"><div class="ph"><span class="dot" style="background:${PCOL[i%PCOL.length]}"></span>Điểm lấy hàng ${i+2}<button type="button" class="x" data-del="${i}">✕ Xóa</button></div>
+    <div class="ac"><input class="i addr" data-k="addr" value="${esc(d.addr)}" placeholder="Địa chỉ lấy hàng thêm (kho, KCN…)"></div>
+    <span class="ok ${d.lat?'':'hidden'}" data-ok>✓ đã xác định vị trí</span>
+    <div class="row" style="margin-top:4px"><div><label class="f">Người giao hàng</label><input class="i" data-k="contact" value="${esc(d.contact)}"></div>
+    <div><label class="f">SĐT tại điểm lấy</label><input class="i" data-k="phone" inputmode="tel" value="${esc(d.phone)}"></div></div>
+    <label class="f">Ghi chú điểm lấy</label><input class="i" data-k="note" value="${esc(d.note)}" placeholder="Hàng lấy ở đây, giờ kho mở cửa…"></div>`).join('');
+  host.querySelectorAll('.pt').forEach(el=>{const i=+el.dataset.i;
+    el.querySelectorAll('input[data-k]').forEach(inp=>inp.addEventListener('input',()=>{S.picks[i][inp.dataset.k]=inp.value;review()}));
+    const a=el.querySelector('.addr');attachAC(a,g=>{if(g){a._geo=!g.soft;Object.assign(S.picks[i],{addr:g.addr,lat:g.lat,lng:g.lng});el.querySelector('[data-ok]').classList.remove('hidden');route()}else{a._geo=false;S.picks[i].lat=S.picks[i].lng=null;S.picks[i].addr=a.value;el.querySelector('[data-ok]').classList.add('hidden');review()}})});
+  host.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.picks.splice(+b.dataset.del,1);renderPicks();route()});
+  stopsLbl();$('#btnAddPick').classList.toggle('hidden',S.picks.length>=9)}
+function stopsLbl(){$('#sStops').textContent=(1+S.picks.length)+' · '+S.drops.length}
 
 // ===== Điểm giao
 function addDrop(d={}){S.drops.push({addr:d.addr||'',lat:d.lat??null,lng:d.lng??null,contact:d.contact||'',phone:d.phone||'',cod:d.cod||'',note:d.note||''});renderDrops();
@@ -451,11 +486,11 @@ function renderDrops(){
     <div><label class="f">Thu hộ (đ)</label><input class="i" data-k="cod" inputmode="numeric" value="${esc(d.cod)}" placeholder="0"></div></div>
     <label class="f">Ghi chú điểm giao</label><input class="i" data-k="note" value="${esc(d.note)}" placeholder="Giờ nhận, cổng số, tầng…"></div>`).join('');
   host.querySelectorAll('.pt').forEach(el=>{const i=+el.dataset.i;
-    el.querySelectorAll('input[data-k]').forEach(inp=>inp.addEventListener('input',()=>{const k=inp.dataset.k;S.drops[i][k]=k==='cod'?inp.value.replace(/\D/g,''):inp.value;if(k==='cod'){inp.value=S.drops[i].cod?(+S.drops[i].cod).toLocaleString('vi-VN'):''}}));
+    el.querySelectorAll('input[data-k]').forEach(inp=>inp.addEventListener('input',()=>{const k=inp.dataset.k;S.drops[i][k]=k==='cod'?inp.value.replace(/\D/g,''):inp.value;if(k==='cod'){inp.value=S.drops[i].cod?(+S.drops[i].cod).toLocaleString('vi-VN'):''}review()}));
     const a=el.querySelector('.addr'); attachAC(a,g=>{if(g){a._geo=!g.soft;Object.assign(S.drops[i],{addr:g.addr,lat:g.lat,lng:g.lng});el.querySelector('[data-ok]').classList.remove('hidden');route()}else{a._geo=false;S.drops[i].lat=S.drops[i].lng=null;S.drops[i].addr=a.value;el.querySelector('[data-ok]').classList.add('hidden')}});
   });
   host.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.drops.splice(+b.dataset.del,1);renderDrops();route()});
-  $('#sStops').textContent=S.drops.length; $('#btnAdd').classList.toggle('hidden',S.drops.length>=20);
+  stopsLbl(); $('#btnAdd').classList.toggle('hidden',S.drops.length>=20);review();
 }
 
 // ===== Loại xe
@@ -473,20 +508,21 @@ function initMap(){if(!window.L){$('#map').classList.add('hidden');return}map=L.
 const pin=(c,t)=>L.divIcon({className:'',html:`<div style="background:${c};color:#fff;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"><b style="transform:rotate(45deg);font-size:11px">${t}</b></div>`,iconSize:[26,26],iconAnchor:[13,26]});
 let rSeq=0;
 async function route(){
-  const pts=[S.pick,...S.drops].filter(p=>p.lat!=null);
-  if(map){layer.clearLayers(); pts.forEach((p,i)=>L.marker([p.lat,p.lng],{icon:pin(i===0?'#1E7A4C':DCOL[(i-1)%DCOL.length],i===0?'L':i)}).addTo(layer));
+  const all=[{...S.pick,_k:'L',_c:'#1E7A4C'},...S.picks.map((p,i)=>({...p,_k:'L'+(i+2),_c:PCOL[i%PCOL.length]})),...S.drops.map((p,i)=>({...p,_k:String(i+1),_c:DCOL[i%DCOL.length]}))];
+  const pts=all.filter(p=>p.lat!=null);
+  if(map){layer.clearLayers(); pts.forEach(p=>L.marker([p.lat,p.lng],{icon:pin(p._c,p._k)}).addTo(layer));
   if(pts.length) map.fitBounds(L.latLngBounds(pts.map(p=>[p.lat,p.lng])).pad(.25),{maxZoom:14});}
   gmapLink();
-  const ok=S.pick.lat!=null&&S.drops.length&&S.drops.every(d=>d.lat!=null);
+  const ok=S.pick.lat!=null&&S.picks.every(d=>d.lat!=null)&&S.drops.length&&S.drops.every(d=>d.lat!=null);
   if(!ok){S.route=null;calc();return}
   const my=++rSeq;
-  try{const coords=[S.pick,...S.drops].map(p=>`${p.lng},${p.lat}`).join(';');
+  try{const coords=[S.pick,...S.picks,...S.drops].map(p=>`${p.lng},${p.lat}`).join(';');
     const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`);const j=await r.json();if(my!==rSeq)return;
     if(j.routes&&j.routes[0]){const rt=j.routes[0];S.route={km:rt.distance/1000,min:rt.duration/60};if(map)L.geoJSON(rt.geometry,{style:{color:'#C8102E',weight:5,opacity:.8}}).addTo(layer)}
   }catch(e){S.route=null}
   calc();
 }
-function gmapLink(){const P=[S.pick,...S.drops].filter(p=>p.addr||p.lat!=null);const f=p=>p.lat!=null?`${p.lat},${p.lng}`:encodeURIComponent(p.addr);
+function gmapLink(){const P=[S.pick,...S.picks,...S.drops].filter(p=>p.addr||p.lat!=null);const f=p=>p.lat!=null?`${p.lat},${p.lng}`:encodeURIComponent(p.addr);
   const a=$('#gmap'); if(P.length<2){a.classList.add('hidden');return ''} a.classList.remove('hidden');
   const u=`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${f(P[0])}&destination=${f(P[P.length-1])}`+(P.length>2?`&waypoints=${P.slice(1,-1).map(f).join('%7C')}`:'');a.href=u;return u}
 
@@ -499,11 +535,11 @@ async function calcNow(){
   const trips=Math.max(1,+$('#trips').value||1);const v=VC.find(x=>x.k===S.vc)||VC[0];
   if(!S.route){S.Q=null;renderVC();$('#sKm').textContent='–';$('#sTime').textContent='–';const fr=S.svc==='xe_cau'?v.fromC:v.from;
     $('#fLines').innerHTML=`<div><span>${esc(S.svc==='xe_cau'?'Xe tải gắn cẩu':'Xe tải')} · ${esc(v.l.replace(/^Xe /,''))}</span><span>${fr?'từ '+vnd(fr):''}</span></div><div><span style="color:var(--muted);font-size:12.5px">Nhập điểm lấy và điểm giao để xem giá chính xác, thời gian xe đến.</span><span></span></div>`;
-    $('#fTotal').textContent=fr?'từ '+vnd(fr):'–';$('#eta').classList.add('hidden');S.fare=null;return}
+    $('#fTotal').textContent=fr?'từ '+vnd(fr):'–';$('#eta').classList.add('hidden');S.fare=null;review();return}
   const my=++qSeq;$('#fTotal').textContent='Đang tính…';
-  const p={km:S.route.km,route_min:S.route.min,svc:S.svc,code:S.vc,stops:S.drops.length,loading:$('#loading').checked,trips,promo:S.promo,
+  const p={km:S.route.km,route_min:S.route.min,svc:S.svc,code:S.vc,stops:S.drops.length+S.picks.length,loading:$('#loading').checked,trips,promo:S.promo,
     start_at:S.when==='later'&&$('#schedAt').value?new Date($('#schedAt').value).toISOString():null,access_pick:$('#accP').value,access_drop:$('#accD').value,
-    pick:{lat:S.pick.lat,lng:S.pick.lng},drops:S.drops.map(d=>({lat:d.lat,lng:d.lng}))};
+    pick:{lat:S.pick.lat,lng:S.pick.lng},drops:[...S.picks,...S.drops].map(d=>({lat:d.lat,lng:d.lng}))};
   const {data:Q,error}=await sb.rpc('khg_public_quote',{p});if(my!==qSeq)return;
   if(error||!Q||!Q.ok){$('#fTotal').textContent='–';$('#fLines').innerHTML=`<div><span style="color:var(--red)">${esc(error?'Chưa tính được giá, vui lòng thử lại':Q?.msg||'')}</span><span></span></div>`;return}
   S.Q=Q;S.vc=Q.sel.k;renderVC();const vat=$('#vat').checked,E=Q.eta||{};
@@ -516,8 +552,79 @@ async function calcNow(){
   if(E.ok){$('#eta').classList.remove('hidden');$('#eta').innerHTML=`<div class="r"><span>🚚 Xe đến lấy hàng</span><b>${hm(E.pickup_at)} – ${hm(E.pickup_to)} ${dm(E.pickup_at)}</b></div>
     <div class="r"><span>⏱️ Chạy từ điểm lấy đến điểm giao</span><b>khoảng ${dur(E.drive_min+E.rest_min+E.overnight_min)}</b></div>${E.rest_min||E.overnight_min?`<div class="r"><small>Gồm nghỉ của tài xế theo luật</small><small>${dur(E.rest_min+E.overnight_min)}</small></div>`:''}
     <div class="r"><span>📦 Giao xong dự kiến</span><b>${hm(E.done_at)} ${dm(E.done_at)}</b></div>${(E.warnings||[]).map(w=>`<div class="w">⚠ ${esc(w)}</div>`).join('')}`}
-  S.fare=Q.sel.net;S.km=Math.round(S.route.km*10)/10;S.min=E.drive_min||Math.round(S.route.min);
+  S.fare=Q.sel.net;S.km=Math.round(S.route.km*10)/10;S.min=E.drive_min||Math.round(S.route.min);review();
 }
+
+// ===== v91 · Kiểm tra thông tin đơn + Phiếu báo giá KHG dạng hình
+const ACCN={lon:'Đường lớn, xe tải vào được',kcn:'Trong KCN, cảng, kho có cổng',hem:'Hẻm, đường nhỏ, khu dân cư'};
+function qNo(){if(!S.qno){const d=new Date(),z=n=>String(n).padStart(2,'0');S.qno='BG'+String(d.getFullYear()).slice(2)+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())+Math.floor(Math.random()*90+10)}return S.qno}
+function collect(){const v=$('#vat').checked,trips=Math.max(1,+$('#trips').value||1),vc=VC.find(x=>x.k===S.vc)||VC[0]||{};
+  const pts=[{kind:'lay',n:1,addr:$('#pickAddr').value.trim(),contact:$('#pickContact').value.trim(),phone:$('#pickPhone').value.trim(),ok:S.pick.lat!=null},
+    ...S.picks.map((d,i)=>({kind:'lay',n:i+2,addr:(d.addr||'').trim(),contact:d.contact,phone:d.phone,note:d.note,ok:d.lat!=null})),
+    ...S.drops.map((d,i)=>({kind:'giao',n:i+1,addr:(d.addr||'').trim(),contact:d.contact,phone:d.phone,cod:+d.cod||0,note:d.note,ok:d.lat!=null}))];
+  return {pts,vat:v,trips,svc:S.svc,veh:(S.Q&&S.Q.ok?S.Q.sel.l:(S.svc==='xe_cau'?'Xe tải gắn cẩu ':'')+(vc.l||'')),body:$('#body').value,loading:$('#loading').checked,
+    when:S.when==='later'?($('#schedAt').value?new Date($('#schedAt').value):null):'now',cargo:$('#cargo').value.trim(),w:$('#weight').value,vol:$('#vol').value,pcs:$('#pcs').value,
+    accP:$('#accP').value,accD:$('#accD').value,note:$('#note').value.trim(),name:$('#cName').value.trim(),phone:$('#cPhone').value.trim(),company:$('#cCompany').value.trim(),email:$('#cEmail').value.trim(),
+    Q:S.Q&&S.Q.ok?S.Q:null,km:S.route?Math.round(S.route.km*10)/10:null,cod:S.drops.reduce((a,d)=>a+(+d.cod||0),0)}}
+const fmtWhen=w=>w==='now'?'Càng sớm càng tốt':w?w.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'';
+let rvT=null;function review(){clearTimeout(rvT);rvT=setTimeout(reviewNow,150)}
+function reviewNow(){const h=$('#rev');if(!h)return;const D=collect(),bad=[],warn=[];
+  D.pts.forEach(p=>{const lb=(p.kind==='lay'?'Điểm lấy ':'Điểm giao ')+p.n;if(!p.addr)bad.push(lb+': chưa nhập địa chỉ');else if(!p.ok)warn.push(lb+': chưa chọn địa chỉ từ gợi ý (chưa xác định vị trí, chưa tính được giá)');
+    if(p.addr&&!p.phone)warn.push(lb+': chưa có SĐT '+(p.kind==='lay'?'người giao hàng':'người nhận'))});
+  if(!D.name)bad.push('Người đặt: chưa nhập họ tên');if(D.phone.replace(/\D/g,'').length<9)bad.push('Người đặt: chưa nhập số điện thoại hợp lệ');
+  if(D.when===null)bad.push('Chưa chọn thời gian lấy hàng');if(!D.cargo)warn.push('Chưa ghi loại hàng hóa');if(!D.w&&!D.vol)warn.push('Chưa có khối lượng / thể tích hàng');
+  const row=(k,v,c)=>`<div class="r ${c||''}"><span>${k}</span><span>${v}</span></div>`,miss='<i>chưa nhập</i>';
+  const pt=p=>row(`${p.kind==='lay'?'🟢 Lấy':'🔴 Giao'} ${p.n}`,`${p.addr?esc(p.addr):miss}${p.addr&&!p.ok?' <small style="color:var(--amber)">(chưa định vị)</small>':''}<br><small style="font-weight:500;color:var(--ink2)">${[p.contact&&esc(p.contact),p.phone?'☎ '+esc(p.phone):'<span style="color:var(--amber)">chưa có SĐT</span>',p.cod?'Thu hộ '+vnd(p.cod):'',p.note&&esc(p.note)].filter(Boolean).join(' · ')}</small>`,!p.addr?'bad':'');
+  const Q=D.Q,tot=Q?(D.vat?Q.sel.grand:Q.sel.net):null;
+  h.innerHTML=(bad.length?`<div class="rvs no"><b>Còn thiếu ${bad.length} thông tin bắt buộc:</b><ul>${bad.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:warn.length?'':`<div class="rvs ok"><b>✓ Thông tin đã đầy đủ</b> – có thể đặt xe hoặc tạo phiếu báo giá gửi người khác.</div>`)+
+   (warn.length?`<div class="rvs am"><b>Nên bổ sung:</b><ul>${warn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+
+   `<div class="rv"><h4>Lộ trình<span>${D.pts.filter(p=>p.kind==='lay').length} lấy · ${D.pts.filter(p=>p.kind==='giao').length} giao${D.km?' · '+D.km.toLocaleString('vi-VN')+' km':''}</span></h4>${D.pts.map(pt).join('')}
+    <h4>Xe & dịch vụ</h4>${row('Loại xe',esc(D.veh||'–'))}${row('Thùng xe',esc(D.body))}${row('Số chuyến',D.trips)}${row('Bốc xếp',D.loading?'Cần KHG bố trí':'Không')}${row('Lối vào lấy / giao',esc(ACCN[D.accP]+' / '+ACCN[D.accD]))}
+    <h4>Thời gian & hàng hóa</h4>${row('Lấy hàng',D.when===null?miss:esc(fmtWhen(D.when)),D.when===null?'bad':'')}${row('Hàng hóa',D.cargo?esc(D.cargo):miss,D.cargo?'':'warn')}${row('Khối lượng · thể tích · kiện',[D.w&&D.w+' tấn',D.vol&&D.vol+' m³',D.pcs&&D.pcs+' kiện'].filter(Boolean).join(' · ')||miss,D.w||D.vol?'':'warn')}${D.note?row('Ghi chú',esc(D.note)):''}
+    <h4>Người đặt xe</h4>${row('Họ tên',D.name?esc(D.name):miss,D.name?'':'bad')}${row('Số điện thoại',D.phone?esc(D.phone):miss,D.phone.replace(/\D/g,'').length>=9?'':'bad')}${D.company?row('Công ty',esc(D.company)):''}${D.email?row('Email hóa đơn',esc(D.email)):''}${row('Hóa đơn VAT',D.vat?'Có (8%)':'Không')}
+    <h4>Báo giá tạm tính</h4>${Q?row('Cước '+esc(Q.sel.l)+(D.trips>1?' × '+D.trips+' chuyến':''),vnd(Q.sel.sub))+(Q.sel.discount?row('Mã '+esc(Q.promo.code),'−'+vnd(Q.sel.discount)):'')+(D.vat?row('VAT 8%',vnd(Q.sel.vat)):'')+row('<b>Tổng tạm tính</b>',`<b style="color:var(--red)">${vnd(tot)}</b> ${D.vat?'(đã gồm VAT)':'(chưa gồm VAT)'}`)+(D.cod?row('Tổng thu hộ COD',vnd(D.cod)):''):row('Giá','Chọn địa chỉ từ gợi ý cho tất cả điểm lấy, điểm giao để có giá','warn')}</div>`}
+
+// --- Vẽ phiếu báo giá thành hình PNG (copy / tải / chia sẻ)
+function wrapT(c,t,w){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(word=>{const tt=line?line+' '+word:word;if(c.measureText(tt).width>w&&line){out.push(line);line=word}else line=tt});out.push(line)});return out}
+function drawQuote(c,D,code,dry){const W=1080,P=56,F='"Be Vietnam Pro",Arial,sans-serif';let y=0;const f=(s,wt)=>c.font=`${wt||400} ${s}px ${F}`;
+  const txt=(t,x,yy,s,wt,col,al)=>{if(dry)return;f(s,wt);c.fillStyle=col||'#141414';c.textAlign=al||'left';c.fillText(t,x,yy)};
+  const para=(t,x,w,s,wt,col,lh)=>{f(s,wt);const L=wrapT(c,t,w);L.forEach(l=>{y+=lh||Math.round(s*1.42);txt(l,x,y,s,wt,col)});return L.length};
+  if(!dry){c.fillStyle='#fff';c.fillRect(0,0,W,c.canvas.height)}
+  // Header
+  if(!dry){c.fillStyle='#C8102E';c.fillRect(0,0,W,176);c.fillStyle='#fff';const r=18;c.beginPath();c.roundRect?c.roundRect(P,34,108,108,r):c.rect(P,34,108,108);c.fill();
+    c.fillStyle='#C8102E';c.beginPath();c.moveTo(P+30,78);c.lineTo(P+34,52);c.lineTo(P+46,66);c.lineTo(P+54,46);c.lineTo(P+62,66);c.lineTo(P+74,52);c.lineTo(P+78,78);c.closePath();c.fill();
+    txt('KHG',P+54,124,34,900,'#C8102E','center')}
+  txt('CÔNG TY TNHH KIM HOÀNG GIA',P+134,76,34,800,'#fff');txt('Vận tải · Kho bãi · Phân phối · MST 3700416538',P+134,114,23,500,'#FCE3E7');txt('Hotline 0399 831 228 · lehoaithanh.org/dat-xe',P+134,148,23,500,'#FCE3E7');
+  y=176+70;txt('PHIẾU BÁO GIÁ VẬN CHUYỂN',W/2,y,44,800,'#141414','center');
+  const now=new Date();y+=42;txt(`Số: ${qNo()}${code?' · Mã đơn: '+code:''} · Ngày lập: ${now.toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})}`,W/2,y,22,500,'#6B6B6B','center');
+  y+=30;
+  const sec=t=>{y+=26;if(!dry){c.fillStyle='#F8F5F4';c.fillRect(P,y,W-2*P,46)}txt(t,P+16,y+32,24,700,'#C8102E');y+=46};
+  const kv=(k,v,vc,vw)=>{f(24,600);const L=wrapT(c,v||'–',W-2*P-330);const y0=y;txt(k,P+16,y0+34,23,400,'#6B6B6B');L.forEach((l,i)=>txt(l,P+316,y0+34+i*34,24,vw||600,vc||'#141414'));y+=Math.max(1,L.length)*34+12;if(!dry){c.fillStyle='#EFEAE8';c.fillRect(P+16,y-4,W-2*P-32,1)}};
+  sec('KHÁCH HÀNG');kv('Người đặt',[D.name,D.phone].filter(Boolean).join(' · ')||'–');if(D.company)kv('Công ty',D.company);
+  sec('LỘ TRÌNH');D.pts.forEach(p=>{const y0=y;const col=p.kind==='lay'?'#1E7A4C':'#C8102E';if(!dry){c.fillStyle=col;c.beginPath();c.arc(P+30,y0+28,11,0,7);c.fill()}
+    txt((p.kind==='lay'?'Lấy ':'Giao ')+p.n,P+52,y0+36,23,700,col);f(24,600);const L=wrapT(c,p.addr||'(chưa nhập địa chỉ)',W-2*P-190);L.forEach((l,i)=>txt(l,P+176,y0+36+i*34,24,600));y+=L.length*34;
+    const sub=[p.contact,p.phone&&'☎ '+p.phone,p.cod?'Thu hộ '+vnd(p.cod):'',p.note].filter(Boolean).join(' · ');if(sub){f(21,400);const L2=wrapT(c,sub,W-2*P-190);L2.forEach(l=>{y+=30;txt(l,P+176,y+6,21,400,'#3A3A3A')})}y+=20});
+  sec('THÔNG TIN VẬN CHUYỂN');kv('Loại xe',D.veh+(D.body&&D.body!=='Không yêu cầu'?' – '+D.body:''));kv('Số chuyến',String(D.trips));if(D.km)kv('Quãng đường',D.km.toLocaleString('vi-VN')+' km');
+  kv('Thời gian lấy hàng',D.when===null?'Chưa chọn':fmtWhen(D.when));kv('Hàng hóa',[D.cargo,D.w&&D.w+' tấn',D.vol&&D.vol+' m³',D.pcs&&D.pcs+' kiện'].filter(Boolean).join(' · ')||'–');kv('Bốc xếp',D.loading?'Có – KHG bố trí':'Không');
+  sec('BÁO GIÁ TẠM TÍNH');const Q=D.Q;
+  if(Q){kv('Cước '+(D.trips>1?'('+D.trips+' chuyến)':'vận chuyển'),vnd(Q.sel.sub));if(Q.sel.discount)kv('Ưu đãi mã '+Q.promo.code,'−'+vnd(Q.sel.discount),'#1E7A4C');if(D.vat)kv('Thuế GTGT 8%',vnd(Q.sel.vat));
+    y+=10;if(!dry){c.fillStyle='#FCEBEE';c.fillRect(P,y,W-2*P,96)}txt(D.vat?'TỔNG CỘNG (đã gồm VAT)':'TỔNG CỘNG (chưa gồm VAT)',P+20,y+60,26,700,'#141414');txt(vnd(D.vat?Q.sel.grand:Q.sel.net),W-P-20,y+64,44,800,'#C8102E','right');y+=96;
+    const E=Q.eta||{};if(E.ok){y+=8;para(`Xe đến lấy dự kiến ${new Date(E.pickup_at).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})} – ${new Date(E.pickup_to).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}, giao xong dự kiến ${new Date(E.done_at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}.`,P+16,W-2*P-32,22,500,'#1C5FA8')}}
+  else{y+=6;para('Chưa đủ thông tin để tính giá – vui lòng chọn địa chỉ từ gợi ý cho tất cả điểm lấy và điểm giao.',P+16,W-2*P-32,24,600,'#B5651D')}
+  if(D.cod){y+=4;para('Tổng tiền thu hộ COD: '+vnd(D.cod)+' (không tính vào cước).',P+16,W-2*P-32,22,500,'#3A3A3A')}
+  y+=18;para('• Giá đã gồm nhiên liệu, phí cầu đường và tài xế. Phát sinh (chờ quá giờ, thêm điểm, bốc xếp đặc biệt) báo khi xác nhận.\n• Báo giá tạm tính có hiệu lực 24 giờ; điều phối KHG xác nhận giá và xe khi nhận đơn.',P+16,W-2*P-32,21,400,'#6B6B6B',31);
+  y+=34;if(!dry){c.fillStyle='#141414';c.fillRect(0,y,W,92)}txt('Đặt xe & xem giá ngay: lehoaithanh.org/dat-xe  ·  ☎ 0399 831 228',W/2,y+56,24,600,'#fff','center');y+=92;return y}
+async function quoteImage(code){reviewNow();const D=collect();if(!D.pts.some(p=>p.kind==='lay'&&p.addr)||!D.pts.some(p=>p.kind==='giao'&&p.addr))return toast('Nhập điểm lấy và điểm giao trước khi tạo phiếu báo giá');
+  try{await document.fonts.ready}catch(e){}code=code||S.lastCode||'';
+  const t=document.createElement('canvas');t.width=1080;t.height=10;const H=drawQuote(t.getContext('2d'),D,code,true);
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=H;drawQuote(cv.getContext('2d'),D,code,false);
+  const url=cv.toDataURL('image/png');const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const fn=`Bao-gia-KHG-${qNo()}.png`;
+  const m=document.createElement('div');m.className='qm';m.innerHTML=`<div class="bx"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1">🧾 Phiếu báo giá ${esc(qNo())}</b><button class="btn g" style="min-height:36px;padding:6px 12px" data-x>✕</button></div>
+    <img alt="Phiếu báo giá KHG" src="${url}"><div class="note">Nhấn giữ vào hình để lưu hoặc chuyển tiếp, hoặc dùng các nút bên dưới.</div>
+    <div class="acts"><button class="btn p" data-cp>📋 Sao chép hình</button><button class="btn g" data-sh>📤 Chia sẻ (Zalo…)</button><a class="btn g" style="text-decoration:none" download="${fn}" href="${url}">⬇️ Tải hình</a></div></div>`;
+  document.body.appendChild(m);const close=()=>m.remove();m.onclick=e=>{if(e.target===m)close()};m.querySelector('[data-x]').onclick=close;
+  m.querySelector('[data-cp]').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Đã sao chép hình – dán vào Zalo, Messenger…')}catch(e){toast('Trình duyệt chưa cho sao chép hình – nhấn giữ hình hoặc bấm Tải hình')}};
+  m.querySelector('[data-sh]').onclick=async()=>{const file=new File([blob],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Phiếu báo giá KHG',text:'Phiếu báo giá vận chuyển Kim Hoàng Gia '+qNo()})}catch(e){}}else toast('Thiết bị chưa hỗ trợ chia sẻ hình – bấm Tải hình rồi gửi')}}
 
 // ===== Gửi đơn
 async function submit(e){
@@ -525,6 +632,7 @@ async function submit(e){
   const fail=m=>{err.textContent=m;err.classList.remove('hidden');err.scrollIntoView({behavior:'smooth',block:'center'})};
   S.pick.addr=$('#pickAddr').value.trim();
   if(!S.pick.addr) return fail('Vui lòng nhập điểm lấy hàng.');
+  S.picks.forEach((d,i)=>{d.addr=$$('#picks .addr')[i].value.trim()}); if(S.picks.some(d=>!d.addr)) return fail('Vui lòng nhập đủ địa chỉ các điểm lấy hàng (hoặc xóa điểm trống).');
   S.drops.forEach((d,i)=>{d.addr=$$('#drops .addr')[i].value.trim()}); if(S.drops.some(d=>!d.addr)) return fail('Vui lòng nhập đủ địa chỉ các điểm giao (hoặc xóa điểm trống).');
   const name=$('#cName').value.trim(), phone=$('#cPhone').value.trim();
   if(!name||phone.replace(/\D/g,'').length<9) return fail('Vui lòng nhập họ tên và số điện thoại người đặt xe.');
@@ -533,6 +641,8 @@ async function submit(e){
   const extra=[$('#body').value!=='Không yêu cầu'?$('#body').value:'',trips>1?trips+' chuyến':'',$('#pcs').value?$('#pcs').value+' kiện':'',$('#vat').checked?'Xuất HĐ VAT':'',S.svc==='xe_cau'?'Xe tải gắn cẩu':'',S.promo?'Mã giảm giá '+S.promo:'',$('#accP').value==='hem'?'Điểm lấy là hẻm/đường nhỏ':'',$('#accD').value==='hem'?'Điểm giao là hẻm/đường nhỏ':''].filter(Boolean).join(' · ');
   const p={hp:$('#hp').value,name,phone,company:$('#cCompany').value.trim(),email:$('#cEmail').value.trim(),
     pickup:S.pick.addr,pickup_lat:S.pick.lat,pickup_lng:S.pick.lng,pickup_contact:$('#pickContact').value.trim(),pickup_phone:$('#pickPhone').value.trim(),
+    picks:S.picks.map(d=>({address:d.addr,lat:d.lat,lng:d.lng,contact:d.contact,phone:d.phone,note:d.note})),body:$('#body').value,vat:$('#vat').checked,packages:$('#pcs').value||null,
+    quote_no:qNo(),est_total:S.Q&&S.Q.ok?($('#vat').checked?S.Q.sel.grand:S.Q.sel.net):null,
     drops:S.drops.map(d=>({address:d.addr,lat:d.lat,lng:d.lng,contact:d.contact,phone:d.phone,cod:d.cod,note:d.note})),
     vehicle_class:v.k,vehicle_label:(S.Q&&S.Q.ok?S.Q.sel.l:v.l)+' – '+$('#body').value,distance_km:S.route?S.km:null,duration_min:S.route?S.min:null,est_fare:S.fare,svc:S.svc,trips,promo:S.promo,route_min:S.route?Math.round(S.route.min):null,access_pick:$('#accP').value,access_drop:$('#accD').value,
     scheduled_at:S.when==='later'?new Date($('#schedAt').value).toISOString():null,cargo:$('#cargo').value.trim(),weight_t:$('#weight').value||null,volume_m3:$('#vol').value||null,
@@ -543,18 +653,19 @@ async function submit(e){
   btn.disabled=false; btn.textContent='Đặt xe ngay';
   if(error) return fail(error.message.replace(/^.*?:\s*/,''));
   LS.set('khg_me',{name,phone,company:p.company,email:p.email});
-  const mine=LS.get('khg_orders',[]); mine.unshift({code:data.code,token:data.token,at:Date.now(),pickup:p.pickup,drops:p.drops.length}); LS.set('khg_orders',mine.slice(0,50));
+  S.lastCode=data.code; const mine=LS.get('khg_orders',[]); mine.unshift({code:data.code,token:data.token,at:Date.now(),pickup:p.pickup,drops:p.drops.length}); LS.set('khg_orders',mine.slice(0,50));
   const link=location.origin+location.pathname+'?t='+data.token;
   $('#fBook').classList.add('hidden'); $('.hero').classList.add('hidden');
   const d=$('#bDone'); d.classList.remove('hidden');
   d.innerHTML=`<div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5L20 7"/></svg></div>
    <h2>Đã gửi yêu cầu đặt xe</h2><div>Mã đơn</div><div class="code">${esc(data.code)}</div>
    <p style="color:var(--ink2);max-width:520px;margin:10px auto 0">Điều phối KHG đã nhận đơn và sẽ gọi xác nhận giá, giao tài xế trong ít phút. Bạn theo dõi tài xế và từng điểm giao bằng link bên dưới.</p>
-   <div class="acts"><button class="btn p" id="dTrack">Theo dõi đơn</button><button class="btn g" id="dCopy">Sao chép link theo dõi</button><button class="btn g" id="dShare">Chia sẻ</button><button class="btn g" id="dNew">Đặt đơn khác</button></div>`;
+   <div class="acts"><button class="btn p" id="dTrack">Theo dõi đơn</button><button class="btn g" id="dCopy">Sao chép link theo dõi</button><button class="btn g" id="dShare">Chia sẻ</button><button class="btn g" id="dQuote">🧾 Phiếu báo giá</button><button class="btn g" id="dNew">Đặt đơn khác</button></div>`;
+  $('#dQuote').onclick=()=>quoteImage(data.code);
   $('#dTrack').onclick=()=>{history.replaceState(null,'','?t='+data.token);go('track');track(data.token)};
   $('#dCopy').onclick=()=>{navigator.clipboard?.writeText(link).then(()=>toast('Đã sao chép link'))};
   $('#dShare').onclick=()=>{const t=`Đơn KHG ${data.code} – theo dõi: ${link}`;if(navigator.share)navigator.share({title:'Đơn KHG '+data.code,text:t,url:link}).catch(()=>{});else window.open('https://zalo.me/share?url='+encodeURIComponent(link))};
-  $('#dNew').onclick=()=>{d.classList.add('hidden');$('#fBook').classList.remove('hidden');$('.hero').classList.remove('hidden');S.drops=[];addDrop();route();window.scrollTo(0,0)};
+  $('#dNew').onclick=()=>{d.classList.add('hidden');$('#fBook').classList.remove('hidden');$('.hero').classList.remove('hidden');S.drops=[];S.picks=[];S.lastCode=null;S.qno=null;renderPicks();addDrop();route();window.scrollTo(0,0)};
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -672,7 +783,9 @@ $$('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));
 // ===== Khởi động
 initMap(); renderVC(); addDrop(); $('#loading').addEventListener('change',calc);
 attachAC($('#pickAddr'),g=>{if(g){$('#pickAddr')._geo=!g.soft;Object.assign(S.pick,g);$('#pickOk').classList.remove('hidden');route()}else{$('#pickAddr')._geo=false;S.pick.lat=S.pick.lng=null;$('#pickOk').classList.add('hidden')}});
-$('#btnAdd').onclick=()=>addDrop();
+$('#btnAdd').onclick=()=>addDrop();$('#btnAddPick').onclick=()=>addPick();
+$('#btnQuoteImg').onclick=()=>quoteImage();$('#btnQuoteImg2').onclick=()=>quoteImage();
+$('#fBook').addEventListener('input',()=>review());$('#fBook').addEventListener('change',()=>review());
 $('#btnLoc').onclick=()=>{if(!navigator.geolocation)return toast('Thiết bị không hỗ trợ định vị');toast('Đang lấy vị trí…');
   navigator.geolocation.getCurrentPosition(async pos=>{const {latitude:lat,longitude:lng}=pos.coords;let addr=`${lat.toFixed(5)}, ${lng.toFixed(5)}`;
     try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=vi&lat=${lat}&lon=${lng}`);const j=await r.json();if(j.display_name)addr=j.display_name}catch(e){}
@@ -685,7 +798,7 @@ const applyPromo=()=>{S.promo=$('#promo').value.trim().toUpperCase();$('#promo')
 $('#promoBtn').onclick=applyPromo;$('#promo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyPromo()}});
 try{const pc=new URLSearchParams(location.search).get('ma');if(pc){$('#promo').value=pc.toUpperCase();S.promo=pc.toUpperCase()}}catch(e){}
 $('#fBook').addEventListener('submit',submit);
-prefill(); calc();
+prefill(); calc(); setTimeout(reviewNow,600);
 const t0=new URLSearchParams(location.search).get('t'),ds0=new URLSearchParams(location.search).get('ds'); if(ds0){settlement(ds0)}else if(t0){go('track');track(t0)}else go('book');
 
 </script>

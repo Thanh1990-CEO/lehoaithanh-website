@@ -25,7 +25,8 @@ header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:50}
 .hd .nm{line-height:1.15;min-width:0}.hd .nm b{display:block;font-size:15px}.hd .nm span{font-size:12px;color:#C9C9C9;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
 .hd .sp{flex:1}
 .hb{background:#2A2A2A;color:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:700;font-size:13.5px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.hb.a{background:var(--acc)}
+.hb.a{background:var(--acc)}.hb.nd{background:#F16622}.hd .nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd .nm{flex:1 1 auto}.hd .sp{flex:0 0 0}.hb{flex:none}
+@media(max-width:600px){.hd{gap:8px;padding:8px 12px}.hd img{width:34px;height:34px}.hb{padding:8px 10px;font-size:13px}.hb .lt{display:none}.hd .nm span{max-width:40vw}}
 .tabs{display:none}
 nav.bot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:60;padding-bottom:env(safe-area-inset-bottom)}
 nav.bot button{flex:1;background:none;border:0;padding:8px 2px 9px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600;position:relative;cursor:pointer}
@@ -159,8 +160,8 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td
 .tr{border-left:4px solid var(--acc)}
 .stp{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 </style></head><body>
-<header><div class="hd"><img src="/icons/doitac-192.png" alt=""><div class="nm"><b>Nhận Hàng Nhanh</b><span id="hName">Kim Hoàng Gia · xe liên kết</span></div><div class="sp"></div><a href="/nhan-hang-nhanh.html" style="background:#F16622;color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap">🚚 Nhận đơn</a>
- <a class="hb a" href="#" data-lh="">📝 Để lại liên hệ</a><button class="hb hidden" id="hMe">👤</button></div></header>
+<header><div class="hd"><img src="/icons/doitac-192.png" alt=""><div class="nm"><b>Nhận Hàng Nhanh</b><span id="hName">Kim Hoàng Gia · xe liên kết</span></div><div class="sp"></div><a class="hb nd" href="/nhan-hang-nhanh.html">🚚<span class="lt"> Nhận đơn</span></a>
+ <a class="hb a" href="#" data-lh="" aria-label="Để lại liên hệ">📝<span class="lt"> Để lại liên hệ</span></a><button class="hb hidden" id="hMe">👤</button></div></header>
 <nav class="bot hidden" id="nav"></nav>
 <main id="main"><div class="empty">Đang tải…</div></main>
 <div class="foot">CÔNG TY TNHH KIM HOÀNG GIA · MST 3700416538 · 376 Nguyễn Văn Trỗi, P. Phú Lợi, TP.HCM</div>
@@ -178,6 +179,13 @@ const isoD=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return x.
 const today=()=>isoD(new Date());
 const normPhone=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('84'))d='0'+d.slice(2);return d};
 const qs=k=>new URLSearchParams(location.search).get(k)||'';
+// v91: gộp vào app Nhận Hàng Nhanh – trang này chỉ chạy nhúng bên trong app NHN (cùng 1 đăng nhập)
+const EMBED=qs('embed')==='1'&&window.self!==window.top;
+if(!EMBED){const h=location.hash.slice(1),mp={offers:'nhan',trips:'don',me:'hs'};const u=new URL('/nhan-hang-nhanh.html',location.origin);
+  ['sdt','ref','u'].forEach(k=>{if(qs(k))u.searchParams.set(k,qs(k))});if(qs('ref')||h==='dangky')u.searchParams.set('dk','1');
+  const t=mp[h]||h;if(t&&t!=='dangky')u.hash=t;location.replace(u.href);throw new Error('redirect NHN')}
+const toNHN=m=>{try{window.parent.postMessage(Object.assign({nhn:1},m),location.origin)}catch(e){}};
+if(EMBED){const st=document.createElement('style');st.textContent='header,nav.bot,#nl-badge-frame{display:none!important}body{padding-bottom:24px!important}';document.head.appendChild(st)}
 const tel=p=>p?`<a href="tel:${esc(p)}">${esc(p)}</a>`:'';
 function toast(t,ms=3200){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';document.body.appendChild(e)}e.textContent=t;e.classList.remove('hidden');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add('hidden'),ms)}
 function sheet(html){closeSheet();const d=document.createElement('div');d.className='sheet';d.id='sheet';d.innerHTML=`<div class="bx">${html}</div>`;d.onclick=e=>{if(e.target===d)closeSheet()};document.body.appendChild(d);return d}
@@ -726,7 +734,7 @@ const MODE={chuyen:'Theo chuyến',ngay:'Theo ngày',ca:'Theo ca',tuyen:'Cố đ
 let P=null,CUR='offers',VEH=[],DRV=[];
 
 // ================= Đăng nhập / đăng ký =================
-function authView(mode){
+function authView(mode){if(EMBED){toNHN({t:'auth'});$('#main').innerHTML='<div class="empty">Phiên đăng nhập đã hết – vui lòng đăng nhập lại trên app Nhận Hàng Nhanh.</div>';return}
   $('#nav').classList.add('hidden');$('#hMe').classList.add('hidden');
   const reg=mode==='up';
   $('#main').innerHTML=`<div class="wrap2"><div><div class="hero"><h1>Có xe tải, xe cẩu, đầu kéo…? Hợp tác cùng KIM HOÀNG GIA</h1><p>Nhận đơn vận chuyển đều đặn từ khách hàng doanh nghiệp của KHG. Quản lý chuyến, doanh thu – chi phí từng xe và đối soát ngay trên điện thoại.</p>
@@ -767,8 +775,8 @@ function navDraw(badge){$('#nav').innerHTML=TABS.map(([k,l,ic])=>`<button data-t
 async function boot(fresh){
   let me;try{me=await rpc('khg_partner_me')}catch(e){await sb.auth.signOut();authView('in');toast('Tài khoản này không phải tài khoản đối tác. '+e.message,5000);return}
   P=me;$('#hName').textContent=`${P.code} · ${P.short_name||P.name}`;$('#nav').classList.remove('hidden');$('#hMe').classList.remove('hidden');$('#hMe').onclick=()=>go('me');
-  navDraw(P.offers_new);refreshInb();KRing.watch(()=>go(P&&P.offers_new?'offers':'inbox'),(()=>{let ln=-1;return n=>{if(n!==ln){ln=n;refreshMe();refreshInb()}}})());
-  const h=location.hash.slice(1);go(fresh||P.kyc_status!=='da_duyet'&&!h?'me':(TABS.some(t=>t[0]===h)||h==='me'?h:'offers'));
+  navDraw(P.offers_new);refreshInb();if(!EMBED)KRing.watch(()=>go(P&&P.offers_new?'offers':'inbox'),(()=>{let ln=-1;return n=>{if(n!==ln){ln=n;refreshMe();refreshInb()}}})());
+  const h=location.hash.slice(1);if(EMBED){go(TABS.some(t=>t[0]===h)&&h!=='offers'&&h!=='trips'||h==='me'?h:'me');return}go(fresh||P.kyc_status!=='da_duyet'&&!h?'me':(TABS.some(t=>t[0]===h)||h==='me'?h:'offers'));
 }
 async function refreshMe(){try{P=await rpc('khg_partner_me');navDraw(P.offers_new)}catch(e){}}
 function banner(){if(P.kyc_status!=='da_duyet'&&P.status!=='dang_hop_tac'){const st=KYC_ST[P.kyc_status]||KYC_ST.chua_nop;
@@ -776,7 +784,7 @@ function banner(){if(P.kyc_status!=='da_duyet'&&P.status!=='dang_hop_tac'){const
   if(P.status==='dang_hop_tac')return '';
   const need=[!P.vehicles&&'thêm ít nhất 1 xe',!P.drivers&&'thêm tài xế',!(P.docs||[]).length&&'tải giấy tờ (GPKD hoặc CCCD)',!P.bank_no&&'nhập tài khoản ngân hàng'].filter(Boolean);
   return `<div class="warn"><b>${esc(PST[P.status]||P.status)}</b>${P.reject_reason?' – '+esc(P.reject_reason):''}<br>${P.status==='cho_duyet'?`Để được duyệt nhanh: ${need.length?need.join(', '):'hồ sơ đã đủ, KHG sẽ gọi xác nhận'}.`:'Cần hỗ trợ? '+'<a href="#" data-lh="Hỗ trợ hồ sơ đối tác" style="font-weight:700">Để lại liên hệ</a>'+', KHG sẽ gọi lại.'}</div>`}
-async function go(t){CUR=t;location.hash=t;navDraw(P?.offers_new);$('#main').innerHTML='<div class="empty">Đang tải…</div>';window.scrollTo(0,0);
+async function go(t){if(EMBED&&(t==='offers'||t==='trips')){toNHN({t:'go',to:t==='offers'?'nhan':'don'});return}CUR=t;location.hash=t;navDraw(P?.offers_new);$('#main').innerHTML='<div class="empty">Đang tải…</div>';window.scrollTo(0,0);
   try{await ({offers,trips,money,settle,fleet,me:meView,inbox:()=>KYC.inbox($('#main'),{onRead:refreshInb})})[t]()}catch(e){$('#main').innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 async function loadFleet(){const [{data:v},{data:d}]=await Promise.all([sb.from('khg_vehicles').select('*').order('plate'),sb.from('khg_partner_drivers').select('*').order('full_name')]);VEH=v||[];DRV=d||[]}
 

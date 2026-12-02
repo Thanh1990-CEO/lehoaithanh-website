@@ -3534,7 +3534,7 @@ async function openPset(id){
 VIEWS.partners=async m=>{
   const mon=today().slice(0,8)+'01';
   m.innerHTML=`<h2>Đối tác xe liên kết</h2><p class="sub">Mở rộng năng lực xe của KHG bằng chủ xe, nhà xe, doanh nghiệp vận tải liên kết – mọi loại xe trên thị trường. Đối tác cài app <b>Đối tác KHG</b> để nhận đơn, cập nhật chuyến, xem doanh thu – chi phí và xác nhận đối soát.</p>
-   ${linkBox([['App Đối tác KHG (link mời)',appUrl('doi-tac.html',ME?'?ref='+ME.id:''),`KIM HOÀNG GIA mời anh/chị hợp tác chạy xe: nhận đơn đều trên app, đối soát minh bạch, thanh toán đúng hạn. Đăng ký tại: ${appUrl('doi-tac.html',ME?'?ref='+ME.id:'')} – Hotline 0399 831 228`]])}
+   ${linkBox([['App Nhận Hàng Nhanh – đối tác KHG (link mời đăng ký)',appUrl('nhan-hang-nhanh.html','?dk=1'+(ME?'&ref='+ME.id:'')),`KIM HOÀNG GIA mời anh/chị hợp tác chạy xe: nhận đơn đều trên app Nhận Hàng Nhanh, quản lý đội xe, sổ thu chi và đối soát minh bạch, thanh toán đúng hạn. Đăng ký tại: ${appUrl('nhan-hang-nhanh.html','?dk=1'+(ME?'&ref='+ME.id:''))} – Hotline 0399 831 228`]])}
    <div id="sum" class="kpis"></div><div class="subtabs">${[['dt','Đối tác'],['xe','Xe liên kết'],['tx','Tài xế đối tác'],['moi','Mời chạy đơn'],['ds','Đối soát'],['hq','Hiệu quả'],['cp','Chi phí đối tác']].map(([k,l],i)=>`<button data-s="${k}" class="${i?'':'on'}">${l}</button>`).join('')}</div><div id="h"></div>`;
   bindLinks(m);
   const [{data:ps},{data:vs},{data:of},{data:st}]=await Promise.all([sb.from('khg_partners').select('status'),sb.from('khg_vehicles').select('status,vehicle_type').not('partner_id','is',null),
@@ -8011,6 +8011,61 @@ try{E.partners.f.push({h:'Tính tiền chuyến trên app Nhận Hàng Nhanh'},{
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><label style="font-size:13px">Hiệu lực (phút) <input id="bcMin" type="number" min="5" value="30" style="width:80px"></label><label style="font-size:13px">Giá cố định (tùy chọn) <input id="bcPr" type="number" min="0" placeholder="tự tính" style="width:130px"></label><input id="bcNote" placeholder="Ghi chú cho đối tác" style="flex:1;min-width:160px"><button class="btn p" id="bcAll">📣 Phát cho tất cả</button></div>`;
   acts.before(w);$('#bcAll').onclick=async()=>{const b=$('#bcAll');b.disabled=true;const {data,error}=await sb.rpc('khg_partner_broadcast',{p_order:o.id,p_minutes:+$('#bcMin').value||30,p_note:$('#bcNote').value||null,p_price:+$('#bcPr').value||null});b.disabled=false;
     if(error)return toast(error.message);toast(`Đã phát đơn ${o.code} tới ${data.sent} đối tác`);closeModal();after&&after()}}}
+// ===================== v91 · PHÁT ĐƠN HÀNG LOẠT + ĐIỀU PHỐI ĐIỀN XE/TÀI XẾ THAY ĐỐI TÁC =====================
+const NQSEL=new Set();
+function bulkBroadcast(ids,list,after){const sel=list.filter(o=>ids.includes(o.id));if(!sel.length)return toast('Tick chọn đơn cần phát');
+  modal(`<h3>📣 Phát ${sel.length} đơn cho xe nhận</h3><p class="sub">Đơn hiện ngay trên app – ai nhận trước được giao. Đối tác liên kết nhận trên app <b>Nhận Hàng Nhanh</b> rồi điền xe, tài xế, SĐT tài xế. Tài xế KHG (xe công ty, xe thuê xác) nhận trên app Tài xế / bot Telegram.</p>
+   <div class="tw" style="max-height:30vh"><table><thead><tr><th>Mã</th><th>Khách</th><th>Lộ trình</th><th>Giờ</th><th class="n">Tạm tính</th></tr></thead><tbody>${sel.map(o=>`<tr><td>${esc(o.code)}</td><td>${esc(REF.customers[o.customer_id]||o.customer_text||'')}</td><td>${esc((o.pickup||'?')+' → '+(o.dropoff||'?')).slice(0,90)}</td><td>${o.scheduled_at?fmtDT(o.scheduled_at):'ASAP'}</td><td class="n">${fmtM(o.revenue||o.est_fare||0)}</td></tr>`).join('')}</tbody></table></div>
+   <div class="form" style="margin-top:10px"><label>Phát cho<select id="bbT"><option value="doi_tac">🤝 Tất cả đối tác liên kết đã duyệt</option><option value="tai_xe">🚚 Tài xế KHG – xe công ty & xe thuê xác</option><option value="ca_hai">📣 Cả đối tác và tài xế KHG</option></select></label>
+    <label>Hiệu lực (phút)<input id="bbM" type="number" min="5" value="30"></label>
+    <label>Tiền chuyến trả tài xế KHG (đ, tùy chọn)<input id="bbP" type="number" min="0" placeholder="để trống: theo đơn"></label>
+    <label style="grid-column:1/-1">Ghi chú gửi kèm<input id="bbN" placeholder="VD: hàng dễ vỡ, có mặt trước 7h"></label></div>
+   <p class="sub">Giá trả đối tác tự tính theo hoa hồng % hoặc bảng giá NCC đã cài cho từng đối tác. Đơn đã có xe nhận sẽ được bỏ qua.</p>
+   <div id="bbOut"></div><div class="acts"><span class="sp"></span><button class="btn" id="bbX">Đóng</button><button class="btn p" id="bbGo">📣 Phát ${sel.length} đơn</button></div>`,true);
+  $('#bbX').onclick=closeModal;
+  $('#bbGo').onclick=async()=>{const b=$('#bbGo');b.disabled=true;b.textContent='Đang phát…';
+    const {data,error}=await sb.rpc('khg_bulk_broadcast',{p_orders:sel.map(o=>o.id),p_target:$('#bbT').value,p_minutes:+$('#bbM').value||30,p_note:$('#bbN').value.trim()||null,p_pay:Number($('#bbP').value)||null});
+    b.disabled=false;b.textContent='📣 Phát lại';if(error)return toast(error.message);
+    $('#bbOut').innerHTML=`<div class="card" style="margin-top:8px"><b>✅ Đã phát ${data.done}/${sel.length} đơn</b><div class="tw" style="max-height:28vh;margin-top:6px"><table><thead><tr><th>Mã</th><th class="n">Đối tác</th><th class="n">Tài xế KHG</th><th>Ghi chú</th></tr></thead><tbody>${(data.items||[]).map(r=>`<tr><td>${esc(r.code||'')}</td><td class="n">${r.doi_tac??'–'}</td><td class="n">${r.tai_xe??'–'}</td><td style="color:#B91C1C">${esc([r.err_doi_tac,r.err_tai_xe].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div></div>`;
+    NQSEL.clear();toast('Đã phát '+data.done+' đơn');after&&after()}}
+{const _rq=renderNewQ;renderNewQ=function(list,after){_rq(list,after);const h=$('#newq');if(!h||!list.length||!has(['admin','dieu_phoi','quan_ly']))return;
+  [...NQSEL].forEach(id=>{if(!list.some(o=>o.id===id))NQSEL.delete(id)});
+  const bar=document.createElement('div');bar.className='bar';bar.style.cssText='margin:6px 0 10px;flex-wrap:wrap;gap:8px;align-items:center';
+  bar.innerHTML=`<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="nqAll"> Chọn tất cả</label><span class="sub" style="margin:0" id="nqN"></span><span style="flex:1"></span>
+    <button class="btn s p" id="nqGo">📣 Phát đơn đã chọn cho đối tác / tài xế</button>`;
+  h.querySelector('.newq h3').after(bar);
+  const cnt=()=>{$('#nqN').textContent=NQSEL.size?`Đã chọn ${NQSEL.size} đơn`:'Tick ô ☐ ở từng đơn để phát nhiều đơn cùng lúc';$('#nqAll').checked=NQSEL.size&&list.every(o=>NQSEL.has(o.id))};
+  h.querySelectorAll('.nqc').forEach((c,i)=>{const o=list[i];if(!o)return;const t=c.querySelector('.t>span');const cb=document.createElement('input');cb.type='checkbox';cb.checked=NQSEL.has(o.id);cb.style.cssText='width:18px;height:18px;margin-right:6px;vertical-align:-3px;accent-color:#C8102E';
+    cb.onclick=e=>e.stopPropagation();cb.onchange=()=>{cb.checked?NQSEL.add(o.id):NQSEL.delete(o.id);cnt()};t.prepend(cb);
+    if(o.bc_until&&new Date(o.bc_until)>new Date()){const tg=document.createElement('div');tg.className='m';tg.innerHTML=`<span class="pill" style="background:#EAF2FB;color:#1C5FA8">📣 Đang phát – hạn ${fmtDT(o.bc_until).slice(-5)}</span>`;c.querySelector('.a').before(tg)}});
+  $('#nqAll').onchange=e=>{list.forEach(o=>e.target.checked?NQSEL.add(o.id):NQSEL.delete(o.id));h.querySelectorAll('.nqc input[type=checkbox]').forEach(x=>x.checked=e.target.checked);cnt()};
+  $('#nqGo').onclick=()=>bulkBroadcast([...NQSEL],list,after);cnt()}}
+// ---- Form đơn hàng: điều phối / CEO nhận thay & điền xe, tài xế cho đối tác
+{const _of=E.orders.onForm;E.orders.onForm=(frm,row)=>{if(_of)_of(frm,row);try{if(!row||!row.id||!has(['admin','dieu_phoi','quan_ly']))return;
+  if(['huy','doi_soat','xuat_hd','da_thu'].includes(row.status))return;if(!row.partner_id&&row.driver_id&&!['cho_nhan','huy_chuyen'].includes(row.trip_status||'cho_nhan'))return;
+  const x=row.ext_driver||{};const box=document.createElement('div');box.className='card';box.style.cssText='margin:0 0 12px;padding:10px 12px;background:#F2F8F6;border:1px solid #BFE0D6';
+  box.innerHTML=`<label style="display:flex;gap:6px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="pcOn"> 🤝 Cập nhật thay đối tác: nhận đơn, điền xe – tài xế – SĐT ${row.partner_id&&!row.driver_id?'<span class="pill" style="background:#FBEFE3;color:#B5651D">đối tác chưa điền xe</span>':''}${x.plate?` <span class="sub" style="margin:0">Hiện tại: ${esc(x.plate)} · ${esc(x.name||'')} ${esc(x.phone||'')}</span>`:''}</label>
+   <div id="pcB" class="hidden" style="margin-top:8px"><div class="form"><label>Đối tác<select id="pcP"><option value="">Đang tải…</option></select></label><label>Xe của đối tác<select id="pcV"><option value="">+ Xe mới (nhập biển số)</option></select></label><label>Tài xế của đối tác<select id="pcD"><option value="">+ Tài xế mới (nhập tên, SĐT)</option></select></label>
+    <label class="pcNV">Biển số xe<input id="pcPl" placeholder="61C-123.45" value="${esc(x.plate||'')}"></label><label class="pcNV">Tải trọng (tấn)<input id="pcL" type="number" step="0.1"></label><label class="pcND">Tên tài xế<input id="pcDn" value="${esc(x.name||'')}"></label><label class="pcND">SĐT tài xế<input id="pcDp" inputmode="tel" value="${esc(x.phone||'')}"></label>
+    <label>Giá trả đối tác (đ)<input id="pcC" type="number" value="${Math.round(row.partner_cost||0)||''}" placeholder="để trống: theo lời mời / hoa hồng"></label><label>Ghi chú<input id="pcN" placeholder="VD: đối tác báo qua Zalo"></label></div>
+    <div class="sub">Dùng khi đối tác báo qua điện thoại/Zalo mà chưa thao tác trên app. Lưu xong: đơn chuyển “Đã nhận”, đối tác thấy đơn trên app Nhận Hàng Nhanh, và điều phối cập nhật tình trạng chuyến thay ở mục “✎ Cập nhật thay tài xế”. Hệ thống ghi lịch sử người cập nhật.</div>
+    <button type="button" class="btn s p" id="pcGo" style="margin-top:6px">Lưu xe & tài xế cho đối tác</button></div>`;
+  frm.prepend(box);const ck=box.querySelector('#pcOn'),bx=box.querySelector('#pcB');let loaded=false;
+  const fleet=async pid=>{const [{data:V},{data:D}]=await Promise.all([sb.from('khg_vehicles').select('id,plate,load_t,status').eq('partner_id',pid).is('archived_at',null).order('plate'),sb.from('khg_partner_drivers').select('id,full_name,phone,status').eq('partner_id',pid).is('archived_at',null).order('full_name')]);
+    box.querySelector('#pcV').innerHTML='<option value="">+ Xe mới (nhập biển số)</option>'+(V||[]).filter(v=>['san_sang','dang_chay','cho_duyet'].includes(v.status)).map(v=>`<option value="${v.id}" ${row.vehicle_id===v.id?'selected':''}>${esc(v.plate)}${v.load_t?' · '+v.load_t+'t':''}${v.status==='cho_duyet'?' (chờ duyệt)':''}</option>`).join('');
+    box.querySelector('#pcD').innerHTML='<option value="">+ Tài xế mới (nhập tên, SĐT)</option>'+(D||[]).filter(d=>['hoat_dong','cho_duyet'].includes(d.status)).map(d=>`<option value="${d.id}" ${row.partner_driver_id===d.id?'selected':''}>${esc(d.full_name)}${d.phone?' · '+esc(d.phone):''}</option>`).join('');tog()};
+  const tog=()=>{const nv=!box.querySelector('#pcV').value,nd=!box.querySelector('#pcD').value;box.querySelectorAll('.pcNV').forEach(l=>l.classList.toggle('hidden',!nv));box.querySelectorAll('.pcND').forEach(l=>l.classList.toggle('hidden',!nd))};
+  box.querySelector('#pcV').onchange=tog;box.querySelector('#pcD').onchange=tog;
+  ck.onchange=async()=>{bx.classList.toggle('hidden',!ck.checked);if(!ck.checked||loaded)return;loaded=true;
+    const {data:PS}=await sb.from('khg_partners').select('id,code,name,short_name,status').is('archived_at',null).in('status',['dang_hop_tac','tam_dung']).order('name');
+    const ps=box.querySelector('#pcP');ps.innerHTML=(row.partner_id?'':'<option value="">— chọn đối tác —</option>')+(PS||[]).filter(p=>!row.partner_id||p.id===row.partner_id).map(p=>`<option value="${p.id}">${esc(p.code||'')} · ${esc(p.short_name||p.name)}</option>`).join('');
+    if(row.partner_id)ps.value=row.partner_id;ps.onchange=()=>ps.value&&fleet(ps.value);if(ps.value)fleet(ps.value);else tog()};
+  box.querySelector('#pcGo').onclick=async()=>{const g=id=>box.querySelector(id).value;if(!g('#pcP'))return toast('Chọn đối tác');
+    if(!g('#pcV')&&g('#pcPl').replace(/\s/g,'').length<6)return toast('Nhập biển số xe');if(!g('#pcD')&&(g('#pcDn').trim().length<2||g('#pcDp').replace(/\D/g,'').length<9))return toast('Nhập tên và SĐT tài xế');
+    const b=box.querySelector('#pcGo');b.disabled=true;
+    const {data,error}=await sb.rpc('khg_admin_partner_crew',{p_order:row.id,p_partner:g('#pcP'),p_vehicle:g('#pcV')||null,p_driver:g('#pcD')||null,p_plate:g('#pcPl')||null,p_load:Number(g('#pcL'))||null,p_driver_name:g('#pcDn')||null,p_driver_phone:g('#pcDp')||null,p_cost:Number(g('#pcC'))||null,p_note:g('#pcN')||null});
+    b.disabled=false;if(error)return toast(error.message);toast(`Đã lưu: ${data.partner} · ${data.plate} · ${data.driver} ${data.phone||''}`);
+    const {data:fresh}=await sb.from('khg_orders').select('*').eq('id',row.id).maybeSingle();closeModal();try{await go(cur)}catch(e){}if(fresh)openForm('orders',fresh,()=>go(cur))}}catch(e){console.warn(e)}}}
 // ===================== v79 · ĐIỀU PHỐI CẬP NHẬT TÌNH TRẠNG CHUYẾN THAY TÀI XẾ =====================
 {const _of=E.orders.onForm;E.orders.onForm=(frm,row)=>{if(_of)_of(frm,row);try{if(!row||!row.id||!has(['admin','dieu_phoi','quan_ly']))return;const sel=frm.querySelector('select[name="trip_status"]');if(!sel)return;
   const wrap=sel.closest('label')||sel.parentNode;const box=document.createElement('div');box.style.cssText='margin-top:6px;font-size:13px';
