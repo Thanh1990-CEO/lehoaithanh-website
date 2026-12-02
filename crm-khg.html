@@ -2675,16 +2675,16 @@ async function tsGrid(h){
   const draw=()=>{const days=D.days||[];const td=today();const q=TS.q.trim().toLowerCase();
     const ppl=(D.people||[]).filter(p=>!q||(p.full_name+' '+(p.emp_code||'')+' '+roleName(p.role)).toLowerCase().includes(q));
     const head=`<tr><th class="fx">Mã NV</th><th class="fx2">Họ tên · vị trí</th>${days.map(d=>{const dd=new Date(d.d+'T00:00');return `<th class="dh ${d.t==='le'?'le':d.t==='cuoi_tuan'?'we':''} ${d.d===td?'td':''}" data-d="${d.d}" title="${esc(d.h||'')}">${dd.getDate()}<small>${d.t==='le'?'Lễ':TS_DOW[dd.getDay()]}</small></th>`}).join('')}
-      <th>Công</th><th>Giờ TC</th><th>Phụ cấp</th><th>Tiền chuyến</th><th>Lương tạm tính</th><th>Lương 1 công<br><small>chính thức / thử việc</small></th><th>Bảng lương</th></tr>`;
+      <th>Công</th><th>Giờ TC</th><th>Lương cơ bản</th><th>Tăng ca</th><th>Phụ cấp</th><th>Lương chuyến</th><th>Bốc xếp</th><th>Thưởng / khác</th><th>Tạm ứng (−)</th><th>Phạt (−)</th><th title="Lương cơ bản + tăng ca + phụ cấp + lương chuyến + bốc xếp + thưởng/khác − tạm ứng − phạt">TỔNG CỘNG<br>THU NHẬP</th><th>Lương 1 công<br><small>chính thức / thử việc</small></th><th>Bảng lương</th></tr>`;
     const body=ppl.map(p=>{const rd=p.salary_type==='ngay'?p.base:(['thang','khoan'].includes(p.salary_type)?p.base/26:0);const tvS=new Set(p.prob_dates||[]);const tvP=Number(p.prob_pct||85);const tvL=(p.prob_dates||[]).slice(-1)[0];
       return `<tr data-p="${p.id}"><td class="fx"><b>${esc(p.emp_code||'')}</b></td><td class="fx2" data-pn="${p.id}" style="cursor:pointer" title="Bấm để chấm nhanh"><span class="mc">${esc(p.emp_code||'')}<br></span><b>${esc(p.full_name)}</b><br><span class="sub">${esc(roleName(p.role))}${p.salary_type==='chuyen'?' · lương chuyến':p.salary_type==='khoan'?' · khoán':p.salary_type==='ngay'?' · lương ngày':''}</span>${tvS.size?`<br><span class="tvb" title="Các ngày gạch vàng dưới ô là thời gian thử việc – lương ngày = ${tvP}% lương chính thức">TV ${tvP}%${p.probation_end?' → '+fmtD(p.probation_end).slice(0,5):''}</span>`:''}</td>
       ${days.map(d=>{const c=p.cells[d.d];const st=c&&TS_ST[c.s];const pv=p.daily[d.d];
         return `<td class="c ${d.t==='le'?'le':d.t==='cuoi_tuan'?'we':''} ${c&&c.ap==='cho_duyet'?'pend':''}${tvS.has(d.d)?' tv':''}" data-c="${p.id}|${d.d}" style="${st?`color:${st[2]};background:${st[3]}`:''}" title="${esc([st?st[1]:'',c&&c.in?'Vào '+c.in:'',c&&c.out?'Ra '+c.out:'',c&&Number(c.ot)?'Tăng ca '+c.ot+'h':'',c&&c.n?c.n:'',c&&c.ap==='cho_duyet'?'Chờ duyệt (chấm qua app)':'',tvS.has(d.d)?'Ngày thử việc – hưởng '+tvP+'% lương':'',pv?'Lương ngày: '+fmtN(pv)+' đ':''].filter(Boolean).join(' · '))}">${st?st[0]:''}${c&&Number(c.ot)?`<span class="ot">+${Number(c.ot)}</span>`:''}${c&&c.n?'<span class="nt"></span>':''}${(()=>{const o=(p.od||{})[d.d];const m=c&&c.k&&!o?c.k:0;return o?`<span class="ot" style="left:2px;right:auto;color:${o.np?'#B45309':'#1D4ED8'}">${o.n}📦${o.np?'!':''}</span>`:m?`<span class="ot" style="left:2px;right:auto;color:#1D4ED8">${m}🚚</span>`:''})()}${TS.showPay&&pv?`<span class="pv">${pv>=1e6?(pv/1e6).toFixed(1)+'tr':Math.round(pv/1e3)+'k'}</span>`:''}</td>`}).join('')}
-      <td class="n"><b>${Number(p.wd)}</b>${p.off_work?`<br><span class="sub">+${p.off_work} ngày nghỉ</span>`:''}</td><td class="n">${Number(p.ot)||''}</td><td class="n">${fmtN(p.ap)}</td><td class="n">${p.tp?fmtN(p.tp)+'<br><span class="sub">'+p.trips+' chuyến</span>':''}</td>
-      <td class="n"><b style="color:#1E7A4C">${fmtN(p.gross)}</b>${p.bon?'<br><span class="sub">gồm chuyên cần '+fmtN(p.bon)+'</span>':''}${Number(p.wd_tv)?'<br><span class="sub">gồm '+String(Number(p.wd_tv)).replace('.',',')+' công thử việc = '+fmtN(p.bp_tv)+'</span>':''}</td><td class="n">${rd?(tvS.size&&p.salary_type!=='khoan'?'CT '+fmtN(Math.round(rd))+'<br><span class="tvb">TV '+tvP+'%: '+fmtN(Math.round(rd*tvP/100))+'</span>':fmtN(Math.round(rd))):'<span class="sub">'+(p.base?'':'chưa có lương')+'</span>'}</td>
+      <td class="n"><b>${Number(p.wd)}</b>${p.off_work?`<br><span class="sub">+${p.off_work} ngày nghỉ</span>`:''}</td><td class="n">${Number(p.ot)||''}</td><td class="n">${fmtN(p.bp)}</td><td class="n">${Number(p.op)?fmtN(p.op):''}</td><td class="n">${fmtN(p.ap)}</td><td class="n">${p.tp-p.ld?fmtN(p.tp-p.ld)+'<br><span class="sub">'+p.trips+' chuyến</span>':''}</td><td class="n">${Number(p.ld)?fmtN(p.ld):''}</td><td class="n">${Number(p.bon)+Number(p.plus)?fmtN(Number(p.bon)+Number(p.plus)):''}</td><td class="n" style="color:#B91C1C">${Number(p.adv)?'−'+fmtN(p.adv):''}</td><td class="n" style="color:#B91C1C">${Number(p.minus)?'−'+fmtN(p.minus):''}</td>
+      <td class="n" title="${esc(tsIncTip(p))}"><b style="color:#1E7A4C">${fmtN(tsInc(p))}</b>${p.bon?'<br><span class="sub">gồm chuyên cần '+fmtN(p.bon)+'</span>':''}${Number(p.wd_tv)?'<br><span class="sub">gồm '+String(Number(p.wd_tv)).replace('.',',')+' công thử việc = '+fmtN(p.bp_tv)+'</span>':''}</td><td class="n">${rd?(tvS.size&&p.salary_type!=='khoan'?'CT '+fmtN(Math.round(rd))+'<br><span class="tvb">TV '+tvP+'%: '+fmtN(Math.round(rd*tvP/100))+'</span>':fmtN(Math.round(rd))):'<span class="sub">'+(p.base?'':'chưa có lương')+'</span>'}</td>
       <td>${p.sal?`<span class="pill ${p.sal.status==='da_tra'?'green':''}">${O.pay_status&&O.pay_status[p.sal.status]||p.sal.status}</span>`:'<span class="sub">chưa chốt</span>'}</td></tr>`}).join('');
     const foot=`<tr><td class="fx"></td><td class="fx2"><b>Có mặt / lương ngày</b></td>${days.map(d=>{const n=ppl.filter(p=>p.cells[d.d]&&['co_mat','nua_ngay'].includes(p.cells[d.d].s)).length;const s=sum(ppl,p=>p.daily[d.d]);return `<td title="${fmtN(s)} đ">${n||''}${s?`<br><span class="sub">${Math.round(s/1e3)}k</span>`:''}</td>`}).join('')}
-      <td class="n">${sum(ppl,p=>p.wd)}</td><td class="n">${sum(ppl,p=>p.ot)||''}</td><td class="n">${fmtN(sum(ppl,p=>p.ap))}</td><td class="n">${fmtN(sum(ppl,p=>p.tp))}</td><td class="n"><b>${fmtN(sum(ppl,p=>p.gross))}</b></td><td></td><td></td></tr>`;
+      <td class="n">${sum(ppl,p=>p.wd)}</td><td class="n">${sum(ppl,p=>p.ot)||''}</td><td class="n">${fmtN(sum(ppl,p=>p.bp))}</td><td class="n">${fmtN(sum(ppl,p=>p.op))}</td><td class="n">${fmtN(sum(ppl,p=>p.ap))}</td><td class="n">${fmtN(sum(ppl,p=>p.tp-p.ld))}</td><td class="n">${fmtN(sum(ppl,p=>p.ld))}</td><td class="n">${fmtN(sum(ppl,p=>Number(p.bon)+Number(p.plus)))}</td><td class="n" style="color:#B91C1C">${fmtN(sum(ppl,p=>p.adv))}</td><td class="n" style="color:#B91C1C">${fmtN(sum(ppl,p=>p.minus))}</td><td class="n"><b>${fmtN(sum(ppl,p=>tsInc(p)))}</b></td><td></td><td></td></tr>`;
     h.querySelector('#tsB').innerHTML=ppl.length?`<div class="tsw"><table class="ts"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`:'<p class="sub">Chưa có nhân sự đang làm việc. Thêm ở mục Nhân sự.</p>';
     drawCost();bind()};
   const drawCost=()=>{const R=D.by_role||[];const mx=Math.max(1,...R.map(r=>Number(r.gross)+Number(r.ins_er)));const tot=sum(R,r=>Number(r.gross)+Number(r.ins_er));
@@ -2822,7 +2822,7 @@ async function tsGrid(h){
   h.querySelector('#tsPS').onclick=()=>{if(!D)return toast('Đang tải bảng chấm công…');payslipDialog(D.people.filter(p=>!TS.q||(p.full_name+' '+(p.emp_code||'')).toLowerCase().includes(String(TS.q).toLowerCase())),D.from,D.to)};
   h.querySelector('#tsX').onclick=()=>{if(!D)return;const days=D.days;const L={co_mat:'X',nua_ngay:'1/2',vang:'V',nghi_phep:'P'};
     xlsx('Bang_cham_cong_'+TS.month,{'Chấm công':D.people.map(p=>{const o={'Mã NV':p.emp_code,'Họ tên':p.full_name,'Vị trí':roleName(p.role)};days.forEach(d=>{const c=p.cells[d.d];o[d.d.slice(8)]=c?(L[c.s]||'')+(Number(c.ot)?' +'+c.ot+'h':''):''});
-        return Object.assign(o,{'Công':Number(p.wd),'Giờ tăng ca':Number(p.ot),'Lương cơ bản theo công':Number(p.bp),'Tiền tăng ca':Number(p.op),'Phụ cấp':Number(p.ap),'Tiền chuyến':Number(p.tp),'Chuyên cần':Number(p.bon),'Lương tạm tính':Number(p.gross)})}),
+        return Object.assign(o,{'Công':Number(p.wd),'Giờ tăng ca':Number(p.ot),'Lương cơ bản theo công':Number(p.bp),'Tiền tăng ca':Number(p.op),'Phụ cấp':Number(p.ap),'Lương chuyến':Number(p.tp)-Number(p.ld||0),'Bốc xếp':Number(p.ld||0),'Chuyên cần':Number(p.bon),'Thưởng / thu nhập khác':Number(p.plus||0),'Tạm ứng (trừ)':Number(p.adv||0),'Phạt, khấu trừ':Number(p.minus||0),'TỔNG CỘNG THU NHẬP':tsInc(p)})}),
       'Lương từng ngày':D.people.map(p=>{const o={'Mã NV':p.emp_code,'Họ tên':p.full_name};days.forEach(d=>o[d.d.slice(8)]=Number(p.daily[d.d]||0));o['Tổng']=Number(p.gross);return o}),
       'Chi phí theo vị trí':(D.by_role||[]).map(r=>({'Vị trí':roleName(r.role),'Số người':r.n,'Lương phát sinh':Number(r.gross),'BH công ty đóng':Number(r.ins_er),'Tổng chi phí':Number(r.gross)+Number(r.ins_er)})),
       'Ghi chú':D.people.flatMap(p=>Object.entries(p.cells).filter(([k,c])=>c.n||Number(c.ot)).map(([k,c])=>({'Mã NV':p.emp_code,'Họ tên':p.full_name,'Ngày':k.split('-').reverse().join('/'),'Tăng ca (giờ)':Number(c.ot)||0,'Ghi chú':c.n||''})))})};
@@ -2882,138 +2882,161 @@ const PS_ITEM={thuong:'Thưởng',phu_cap:'Phụ cấp',phat:'Phạt',khau_tru:'
 const PS_COD={cod_thu:'Thu COD tiền mặt',cod_ck_cty:'Khách CK về công ty',cod_nop:'Nộp COD về công ty'};
 const PS_CODST={cho_xac_nhan:'Chờ xác nhận',da_xac_nhan:'Đã xác nhận',tu_choi:'Từ chối'};
 const psWd=d=>['CN','T2','T3','T4','T5','T6','T7'][new Date(d+'T00:00').getDay()];
+// Tổng cộng thu nhập trên bảng chấm công = lương cơ bản + tăng ca + phụ cấp + lương chuyến + bốc xếp + chuyên cần + thưởng/khác − tạm ứng − phạt
+const tsInc=p=>Math.round((Number(p.gross)||0)+(Number(p.plus)||0)-(Number(p.minus)||0)-(Number(p.adv)||0));
+const tsIncTip=p=>`Lương cơ bản ${fmtN(p.bp)} + tăng ca ${fmtN(p.op)} + phụ cấp ${fmtN(p.ap)} + lương chuyến ${fmtN(p.tp-p.ld)} + bốc xếp ${fmtN(p.ld)} + chuyên cần ${fmtN(p.bon)} + thưởng/khác ${fmtN(p.plus)} − tạm ứng ${fmtN(p.adv)} − phạt ${fmtN(p.minus)}`;
 function psModel(R,from,to){const p=R.person||{},S=R.salary,days=R.days||[],att={};(R.att||[]).forEach(a=>att[a.d]=a);
   const sm=k=>days.reduce((s,x)=>s+(Number(x[k])||0),0);
   const items=R.items||[],adv=R.advances||[];
+  const trips=(R.trips||[]).map(t=>{const ld=Number(t.loading)||0,pay=Number(t.pay)||0,n=Number(t.trips)||1;return {...t,ld,tp:Math.max(0,pay-ld),n,unit:n?Math.round(Math.max(0,pay-ld)/n):0}});
+  const ldSum=trips.reduce((s,t)=>s+t.ld,0),tpSum=trips.reduce((s,t)=>s+t.tp,0),nTrips=trips.reduce((s,t)=>s+t.n,0);
+  const ldByDay={};trips.forEach(t=>{ldByDay[t.d]=(ldByDay[t.d]||0)+t.ld});
   const plusI=items.filter(i=>['thuong','phu_cap'].includes(i.kind)).reduce((s,i)=>s+Number(i.amount||0),0);
   const minusI=items.filter(i=>['phat','khau_tru'].includes(i.kind)).reduce((s,i)=>s+Number(i.amount||0),0);
   const advOpen=adv.filter(a=>a.kind==='ung_luong'&&a.status==='mo'&&!a.in_salary).reduce((s,a)=>s+Number(a.amount||0),0);
+  const tripAll=S?(+S.trip_pay||0):sm('trip_pay');
   const sum=S?{src:'Theo bảng lương đã tính ('+({nhap:'nháp',da_duyet:'đã duyệt',da_tra:'đã trả'}[S.status]||S.status||'')+')',
-      base:+S.base_pay||0,ot:+S.ot_pay||0,allow:+S.allowance||0,trip:+S.trip_pay||0,cc:+S.attendance_bonus||0,other:+S.other_income||0,ins:+S.insurance_employee||0,ded:+S.deduction||0,adv:+S.advance||0}
-    :{src:'Tạm tính theo chấm công (chưa chốt lương)',base:sm('base_pay'),ot:sm('ot_pay'),allow:sm('allow_pay'),trip:sm('trip_pay'),cc:0,other:plusI,ins:0,ded:minusI,adv:advOpen};
-  const lines=[['Lương theo ngày công','base',1],['Lương tăng ca','ot',1],['Phụ cấp','allow',1],['Tiền chuyến (lương chuyến + bốc xếp)','trip',1],['Chuyên cần','cc',1],['Thưởng, thu nhập khác','other',1],
-    ['Trừ BHXH, BHYT, BHTN (10,5%)','ins',-1],['Phạt, khấu trừ khác','ded',-1],['Trừ tiền ứng lương','adv',-1]];
-  const net=lines.reduce((s,[,k,sg])=>s+sg*(sum[k]||0),0);const cod=Number(R.cod_holding)||0;
-  return {p,S,from,to,days:days.map(x=>({...x,att:att[x.d]||{}})),trips:R.trips||[],adv,items,cod:R.cod||[],codHold:cod,sum,lines,net,final:net-cod,
-    workDays:days.reduce((s,x)=>s+(Number(x.units)||0),0),otH:days.reduce((s,x)=>s+(Number(x.ot_hours)||0),0),nTrips:(R.trips||[]).reduce((s,t)=>s+(Number(t.trips)||1),0)};
+      base:+S.base_pay||0,ot:+S.ot_pay||0,allow:+S.allowance||0,trip:Math.max(0,tripAll-ldSum),load:Math.min(ldSum,tripAll)||ldSum,cc:+S.attendance_bonus||0,other:+S.other_income||0,ins:+S.insurance_employee||0,ded:+S.deduction||0,adv:+S.advance||0}
+    :{src:'Tạm tính theo chấm công (chưa chốt lương)',base:sm('base_pay'),ot:sm('ot_pay'),allow:sm('allow_pay'),trip:Math.max(0,tripAll-ldSum),load:ldSum,cc:0,other:plusI,ins:0,ded:minusI,adv:advOpen};
+  const workDays=days.reduce((s,x)=>s+(Number(x.units)||0),0),otH=days.reduce((s,x)=>s+(Number(x.ot_hours)||0),0);
+  const rate=p.salary_type==='ngay'?Number(p.base_salary)||0:(['thang','khoan'].includes(p.salary_type)?(Number(p.base_salary)||0)/26:0);
+  const unitAvg=nTrips?Math.round(sum.trip/nTrips):0;
+  const inc=[['Lương cơ bản (theo ngày công)','base',workDays?String(workDays).replace('.',',')+' công'+(rate?' × '+fmtN(Math.round(rate))+' đ':''):''],
+    ['Lương tăng ca','ot',otH?String(otH).replace('.',',')+' giờ':''],['Phụ cấp','allow','Theo ngày công'],
+    ['Lương chuyến','trip',nTrips?nTrips+' chuyến × đơn giá TB '+fmtN(unitAvg)+' đ':''],['Bốc xếp (đã chấm theo từng chuyến)','load',trips.filter(t=>t.ld).length?trips.filter(t=>t.ld).length+' chuyến có bốc xếp':''],
+    ['Chuyên cần','cc',''],['Thưởng, thu nhập khác','other','']];
+  const dedL=[['Bảo hiểm BHXH, BHYT, BHTN (10,5%)','ins'],['Phạt, khấu trừ khác','ded'],['Tạm ứng / ứng lương','adv']];
+  const income=inc.reduce((s,[,k])=>s+(sum[k]||0),0),deduct=dedL.reduce((s,[,k])=>s+(sum[k]||0),0),net=income-deduct,cod=Number(R.cod_holding)||0;
+  return {p,S,from,to,days:days.map(x=>{const ld=ldByDay[x.d]||0;return {...x,att:att[x.d]||{},ld,tp_only:Math.max(0,(Number(x.trip_pay)||0)-ld)}}),trips,adv,items,cod:R.cod||[],codHold:cod,sum,inc,dedL,income,deduct,net,final:net-cod,
+    workDays,otH,nTrips,ldSum,tpSum,rate,unitAvg}
 }
 function psLabel(from,to){return from.slice(8)==='01'&&to===monthEnd(from)?'THÁNG '+from.slice(5,7)+'/'+from.slice(0,4):'TỪ '+fmtD(from)+' ĐẾN '+fmtD(to)}
 function monthEnd(d){const x=new Date(d.slice(0,7)+'-01T00:00');x.setMonth(x.getMonth()+1);x.setDate(0);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 function psRole(r){return (typeof O!=='undefined'&&O.role&&O.role[r])||r||''}
+const psRoute=t=>(t.from||t.from_full||'?')+' → '+(t.to||t.to_full||'?')+(t.note&&!t.code?' ('+t.note+')':'');
 async function psExcel(models,fname){const EX=await xjLib();const wb=new EX.Workbook();wb.creator='CRM Kim Hoàng Gia';
   const RED='FFC8102E',HEAD='FF1F4E78',LIGHT='FFF2F2F2',EDIT='FFFFF2CC',TOT='FFF2EBE8';
   const thin={style:'thin',color:{argb:'FFBFBFBF'}},B={top:thin,left:thin,bottom:thin,right:thin};
   const used=new Set();
   for(const M of models){const p=M.p;let nm=(String(p.emp_code||'')+' '+String(p.full_name||'NV')).trim().replace(/[\\/*?:\[\]]/g,'').slice(0,28);while(used.has(nm))nm=nm.slice(0,26)+'_'+used.size;used.add(nm);
-    const ws=wb.addWorksheet(nm,{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2},horizontalCentered:true},
+    const ws=wb.addWorksheet(nm,{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.45,bottom:.45,header:.2,footer:.2},horizontalCentered:true},
       headerFooter:{oddFooter:'&L&8'+String(p.full_name||'').replace(/&/g,'')+' – '+psLabel(M.from,M.to)+'&R&8Trang &P/&N'},views:[{showGridLines:false}]});
-    ws.columns=[{width:5},{width:11},{width:13},{width:13},{width:16},{width:30},{width:11},{width:7},{width:13},{width:12},{width:13},{width:12}];
-    const NC=12;let r=1;
+    ws.columns=[{width:5},{width:11},{width:14},{width:15},{width:26},{width:8},{width:11},{width:12},{width:11},{width:12},{width:11}];
+    const NC=11;let r=1;
     const merge=(a,b,v,st={})=>{ws.mergeCells(r,a,r,b);const c=ws.getCell(r,a);c.value=v;Object.assign(c,st);return c};
     const font=(sz,b,col)=>({name:'Arial',size:sz,bold:!!b,color:{argb:col||'FF000000'}});
-    merge(1,7,'CÔNG TY TNHH KIM HOÀNG GIA',{font:font(11,1,RED)});merge(8,NC,'CRM KHG · '+fmtD(today()),{font:font(8,0,'FF777777'),alignment:{horizontal:'right'}});r++;
-    merge(1,NC,'BẢNG LƯƠNG CHI TIẾT '+psLabel(M.from,M.to),{font:font(15,1),alignment:{horizontal:'center'}});ws.getRow(r).height=24;r++;
-    merge(1,NC,'(Kỳ lương từ '+fmtD(M.from)+' đến '+fmtD(M.to)+' · '+M.sum.src+')',{font:{...font(9),italic:true},alignment:{horizontal:'center'}});r+=2;
-    const info=[['Mã nhân viên',p.emp_code||'','Họ và tên',p.full_name||''],['Vị trí',psRole(p.role),'Điện thoại',p.phone||''],['Xe phụ trách',p.plate||'','Số tài khoản',[p.bank_account,p.bank_name].filter(Boolean).join(' – ')]];
-    for(const [a,b,c,d] of info){ws.getCell(r,1).value=a;ws.mergeCells(r,1,r,2);ws.getCell(r,3).value=b;ws.mergeCells(r,3,r,6);ws.getCell(r,7).value=c;ws.mergeCells(r,7,r,8);ws.getCell(r,9).value=d;ws.mergeCells(r,9,r,NC);
-      [1,7].forEach(i=>ws.getCell(r,i).font=font(10,0,'FF555555'));[3,9].forEach(i=>ws.getCell(r,i).font=font(10,1));r++}
-    r++;
-    const sec=t=>{merge(1,NC,t,{font:font(11,1,'FFFFFFFF'),fill:{type:'pattern',pattern:'solid',fgColor:{argb:HEAD}}});ws.getRow(r).height=18;r++};
-    const table=(cols,rows,opt={})=>{// cols: [label, span, numFmt?]
-      let c=1;cols.forEach(([l,sp])=>{if(sp>1)ws.mergeCells(r,c,r,c+sp-1);const x=ws.getCell(r,c);x.value=l;x.font=font(9,1);x.alignment={horizontal:'center',vertical:'middle',wrapText:true};
-        for(let k=c;k<c+sp;k++){ws.getCell(r,k).border=B;ws.getCell(r,k).fill={type:'pattern',pattern:'solid',fgColor:{argb:LIGHT}}}c+=sp});ws.getRow(r).height=28;const h0=r;r++;
+    const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+    const header=(title,sub)=>{merge(1,6,'CÔNG TY TNHH KIM HOÀNG GIA',{font:font(11,1,RED)});merge(7,NC,'CRM KHG · '+fmtD(today()),{font:font(8,0,'FF777777'),alignment:{horizontal:'right'}});r++;
+      merge(1,NC,title,{font:font(15,1),alignment:{horizontal:'center'}});ws.getRow(r).height=24;r++;
+      merge(1,NC,sub,{font:{...font(9),italic:true},alignment:{horizontal:'center'}});r++;
+      merge(1,NC,'Nhân viên: '+(p.full_name||'')+(p.emp_code?' · Mã NV '+p.emp_code:'')+' · '+psRole(p.role)+(p.plate?' · Xe '+p.plate:''),{font:font(10,1),alignment:{horizontal:'center'}});r+=2};
+    const sec=t=>{merge(1,NC,t,{font:font(10.5,1,'FFFFFFFF'),fill:fill(HEAD)});ws.getRow(r).height=18;r++};
+    const table=(cols,rows,opt={})=>{let c=1;cols.forEach(([l,sp])=>{if(sp>1)ws.mergeCells(r,c,r,c+sp-1);const x=ws.getCell(r,c);x.value=l;x.font=font(9,1);x.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+        for(let k=c;k<c+sp;k++){ws.getCell(r,k).border=B;ws.getCell(r,k).fill=fill(LIGHT)}c+=sp});ws.getRow(r).height=28;r++;
       const r0=r;rows.forEach(rw=>{let c=1;cols.forEach(([,sp,fmt],j)=>{if(sp>1)ws.mergeCells(r,c,r,c+sp-1);const x=ws.getCell(r,c);x.value=rw[j]===''||rw[j]==null?null:rw[j];x.font=font(9);
           x.alignment={vertical:'middle',wrapText:true,horizontal:fmt?'right':(j===0?'center':'left')};if(fmt)x.numFmt=fmt;for(let k=c;k<c+sp;k++)ws.getCell(r,k).border=B;c+=sp});r++});
       if(!rows.length){ws.mergeCells(r,1,r,NC);ws.getCell(r,1).value='Không có dữ liệu trong kỳ';ws.getCell(r,1).font={...font(9),italic:true,color:{argb:'FF888888'}};for(let k=1;k<=NC;k++)ws.getCell(r,k).border=B;r++}
-      const totRow=r;if(opt.tot){let c=1;cols.forEach(([,sp,fmt],j)=>{if(sp>1)ws.mergeCells(r,c,r,c+sp-1);const x=ws.getCell(r,c);
-          if(j===0){x.value=opt.totLabel||'CỘNG'}else if(opt.tot.includes(j)&&rows.length){const L=ws.getColumn(c).letter;x.value={formula:`SUM(${L}${r0}:${L}${r-1})`};x.numFmt=fmt||'#,##0'}
-          x.font=font(9,1);x.alignment={horizontal:j===0?'center':'right',vertical:'middle'};for(let k=c;k<c+sp;k++){ws.getCell(r,k).border=B;ws.getCell(r,k).fill={type:'pattern',pattern:'solid',fgColor:{argb:TOT}}}c+=sp});r++}
-      r++;return {r0,totRow,cols}};
+      const totRow=r;if(opt.tot&&rows.length){let c=1;cols.forEach(([,sp,fmt],j)=>{if(sp>1)ws.mergeCells(r,c,r,c+sp-1);const x=ws.getCell(r,c);
+          if(j===0){x.value=opt.totLabel||'CỘNG'}else if(opt.tot.includes(j)){const L=ws.getColumn(c).letter;x.value={formula:`SUM(${L}${r0}:${L}${r-1})`};x.numFmt=fmt||'#,##0'}
+          x.font=font(9,1);x.alignment={horizontal:j===0?'center':'right',vertical:'middle'};for(let k=c;k<c+sp;k++){ws.getCell(r,k).border=B;ws.getCell(r,k).fill=fill(TOT)}c+=sp});r++}
+      r++;return {r0,totRow}};
     const colOf=(cols,j)=>{let c=1;for(let i=0;i<j;i++)c+=cols[i][1];return ws.getColumn(c).letter};
-    // I. Ngày công
-    sec('I. CHẤM CÔNG & LƯƠNG THEO NGÀY ('+M.workDays+' công · '+M.otH+' giờ tăng ca)');
-    const c1=[['Ngày',2],['Thứ',1],['Loại ngày',1],['Chấm công / ghi chú',2],['Giờ TC',1,'0.##'],['Số chuyến',1,'0'],['Lương công',1,'#,##0'],['Tăng ca',1,'#,##0'],['Phụ cấp',1,'#,##0'],['Tiền chuyến',1,'#,##0']];
-    const t1=table(c1,M.days.map(x=>[fmtD(x.d),psWd(x.d),PS_DT[x.day_type]||x.day_type||'',[PS_ST[x.status]||x.status||'',x.att.note||''].filter(Boolean).join(' · '),Number(x.ot_hours)||null,Number(x.trips)||null,Number(x.base_pay)||0,Number(x.ot_pay)||0,Number(x.allow_pay)||0,Number(x.trip_pay)||0]),{tot:[4,5,6,7,8,9],totLabel:'CỘNG'});
-    // II. Chuyến
-    sec('II. CHI TIẾT CHUYẾN XE TÍNH TIỀN ('+M.nTrips+' chuyến)');
-    const c2=[['STT',1],['Ngày',1],['Mã đơn KHG / Mã KH',2],['Khách hàng · Biển số',1],['Từ đâu → Đến đâu',1],['Số chuyến',1,'0'],['Km',1,'#,##0'],['Lương chuyến',1,'#,##0'],['Bốc xếp',1,'#,##0'],['Cộng tiền chuyến',1,'#,##0'],['COD thu hộ',1,'#,##0']];
-    const t2=table(c2,M.trips.map((t,i)=>{const ld=Number(t.loading)||0,pay=Number(t.pay)||0;return [i+1,fmtD(t.d),[t.code||'Ngoài đơn',t.cust_code].filter(Boolean).join(' / '),[t.customer,t.plate].filter(Boolean).join(' · '),(t.from||t.from_full||'?')+' → '+(t.to||t.to_full||'?')+(t.note&&!t.code?' ('+t.note+')':''),Number(t.trips)||1,Number(t.km)||null,pay-ld,ld,pay,Number(t.cod)||null]}),{tot:[5,6,7,8,9,10],totLabel:'CỘNG'});
-    // III. Tạm ứng
-    sec('III. TIỀN ỨNG & TẠM ỨNG');
-    const c3=[['STT',1],['Ngày',1],['Loại',2],['Nội dung / Mã đơn',3],['Trạng thái',2],['Số tiền',1,'#,##0'],['Trừ vào lương kỳ này',2,'#,##0']];
-    const advRows=M.adv.map((a,i)=>[i+1,fmtD(a.d),PS_ADV[a.kind]||a.kind,[a.purpose,a.order_code].filter(Boolean).join(' · '),a.in_salary?'Đã đưa vào bảng lương':(PS_ADVST[a.status]||a.status||''),Number(a.amount)||0,(a.kind==='ung_luong'&&(a.status==='mo'||a.in_salary))?Number(a.amount)||0:null]);
-    const t3=table(c3,advRows,{tot:[5,6],totLabel:'CỘNG'});
-    // IV. Thưởng phạt
-    if(M.items.length){sec('IV. THƯỞNG, PHẠT, PHỤ CẤP, KHẤU TRỪ');table([['STT',1],['Ngày',1],['Loại',2],['Nội dung',5],['Số tiền',3,'#,##0']],M.items.map((x,i)=>[i+1,fmtD(x.d),PS_ITEM[x.kind]||x.kind,x.note||'',(['phat','khau_tru'].includes(x.kind)?-1:1)*(Number(x.amount)||0)]),{tot:[4]})}
-    // V. COD
-    sec('V. ĐỐI CHIẾU TIỀN HÀNG COD (thu hộ)');
-    table([['STT',1],['Ngày',1],['Mã đơn',2],['Nghiệp vụ',2],['Hình thức',1],['Trạng thái',2],['Số tiền',3,'#,##0']],M.cod.map((x,i)=>[i+1,fmtD(x.at),x.order_code||'',PS_COD[x.kind]||x.kind,x.method==='tien_mat'?'Tiền mặt':x.method==='chuyen_khoan'?'Chuyển khoản':(x.method||''),PS_CODST[x.status]||x.status||'',Number(x.amount)||0]));
-    ws.mergeCells(r,1,r,9);ws.getCell(r,1).value='Tiền COD tài xế còn giữ, chưa nộp về công ty (tính đến hết ngày '+fmtD(M.to)+')';ws.getCell(r,1).font=font(10,1);
-    ws.mergeCells(r,10,r,NC);const codCell=ws.getCell(r,10);codCell.value=M.codHold;codCell.numFmt='#,##0';codCell.font=font(10,1,RED);codCell.fill={type:'pattern',pattern:'solid',fgColor:{argb:EDIT}};codCell.alignment={horizontal:'right'};const codRef='J'+r;r+=2;
-    // VI. Tổng hợp
-    sec('VI. TỔNG HỢP LƯƠNG ('+M.sum.src+')');
-    ws.mergeCells(r,1,r,8);ws.getCell(r,1).value='Khoản';ws.mergeCells(r,9,r,10);ws.getCell(r,9).value='Đối chiếu chi tiết';ws.mergeCells(r,11,r,NC);ws.getCell(r,11).value='Số tiền (đ)';
-    [1,9,11].forEach(i=>{const x=ws.getCell(r,i);x.font=font(9,1);x.alignment={horizontal:'center'}});for(let k=1;k<=NC;k++){ws.getCell(r,k).border=B;ws.getCell(r,k).fill={type:'pattern',pattern:'solid',fgColor:{argb:LIGHT}}}r++;
-    const chk={base:t1.totRow&&M.days.length?'I'+t1.totRow:null,ot:M.days.length?'J'+t1.totRow:null,allow:M.days.length?'K'+t1.totRow:null,trip:M.trips.length?colOf(c2,9)+t2.totRow:null,adv:advRows.length?colOf(c3,6)+t3.totRow:null};
-    const s0=r;const sgn=[];
-    for(const [l,k,sg] of M.lines){ws.mergeCells(r,1,r,8);ws.getCell(r,1).value=(sg<0?'(−) ':'(+) ')+l;ws.getCell(r,1).font=font(10);
-      ws.mergeCells(r,9,r,10);if(chk[k]){ws.getCell(r,9).value={formula:chk[k]};ws.getCell(r,9).numFmt='#,##0';ws.getCell(r,9).font={...font(9),color:{argb:'FF777777'}}}
-      ws.mergeCells(r,11,r,NC);const v=ws.getCell(r,11);v.value=M.sum[k]||0;v.numFmt='#,##0';v.font=font(10,0,'FF0000FF');v.fill={type:'pattern',pattern:'solid',fgColor:{argb:EDIT}};v.alignment={horizontal:'right'};
-      for(let q=1;q<=NC;q++)ws.getCell(r,q).border=B;sgn.push((sg<0?'-':'+')+'K'+r);r++}
-    const tot=(label,formula,col)=>{ws.mergeCells(r,1,r,10);ws.getCell(r,1).value=label;ws.getCell(r,1).font=font(11,1);ws.mergeCells(r,11,r,NC);const x=ws.getCell(r,11);x.value={formula};x.numFmt='#,##0';x.font=font(12,1,col||'FF000000');x.alignment={horizontal:'right'};
-      for(let q=1;q<=NC;q++){ws.getCell(r,q).border=B;ws.getCell(r,q).fill={type:'pattern',pattern:'solid',fgColor:{argb:TOT}}}ws.getRow(r).height=20;return 'K'+(r++)};
-    const netRef=tot('THỰC LĨNH THEO BẢNG LƯƠNG',sgn.join('').replace(/^\+/,''));
-    ws.mergeCells(r,1,r,10);ws.getCell(r,1).value='(−) Tiền COD còn giữ chưa nộp (lấy từ mục V)';ws.getCell(r,1).font=font(10);ws.mergeCells(r,11,r,NC);ws.getCell(r,11).value={formula:codRef};ws.getCell(r,11).numFmt='#,##0';ws.getCell(r,11).alignment={horizontal:'right'};for(let q=1;q<=NC;q++)ws.getCell(r,q).border=B;const codRow='K'+r;r++;
-    const finRef=tot('SỐ TIỀN NHÂN VIÊN THỰC NHẬN',`${netRef}-${codRow}`,RED);
-    ws.mergeCells(r,1,r,NC);ws.getCell(r,1).value='Bằng chữ: '+(moneyWords(M.final)||'không đồng');ws.getCell(r,1).font={...font(9),italic:true};r++;
-    ws.mergeCells(r,1,r,NC);ws.getCell(r,1).value='Ghi chú: ô nền vàng chữ xanh là số liệu kế toán có thể sửa khi đối chiếu; cột "Đối chiếu chi tiết" tự cộng từ các bảng trên để kiểm tra. Bằng chữ ghi theo số lúc xuất file.';ws.getCell(r,1).font={...font(8),italic:true,color:{argb:'FF777777'}};ws.getCell(r,1).alignment={wrapText:true};ws.getRow(r).height=24;r+=2;
-    // Xác nhận
-    ws.mergeCells(r,1,r,NC);ws.getCell(r,1).value='Tôi đã kiểm tra đầy đủ ngày công, các chuyến xe, tiền ứng và tiền COD nêu trên, xác nhận số liệu đúng và đồng ý với số tiền thực nhận.';ws.getCell(r,1).font={...font(10),italic:true};ws.getCell(r,1).alignment={wrapText:true};ws.getRow(r).height=28;r++;
-    ws.mergeCells(r,8,r,NC);ws.getCell(r,8).value='Ngày ...... tháng ...... năm ..........';ws.getCell(r,8).font={...font(10),italic:true};ws.getCell(r,8).alignment={horizontal:'center'};r++;
-    const sig=[[1,4,'NGƯỜI LAO ĐỘNG'],[5,7,'KẾ TOÁN'],[8,NC,'GIÁM ĐỐC DUYỆT']];
-    sig.forEach(([a,b,t])=>{ws.mergeCells(r,a,r,b);const x=ws.getCell(r,a);x.value=t;x.font=font(10,1);x.alignment={horizontal:'center'};ws.mergeCells(r+1,a,r+1,b);const y=ws.getCell(r+1,a);y.value='(Ký, ghi rõ họ tên)';y.font={...font(9),italic:true};y.alignment={horizontal:'center'}});
-    r+=6;ws.mergeCells(r,1,r,4);ws.getCell(r,1).value=p.full_name||'';ws.getCell(r,1).font=font(10,1);ws.getCell(r,1).alignment={horizontal:'center'};
+    // ===== TRANG 1: PHIẾU LƯƠNG (1 tờ A4)
+    header('PHIẾU LƯƠNG '+psLabel(M.from,M.to),'(Kỳ lương từ '+fmtD(M.from)+' đến '+fmtD(M.to)+' · '+M.sum.src+')');
+    const info=[['Mã nhân viên',p.emp_code||'','Họ và tên',p.full_name||''],['Vị trí',psRole(p.role),'Điện thoại',p.phone||''],['Xe phụ trách',p.plate||'','Số tài khoản',[p.bank_account,p.bank_name].filter(Boolean).join(' – ')]];
+    for(const [a,b,c,d] of info){ws.getCell(r,1).value=a;ws.mergeCells(r,1,r,2);ws.getCell(r,3).value=b;ws.mergeCells(r,3,r,5);ws.getCell(r,6).value=c;ws.mergeCells(r,6,r,7);ws.getCell(r,8).value=d;ws.mergeCells(r,8,r,NC);
+      [1,6].forEach(i=>ws.getCell(r,i).font=font(10,0,'FF555555'));[3,8].forEach(i=>ws.getCell(r,i).font=font(10,1));r++}
+    r++;sec('A. CHẤM CÔNG TRONG KỲ');
+    table([['Ngày công',2,'0.##'],['Giờ tăng ca',2,'0.##'],['Số chuyến',2,'0'],['Lương cơ bản tháng',2,'#,##0'],['Lương 1 công',1,'#,##0'],['Đơn giá lương / chuyến (TB)',2,'#,##0']],
+      [[M.workDays,M.otH||0,M.nTrips,Number(p.base_salary)||0,Math.round(M.rate)||0,M.unitAvg||0]]);
+    sec('B. THU NHẬP');
+    ws.mergeCells(r,1,r,5);ws.getCell(r,1).value='Khoản thu nhập';ws.mergeCells(r,6,r,9);ws.getCell(r,6).value='Căn cứ';ws.mergeCells(r,10,r,NC);ws.getCell(r,10).value='Số tiền (đ)';
+    [1,6,10].forEach(i=>{const x=ws.getCell(r,i);x.font=font(9,1);x.alignment={horizontal:'center'}});for(let k=1;k<=NC;k++){ws.getCell(r,k).border=B;ws.getCell(r,k).fill=fill(LIGHT)}r++;
+    const line=(lbl,basis,val,sg)=>{ws.mergeCells(r,1,r,5);ws.getCell(r,1).value=(sg<0?'(−) ':'(+) ')+lbl;ws.getCell(r,1).font=font(10);ws.mergeCells(r,6,r,9);ws.getCell(r,6).value=basis||'';ws.getCell(r,6).font=font(9,0,'FF555555');
+      ws.mergeCells(r,10,r,NC);const v=ws.getCell(r,10);v.value=val||0;v.numFmt='#,##0';v.font=font(10,0,'FF0000FF');v.fill=fill(EDIT);v.alignment={horizontal:'right'};for(let q=1;q<=NC;q++)ws.getCell(r,q).border=B;return 'J'+(r++)};
+    const tot=(label,formula,col,big)=>{ws.mergeCells(r,1,r,9);ws.getCell(r,1).value=label;ws.getCell(r,1).font=font(big?11:10,1);ws.mergeCells(r,10,r,NC);const x=ws.getCell(r,10);x.value={formula};x.numFmt='#,##0';x.font=font(big?12:10.5,1,col||'FF000000');x.alignment={horizontal:'right'};
+      for(let q=1;q<=NC;q++){ws.getCell(r,q).border=B;ws.getCell(r,q).fill=fill(TOT)}ws.getRow(r).height=big?20:17;return 'J'+(r++)};
+    const iRefs=M.inc.map(([l,k,b])=>line(l,b,M.sum[k],1));const incRef=tot('TỔNG CỘNG THU NHẬP',iRefs.join('+'));
+    r++;sec('C. KHẤU TRỪ');const dRefs=M.dedL.map(([l,k])=>line(l,'',M.sum[k],-1));const dedRef=tot('TỔNG KHẤU TRỪ',dRefs.join('+'));
+    r++;const netRef=tot('THỰC LĨNH (= Tổng thu nhập − Tổng khấu trừ)',`${incRef}-${dedRef}`,'FF000000',1);
+    const codL=line('Tiền COD còn giữ, chưa nộp về công ty (đến '+fmtD(M.to)+')','Chi tiết ở trang 3',M.codHold,-1);
+    const finRef=tot('SỐ TIỀN NHÂN VIÊN THỰC NHẬN',`${netRef}-${codL}`,RED,1);
+    merge(1,NC,'Bằng chữ: '+(moneyWords(M.final)||'không đồng'),{font:{...font(9.5),italic:true}});r++;
+    merge(1,NC,'Kèm theo: Trang 2 – Chi tiết lương chuyến & bốc xếp · Trang 3 – Chi tiết ngày công, tạm ứng, thưởng phạt, COD. Ô nền vàng chữ xanh kế toán có thể sửa khi đối chiếu.',{font:{...font(8),italic:true,color:{argb:'FF777777'}},alignment:{wrapText:true}});ws.getRow(r).height=22;r+=2;
+    merge(1,NC,'Tôi đã kiểm tra ngày công, lương chuyến, bốc xếp, tạm ứng và tiền COD (trang 1–3), xác nhận số liệu đúng và đồng ý với số tiền thực nhận.',{font:{...font(9.5),italic:true},alignment:{wrapText:true}});ws.getRow(r).height=26;r++;
+    merge(7,NC,'Ngày ...... tháng ...... năm ..........',{font:{...font(10),italic:true},alignment:{horizontal:'center'}});r++;
+    [[1,4,'NGƯỜI LAO ĐỘNG'],[5,7,'KẾ TOÁN'],[8,NC,'GIÁM ĐỐC DUYỆT']].forEach(([a,b,t])=>{ws.mergeCells(r,a,r,b);const x=ws.getCell(r,a);x.value=t;x.font=font(10,1);x.alignment={horizontal:'center'};ws.mergeCells(r+1,a,r+1,b);const y=ws.getCell(r+1,a);y.value='(Ký, ghi rõ họ tên)';y.font={...font(9),italic:true};y.alignment={horizontal:'center'}});
+    r+=5;ws.mergeCells(r,1,r,4);ws.getCell(r,1).value=p.full_name||'';ws.getCell(r,1).font=font(10,1);ws.getCell(r,1).alignment={horizontal:'center'};try{ws.getRow(r).addPageBreak()}catch(e){};r++;
+    // ===== TRANG 2: CHI TIẾT LƯƠNG CHUYẾN & BỐC XẾP
+    header('CHI TIẾT LƯƠNG CHUYẾN & BỐC XẾP '+psLabel(M.from,M.to),'(Kèm phiếu lương · '+M.nTrips+' chuyến · bốc xếp tách riêng theo số tiền đã chấm công)');
+    const c2=[['STT',1],['Ngày',1],['Mã đơn KHG / Mã KH',1],['Khách hàng · Biển số',1],['Từ đâu → Đến đâu',1],['Số chuyến',1,'0'],['Đơn giá / chuyến',1,'#,##0'],['Lương chuyến',1,'#,##0'],['Bốc xếp',1,'#,##0'],['Cộng',1,'#,##0'],['COD thu hộ',1,'#,##0']];
+    const t2=table(c2,M.trips.map((t,i)=>[i+1,fmtD(t.d),[t.code||'Ngoài đơn',t.cust_code].filter(Boolean).join(' / '),[t.customer,t.plate].filter(Boolean).join(' · '),psRoute(t),t.n,t.unit,t.tp,t.ld||null,t.tp+t.ld,Number(t.cod)||null]),{tot:[5,7,8,9,10],totLabel:'CỘNG'});
+    merge(1,NC,'Đối chiếu với phiếu lương: Lương chuyến = cột "Lương chuyến"; Bốc xếp = cột "Bốc xếp". Bốc xếp lấy đúng số tiền đã nhập khi chấm công từng chuyến, không gộp vào lương chuyến hay lương cơ bản.',{font:{...font(8.5),italic:true,color:{argb:'FF555555'}},alignment:{wrapText:true}});ws.getRow(r).height=24;r+=2;
+    merge(7,NC,'NGƯỜI LAO ĐỘNG XÁC NHẬN',{font:font(10,1),alignment:{horizontal:'center'}});r+=4;merge(7,NC,p.full_name||'',{font:font(10,1),alignment:{horizontal:'center'}});try{ws.getRow(r).addPageBreak()}catch(e){};r++;
+    // ===== TRANG 3: CHI TIẾT KHÁC
+    header('CHI TIẾT NGÀY CÔNG, TẠM ỨNG, THƯỞNG PHẠT, COD '+psLabel(M.from,M.to),'(Kèm phiếu lương)');
+    sec('I. CHẤM CÔNG TỪNG NGÀY ('+String(M.workDays).replace('.',',')+' công · '+M.otH+' giờ tăng ca)');
+    const c1=[['Ngày',1],['Thứ',1],['Loại ngày',1],['Chấm công / ghi chú',2],['Giờ TC',1,'0.##'],['Lương công',1,'#,##0'],['Tăng ca',1,'#,##0'],['Phụ cấp',1,'#,##0'],['Lương chuyến',1,'#,##0'],['Bốc xếp',1,'#,##0']];
+    table(c1,M.days.map(x=>[fmtD(x.d),psWd(x.d),PS_DT[x.day_type]||x.day_type||'',[PS_ST[x.status]||x.status||'',x.att.note||''].filter(Boolean).join(' · '),Number(x.ot_hours)||null,Number(x.base_pay)||0,Number(x.ot_pay)||0,Number(x.allow_pay)||0,x.tp_only||0,x.ld||0]),{tot:[4,5,6,7,8,9]});
+    sec('II. TIỀN ỨNG & TẠM ỨNG');
+    table([['STT',1],['Ngày',1],['Loại',2],['Nội dung / Mã đơn',3],['Trạng thái',2],['Số tiền',2,'#,##0']],M.adv.map((a,i)=>[i+1,fmtD(a.d),PS_ADV[a.kind]||a.kind,[a.purpose,a.order_code].filter(Boolean).join(' · '),a.in_salary?'Đã đưa vào bảng lương':(PS_ADVST[a.status]||a.status||''),Number(a.amount)||0]),{tot:[5]});
+    if(M.items.length){sec('III. THƯỞNG, PHẠT, PHỤ CẤP KHÁC, KHẤU TRỪ');table([['STT',1],['Ngày',1],['Loại',2],['Nội dung',5],['Số tiền',2,'#,##0']],M.items.map((x,i)=>[i+1,fmtD(x.d),PS_ITEM[x.kind]||x.kind,x.note||'',(['phat','khau_tru'].includes(x.kind)?-1:1)*(Number(x.amount)||0)]),{tot:[4]})}
+    sec((M.items.length?'IV':'III')+'. ĐỐI CHIẾU TIỀN HÀNG COD (thu hộ)');
+    table([['STT',1],['Ngày',1],['Mã đơn',2],['Nghiệp vụ',2],['Hình thức',1],['Trạng thái',2],['Số tiền',2,'#,##0']],M.cod.map((x,i)=>[i+1,fmtD(x.at),x.order_code||'',PS_COD[x.kind]||x.kind,x.method==='tien_mat'?'Tiền mặt':x.method==='chuyen_khoan'?'Chuyển khoản':(x.method||''),PS_CODST[x.status]||x.status||'',Number(x.amount)||0]));
+    merge(1,9,'Tiền COD còn giữ, chưa nộp về công ty (tính đến hết ngày '+fmtD(M.to)+')',{font:font(10,1)});const cc=ws.getCell(r,10);ws.mergeCells(r,10,r,NC);cc.value=M.codHold;cc.numFmt='#,##0';cc.font=font(10,1,RED);cc.alignment={horizontal:'right'};r+=2;
+    merge(7,NC,'NGƯỜI LAO ĐỘNG XÁC NHẬN',{font:font(10,1),alignment:{horizontal:'center'}});r+=4;merge(7,NC,p.full_name||'',{font:font(10,1),alignment:{horizontal:'center'}});
   }
   await xjSave(wb,fname);
 }
 function psHtml(models){const td=(v,c='')=>`<td class="${c}">${v??''}</td>`,n=v=>v||v===0?fmtN(v):'';
-  const tbl=(head,rows,foot)=>`<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}" class="em">Không có dữ liệu trong kỳ</td></tr>`}</tbody>${foot?`<tfoot>${foot}</tfoot>`:''}</table>`;
-  const page=M=>{const p=M.p;const S=(a,k)=>a.reduce((s,x)=>s+(Number(x[k])||0),0);
-    const d1=M.days.map(x=>`<tr>${td(fmtD(x.d),'nw')}${td(psWd(x.d))}${td(PS_DT[x.day_type]||'')}${td(esc([PS_ST[x.status]||x.status||'',x.att.note||''].filter(Boolean).join(' · ')))}${td(x.ot_hours||'','n')}${td(x.trips||'','n')}${td(n(x.base_pay),'n')}${td(n(x.ot_pay),'n')}${td(n(x.allow_pay),'n')}${td(n(x.trip_pay),'n')}</tr>`);
-    const f1=`<tr><td colspan="4">CỘNG (${M.workDays} công)</td>${td(M.otH,'n')}${td(S(M.days,'trips'),'n')}${td(n(S(M.days,'base_pay')),'n')}${td(n(S(M.days,'ot_pay')),'n')}${td(n(S(M.days,'allow_pay')),'n')}${td(n(S(M.days,'trip_pay')),'n')}</tr>`;
-    const d2=M.trips.map((t,i)=>{const ld=Number(t.loading)||0,pay=Number(t.pay)||0;return `<tr>${td(i+1,'c')}${td(fmtD(t.d),'nw')}${td([t.code||'Ngoài đơn',t.cust_code].filter(Boolean).map(esc).join('<br>'))}${td(esc([t.customer,t.plate].filter(Boolean).join(' · ')))}${td(esc((t.from||t.from_full||'?')+' → '+(t.to||t.to_full||'?')),'rt')}${td(t.trips||1,'n')}${td(n(pay-ld),'n')}${td(n(ld),'n')}${td(n(pay),'n')}${td(n(t.cod||''),'n')}</tr>`});
-    const pay=S(M.trips,'pay'),ld=S(M.trips,'loading');
-    const f2=`<tr><td colspan="5">CỘNG</td>${td(S(M.trips,'trips'),'n')}${td(n(pay-ld),'n')}${td(n(ld),'n')}${td(n(pay),'n')}${td(n(S(M.trips,'cod')),'n')}</tr>`;
+  const tbl=(head,rows,foot,cls='',w)=>`<table class="${cls}">${w?`<colgroup>${w.map(x=>`<col style="width:${x}%">`).join('')}</colgroup>`:''}<thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}" class="em">Không có dữ liệu trong kỳ</td></tr>`}</tbody>${foot&&rows.length?`<tfoot>${foot}</tfoot>`:''}</table>`;
+  const hd=(M,title,sub)=>{const p=M.p;return `<div class="hd"><b class="co">CÔNG TY TNHH KIM HOÀNG GIA</b><span>CRM KHG · ${fmtD(today())}</span></div><h1>${title}</h1><p class="ct">${sub}</p><p class="who">${esc(p.full_name||'')}${p.emp_code?' · Mã NV '+esc(p.emp_code):''} · ${esc(psRole(p.role))}${p.plate?' · Xe '+esc(p.plate):''}</p>`};
+  const sig1=p=>`<p class="dt">Ngày ...... tháng ...... năm ..........</p><table class="sg"><tr><td><b>NGƯỜI LAO ĐỘNG</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div><b>${esc(p.full_name||'')}</b></td><td><b>KẾ TOÁN</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div></td><td><b>GIÁM ĐỐC DUYỆT</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div></td></tr></table>`;
+  const sigE=p=>`<table class="sg"><tr><td></td><td></td><td><b>NGƯỜI LAO ĐỘNG XÁC NHẬN</b><div class="sp s2"></div><b>${esc(p.full_name||'')}</b></td></tr></table>`;
+  const page=M=>{const p=M.p;const S=(a,k)=>a.reduce((s,x)=>s+(Number(x[k])||0),0);const L=psLabel(M.from,M.to);
+    const incRows=M.inc.map(([l,k,b])=>`<tr><td>(+) ${esc(l)}</td><td class="bs">${esc(b||'')}</td>${td(n(M.sum[k]||0),'n')}</tr>`).join('');
+    const dedRows=M.dedL.map(([l,k])=>`<tr><td>(−) ${esc(l)}</td><td class="bs"></td>${td(n(M.sum[k]||0),'n')}</tr>`).join('');
+    const p1=`<div class="pg">${hd(M,'PHIẾU LƯƠNG '+L,`(Kỳ lương từ ${fmtD(M.from)} đến ${fmtD(M.to)} · ${esc(M.sum.src)})`)}
+      <table class="info"><tr><td>Mã nhân viên</td><td><b>${esc(p.emp_code||'')}</b></td><td>Họ và tên</td><td><b>${esc(p.full_name||'')}</b></td></tr><tr><td>Vị trí</td><td><b>${esc(psRole(p.role))}</b></td><td>Điện thoại</td><td><b>${esc(p.phone||'')}</b></td></tr><tr><td>Xe phụ trách</td><td><b>${esc(p.plate||'')}</b></td><td>Số tài khoản</td><td><b>${esc([p.bank_account,p.bank_name].filter(Boolean).join(' – '))}</b></td></tr></table>
+      <h2>A. Chấm công trong kỳ</h2><table class="kpi"><tr><th>Ngày công</th><th>Giờ tăng ca</th><th>Số chuyến</th><th>Lương cơ bản tháng</th><th>Lương 1 công</th><th>Đơn giá lương / chuyến (TB)</th></tr>
+        <tr>${td(String(M.workDays).replace('.',','),'n')}${td(M.otH||0,'n')}${td(M.nTrips,'n')}${td(n(Number(p.base_salary)||0),'n')}${td(n(Math.round(M.rate)),'n')}${td(n(M.unitAvg),'n')}</tr></table>
+      <h2>B. Thu nhập</h2><table class="sum"><tr><th>Khoản thu nhập</th><th>Căn cứ</th><th>Số tiền (đ)</th></tr>${incRows}<tr class="t"><td colspan="2">TỔNG CỘNG THU NHẬP</td>${td(fmtN(M.income),'n')}</tr></table>
+      <h2>C. Khấu trừ</h2><table class="sum">${dedRows}<tr class="t"><td colspan="2">TỔNG KHẤU TRỪ</td>${td(fmtN(M.deduct),'n')}</tr></table>
+      <table class="sum fin"><tr class="t"><td colspan="2">THỰC LĨNH (= Tổng thu nhập − Tổng khấu trừ)</td>${td(fmtN(M.net)+' đ','n')}</tr><tr><td colspan="2">(−) Tiền COD còn giữ, chưa nộp về công ty (chi tiết trang 3)</td>${td(n(M.codHold),'n')}</tr><tr class="t f"><td colspan="2">SỐ TIỀN NHÂN VIÊN THỰC NHẬN</td>${td(fmtN(M.final)+' đ','n')}</tr></table>
+      <p class="bc">Bằng chữ: ${esc(moneyWords(M.final)||'không đồng')}</p>
+      <p class="nt">Kèm theo: Trang 2 – Chi tiết lương chuyến & bốc xếp · Trang 3 – Chi tiết ngày công, tạm ứng, thưởng phạt, COD.</p>
+      <p class="cf">Tôi đã kiểm tra ngày công, lương chuyến, bốc xếp, tạm ứng và tiền COD (trang 1–3), xác nhận số liệu đúng và đồng ý với số tiền thực nhận.</p>${sig1(p)}</div>`;
+    const d2=M.trips.map((t,i)=>`<tr>${td(i+1,'c')}${td(fmtD(t.d),'nw')}${td([t.code||'Ngoài đơn',t.cust_code].filter(Boolean).map(esc).join('<br>'))}${td(esc([t.customer,t.plate].filter(Boolean).join(' · ')))}${td(esc(psRoute(t)),'rt')}${td(t.n,'n')}${td(n(t.unit),'n')}${td(n(t.tp),'n')}${td(t.ld?n(t.ld):'','n')}${td(n(t.tp+t.ld),'n')}${td(t.cod?n(t.cod):'','n')}</tr>`);
+    const f2=`<tr><td colspan="5">CỘNG</td>${td(M.nTrips,'n')}${td(n(M.unitAvg),'n')}${td(n(M.tpSum),'n')}${td(n(M.ldSum),'n')}${td(n(M.tpSum+M.ldSum),'n')}${td(n(S(M.trips,'cod')),'n')}</tr>`;
+    const p2=`<div class="pg">${hd(M,'CHI TIẾT LƯƠNG CHUYẾN & BỐC XẾP '+L,`(Kèm phiếu lương · ${M.nTrips} chuyến · bốc xếp tách riêng theo số tiền đã chấm công)`)}
+      ${tbl(['STT','Ngày','Mã đơn KHG / Mã KH','Khách hàng · Biển số','Từ đâu → Đến đâu','Số chuyến','Đơn giá / chuyến','Lương chuyến','Bốc xếp','Cộng','COD'],d2,f2,'trp',[4.5,8.5,13,13,17,5,8,9,8,9,8])}
+      <p class="nt">Đối chiếu phiếu lương: “Lương chuyến” = cột Lương chuyến; “Bốc xếp” = cột Bốc xếp – lấy đúng số tiền đã nhập khi chấm công từng chuyến, không gộp vào lương chuyến hay lương cơ bản.</p>${sigE(p)}</div>`;
+    const d1=M.days.map(x=>`<tr>${td(fmtD(x.d),'nw')}${td(psWd(x.d))}${td(PS_DT[x.day_type]||'')}${td(esc([PS_ST[x.status]||x.status||'',x.att.note||''].filter(Boolean).join(' · ')))}${td(x.ot_hours||'','n')}${td(n(x.base_pay),'n')}${td(n(x.ot_pay),'n')}${td(n(x.allow_pay),'n')}${td(x.tp_only?n(x.tp_only):'','n')}${td(x.ld?n(x.ld):'','n')}</tr>`);
+    const f1=`<tr><td colspan="4">CỘNG (${String(M.workDays).replace('.',',')} công)</td>${td(M.otH,'n')}${td(n(S(M.days,'base_pay')),'n')}${td(n(S(M.days,'ot_pay')),'n')}${td(n(S(M.days,'allow_pay')),'n')}${td(n(S(M.days,'tp_only')),'n')}${td(n(S(M.days,'ld')),'n')}</tr>`;
     const d3=M.adv.map((a,i)=>`<tr>${td(i+1,'c')}${td(fmtD(a.d))}${td(PS_ADV[a.kind]||a.kind)}${td(esc([a.purpose,a.order_code].filter(Boolean).join(' · ')))}${td(a.in_salary?'Đã đưa vào bảng lương':(PS_ADVST[a.status]||a.status||''))}${td(n(a.amount),'n')}</tr>`);
     const d4=M.items.map((x,i)=>`<tr>${td(i+1,'c')}${td(fmtD(x.d))}${td(PS_ITEM[x.kind]||x.kind)}${td(esc(x.note||''))}${td(n((['phat','khau_tru'].includes(x.kind)?-1:1)*(Number(x.amount)||0)),'n')}</tr>`);
     const d5=M.cod.map((x,i)=>`<tr>${td(i+1,'c')}${td(fmtD(x.at))}${td(esc(x.order_code||''))}${td(PS_COD[x.kind]||x.kind)}${td(x.method==='tien_mat'?'Tiền mặt':x.method==='chuyen_khoan'?'Chuyển khoản':'')}${td(PS_CODST[x.status]||x.status||'')}${td(n(x.amount),'n')}</tr>`);
-    const sumRows=M.lines.map(([l,k,sg])=>`<tr><td>${sg<0?'(−)':'(+)'} ${esc(l)}</td>${td(n(M.sum[k]||0),'n')}</tr>`).join('');
-    return `<div class="pg"><div class="hd"><b class="co">CÔNG TY TNHH KIM HOÀNG GIA</b><span>CRM KHG · ${fmtD(today())}</span></div>
-      <h1>BẢNG LƯƠNG CHI TIẾT ${psLabel(M.from,M.to)}</h1><p class="ct">(Kỳ lương từ ${fmtD(M.from)} đến ${fmtD(M.to)} · ${esc(M.sum.src)})</p>
-      <table class="info"><tr><td>Mã nhân viên</td><td><b>${esc(p.emp_code||'')}</b></td><td>Họ và tên</td><td><b>${esc(p.full_name||'')}</b></td></tr><tr><td>Vị trí</td><td><b>${esc(psRole(p.role))}</b></td><td>Điện thoại</td><td><b>${esc(p.phone||'')}</b></td></tr><tr><td>Xe phụ trách</td><td><b>${esc(p.plate||'')}</b></td><td>Số tài khoản</td><td><b>${esc([p.bank_account,p.bank_name].filter(Boolean).join(' – '))}</b></td></tr></table>
-      <h2>I. Chấm công & lương theo ngày</h2>${tbl(['Ngày','Thứ','Loại ngày','Chấm công / ghi chú','Giờ TC','Chuyến','Lương công','Tăng ca','Phụ cấp','Tiền chuyến'],d1,M.days.length?f1:'')}
-      <h2>II. Chi tiết chuyến xe tính tiền (${M.nTrips} chuyến)</h2>${tbl(['STT','Ngày','Mã đơn KHG / Mã KH','Khách hàng · Biển số','Từ đâu → Đến đâu','Chuyến','Lương chuyến','Bốc xếp','Cộng','COD'],d2,M.trips.length?f2:'')}
-      <h2>III. Tiền ứng & tạm ứng</h2>${tbl(['STT','Ngày','Loại','Nội dung / Mã đơn','Trạng thái','Số tiền'],d3)}
-      ${M.items.length?`<h2>IV. Thưởng, phạt, phụ cấp, khấu trừ</h2>${tbl(['STT','Ngày','Loại','Nội dung','Số tiền'],d4)}`:''}
-      <h2>V. Đối chiếu tiền hàng COD</h2>${tbl(['STT','Ngày','Mã đơn','Nghiệp vụ','Hình thức','Trạng thái','Số tiền'],d5)}<p class="cod">Tiền COD còn giữ, chưa nộp về công ty: <b>${fmtN(M.codHold)} đ</b></p>
-      <div class="keep"><h2>VI. Tổng hợp lương</h2><table class="sum">${sumRows}<tr class="t"><td>THỰC LĨNH THEO BẢNG LƯƠNG</td>${td(fmtN(M.net)+' đ','n')}</tr><tr><td>(−) Tiền COD còn giữ chưa nộp</td>${td(fmtN(M.codHold),'n')}</tr><tr class="t f"><td>SỐ TIỀN NHÂN VIÊN THỰC NHẬN</td>${td(fmtN(M.final)+' đ','n')}</tr></table>
-      <p class="bc">Bằng chữ: ${esc(moneyWords(M.final)||'không đồng')}</p>
-      <p class="cf">Tôi đã kiểm tra đầy đủ ngày công, các chuyến xe, tiền ứng và tiền COD nêu trên, xác nhận số liệu đúng và đồng ý với số tiền thực nhận.</p><p class="dt">Ngày ...... tháng ...... năm ..........</p>
-      <table class="sg"><tr><td><b>NGƯỜI LAO ĐỘNG</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div><b>${esc(p.full_name||'')}</b></td><td><b>KẾ TOÁN</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div></td><td><b>GIÁM ĐỐC DUYỆT</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div></td></tr></table></div></div>`};
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Bảng lương chi tiết</title><style>@page{size:A4;margin:12mm 10mm}body{font-family:Arial,sans-serif;font-size:9.5pt;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}td.nw{white-space:nowrap}td.rt{min-width:34mm}th,td{font-size:8.5pt}
+    const p3=`<div class="pg">${hd(M,'CHI TIẾT NGÀY CÔNG, TẠM ỨNG, THƯỞNG PHẠT, COD '+L,'(Kèm phiếu lương)')}
+      <h2>I. Chấm công từng ngày</h2>${tbl(['Ngày','Thứ','Loại ngày','Chấm công / ghi chú','Giờ TC','Lương công','Tăng ca','Phụ cấp','Lương chuyến','Bốc xếp'],d1,f1)}
+      <h2>II. Tiền ứng & tạm ứng</h2>${tbl(['STT','Ngày','Loại','Nội dung / Mã đơn','Trạng thái','Số tiền'],d3)}
+      ${M.items.length?`<h2>III. Thưởng, phạt, phụ cấp khác, khấu trừ</h2>${tbl(['STT','Ngày','Loại','Nội dung','Số tiền'],d4)}`:''}
+      <h2>${M.items.length?'IV':'III'}. Đối chiếu tiền hàng COD</h2>${tbl(['STT','Ngày','Mã đơn','Nghiệp vụ','Hình thức','Trạng thái','Số tiền'],d5)}<p class="cod">Tiền COD còn giữ, chưa nộp về công ty: <b>${fmtN(M.codHold)} đ</b></p>${sigE(p)}</div>`;
+    return p1+p2+p3};
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Phiếu lương & chi tiết</title><style>@page{size:A4;margin:10mm 10mm}body{font-family:Arial,sans-serif;font-size:9.5pt;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}td.nw{white-space:nowrap}td.rt{min-width:0}table.trp{table-layout:fixed}table.trp td,table.trp th{font-size:7.8pt;padding:2px 3px;overflow-wrap:anywhere}th,td{font-size:8.5pt}
     .bar{position:sticky;top:0;background:#1F4E78;color:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;z-index:2}.bar button{font:inherit;padding:5px 12px;border:0;border-radius:6px;cursor:pointer}.bar .sp{flex:1}
-    .pg{max-width:190mm;margin:10px auto 0;padding:0 4mm;page-break-after:always}.hd{display:flex;justify-content:space-between;font-size:8pt;color:#777}.co{color:#C8102E;font-size:10.5pt}
-    h1{text-align:center;font-size:14pt;margin:8px 0 2px}.ct{text-align:center;font-style:italic;font-size:8.5pt;margin:0 0 8px}h2{font-size:10pt;background:#1F4E78;color:#fff;padding:3px 6px;margin:12px 0 0}
+    .pg{max-width:190mm;margin:10px auto 0;padding:0 4mm;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto}.hd{display:flex;justify-content:space-between;font-size:8pt;color:#777}.co{color:#C8102E;font-size:10.5pt}
+    h1{text-align:center;font-size:14pt;margin:6px 0 2px}.ct{text-align:center;font-style:italic;font-size:8.5pt;margin:0}.who{text-align:center;font-weight:bold;margin:2px 0 6px;font-size:9.5pt}h2{font-size:9.5pt;background:#1F4E78;color:#fff;padding:3px 6px;margin:9px 0 0}
     table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:3px 5px;vertical-align:top}th{background:#F2F2F2;font-size:8.5pt}td.n{text-align:right;white-space:nowrap}td.c{text-align:center}td.em{text-align:center;font-style:italic;color:#888}
-    tfoot td{font-weight:bold;background:#F2EBE8}table.info td{border:0;padding:2px 4px}table.info td:nth-child(odd){color:#555;width:16%}.cod{text-align:right;margin:4px 0}
-    table.sum td{font-size:10pt}table.sum tr.t td{font-weight:bold;background:#F2EBE8;font-size:11pt}table.sum tr.f td{color:#C8102E}.bc{font-style:italic;margin:4px 0}.cf{font-style:italic;margin:10px 0 2px}.dt{text-align:right;font-style:italic;margin:0 20px 4px 0}
-    table.sg td{border:0;text-align:center;width:33%}.sp{height:22mm}.keep{page-break-inside:avoid}[contenteditable]:focus{outline:2px solid #F59E0B}
-    @media print{.bar{display:none}.pg{margin:0 auto}}</style></head><body><div class="bar"><b>Bảng lương chi tiết · ${models.length} nhân viên</b><span class="sp"></span><span style="font-size:12px">Có thể bấm vào ô để sửa trực tiếp trước khi in</span><button onclick="window.print()">🖨 In / Lưu PDF</button></div>
+    tfoot td{font-weight:bold;background:#F2EBE8}table.info td{border:0;padding:1px 4px}table.info td:nth-child(odd){color:#555;width:16%}.cod{text-align:right;margin:4px 0}table.kpi th{font-size:8pt}table.kpi td{font-size:10pt;font-weight:bold}
+    table.sum td{font-size:9.5pt}table.sum td.bs{color:#555;font-size:8.5pt;width:38%}table.sum th{text-align:left}table.sum tr.t td{font-weight:bold;background:#F2EBE8;font-size:10.5pt}table.sum.fin{margin-top:8px}table.sum tr.f td{color:#C8102E;font-size:11.5pt}
+    .bc{font-style:italic;margin:4px 0}.nt{font-size:8pt;color:#666;font-style:italic;margin:4px 0}.cf{font-style:italic;margin:6px 0 2px}.dt{text-align:right;font-style:italic;margin:0 20px 2px 0}
+    table.sg td{border:0;text-align:center;width:33%}.sp{height:18mm}.sp.s2{height:16mm}[contenteditable]:focus{outline:2px solid #F59E0B}
+    @media print{.bar{display:none}.pg{margin:0 auto}}</style></head><body><div class="bar"><b>Phiếu lương & chi tiết · ${models.length} nhân viên · mỗi người 3 trang A4</b><span class="sp"></span><span style="font-size:12px">Bấm vào ô để sửa trực tiếp trước khi in</span><button onclick="window.print()">🖨 In / Lưu PDF</button></div>
     <div contenteditable="true">${models.map(page).join('')}</div></body></html>`;
 }
 async function payslipDialog(people,from,to,opt={}){if(!people||!people.length)return toast('Chưa có nhân sự để xuất');
   const multi=people.length>1;
-  modal(`<h3>🧾 Bảng lương chi tiết · ${psLabel(from,to).toLowerCase()}</h3><p class="sub">Mẫu in cho nhân viên kiểm tra và ký xác nhận trước khi lãnh lương: chấm công từng ngày, từng chuyến xe (mã đơn, từ đâu đến đâu, tiền chuyến, bốc xếp), tiền ứng, thưởng/phạt, đối chiếu tiền hàng COD và tổng hợp số thực nhận. Nếu đã chốt lương tháng, số tổng hợp lấy theo bảng lương; chưa chốt thì tạm tính theo chấm công.</p>
+  modal(`<h3>🧾 Phiếu lương & chi tiết · ${psLabel(from,to).toLowerCase()}</h3><p class="sub">Mỗi nhân viên 3 trang A4: <b>Trang 1 – Phiếu lương</b> (chấm công, thu nhập: lương cơ bản, tăng ca, phụ cấp, lương chuyến, bốc xếp tách riêng, chuyên cần, thưởng; khấu trừ: bảo hiểm, phạt, tạm ứng; thực lĩnh, COD, thực nhận, chữ ký) · <b>Trang 2 – Chi tiết lương chuyến & bốc xếp</b> (mã đơn, tuyến, đơn giá/chuyến, bốc xếp) · <b>Trang 3 – Chi tiết khác</b> (ngày công, tạm ứng, thưởng phạt, COD). Nếu đã chốt lương tháng, số tổng hợp lấy theo bảng lương; chưa chốt thì tạm tính theo chấm công.</p>
     ${multi?`<label class="sub">Nhân viên</label><select id="psP"><option value="">Tất cả (${people.length} người – mỗi người 1 sheet / 1 trang)</option>${people.map(p=>`<option value="${p.id}">${esc((p.emp_code?p.emp_code+' · ':'')+p.full_name)}</option>`).join('')}</select>`:`<p><b>${esc(people[0].full_name||'')}</b></p>`}
     <div class="row" style="gap:8px;margin-top:8px"><div><label class="sub">Từ ngày</label><input type="date" id="psF" value="${from}"></div><div><label class="sub">Đến ngày</label><input type="date" id="psT" value="${to}"></div></div>
     ${typeof has==='function'&&has(['admin','ke_toan'])?`<label class="sub" style="display:flex;gap:6px;align-items:center;margin:8px 0 0"><input type="checkbox" id="psC" checked> Tính lại bảng lương nháp của tháng theo chấm công mới nhất trước khi xuất (bảng đã duyệt / đã trả giữ nguyên)</label>`:''}
