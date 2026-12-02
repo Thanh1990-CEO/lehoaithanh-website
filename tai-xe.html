@@ -2,15 +2,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KHG – App tài xế & nhân viên</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#C8102E">
+<meta name="theme-color" content="#0A6E5C">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KHG Tài xế">
+<meta name="apple-mobile-web-app-title" content="Nhận Hàng Nhanh">
 <link rel="manifest" href="/nhan-hang-nhanh.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/taixe-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/taixe-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/nhn-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/nhn-180.png">
 <style>
-:root{--red:#C8102E;--red2:#A00D25;--soft:#FBE6E9;--ink:#1B1616;--muted:#6E6462;--bg:#F4EFED;--line:#E3D6D2;--green:#2F7D4F;--amber:#B06A2B;--blue:#0B5C91}
+:root{--red:#0A6E5C;--red2:#A00D25;--soft:#FBE6E9;--ink:#1B1616;--muted:#6E6462;--bg:#F4EFED;--line:#E3D6D2;--green:#2F7D4F;--amber:#B06A2B;--blue:#0B5C91}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -73,7 +73,7 @@ nav.bn button em{position:absolute;top:4px;right:calc(50% - 22px);background:var
 @keyframes flash{50%{background:rgba(140,8,30,.97)}}
 #ring .ic{font-size:64px;animation:shake .5s infinite}@keyframes shake{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
 #ring h1{margin:0;font-size:28px}#ring p{margin:0;font-size:17px;max-width:420px}
-#ring button{background:#fff;color:#C8102E;border:0;border-radius:16px;padding:18px 26px;font-size:20px;font-weight:900;width:100%;max-width:380px}
+#ring button{background:#fff;color:#0A6E5C;border:0;border-radius:16px;padding:18px 26px;font-size:20px;font-weight:900;width:100%;max-width:380px}
 .stops{margin:10px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .stp{padding:10px;border-bottom:1px solid var(--line);background:#fff}.stp:last-child{border:0}
 .stp .h{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}.stp .h .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
@@ -103,10 +103,56 @@ nav.bn button em{position:absolute;top:4px;right:calc(50% - 22px);background:var
 #banner{background:var(--red);color:#fff;padding:12px 14px;border-radius:14px;margin-bottom:12px;font-weight:700}
 
 /* Logo "Powered by Netlify" (Netlify tự chèn) – nâng lên trên thanh nút */#nl-badge-frame{bottom:calc(70px + env(safe-area-inset-bottom))!important}
+
+/* ===== v96: giao diện đồng bộ app Nhận Hàng Nhanh ===== */
+:root{--red:#0A6E5C;--red2:#064E43;--soft:#E6F4F1;--ink:#14211E;--muted:#5F6B68;--bg:#F2F6F5;--line:#E3EAE8;--green:#16A34A;--amber:#B45309;--blue:#0B5C91;--amb:#FFB020;--danger:#DC2626}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg)}
+#login .lg{background:none;width:56px;height:56px}#login .lg svg{width:56px;height:56px}
+#login{background:linear-gradient(180deg,#E6F4F1 0,var(--bg) 260px)}
+.in{border-color:#D1D5DB;border-radius:10px}
+.in:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--soft)}
+.big{border-radius:10px;font-weight:700;padding:14px}
+.big.o{background:#F3F4F6;border:0}
+.big.d{color:var(--danger);border-color:#FCA5A5}
+.err{color:var(--danger)}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+header .lg{width:40px;height:40px;border-radius:12px;background:none;flex:none}header .lg svg{width:40px;height:40px;display:block}
+header .nm{font-weight:800;font-size:16px;letter-spacing:-.2px}header .sb{color:var(--muted)}
+#bellb{border:0;background:#F3F4F6;color:var(--ink);border-radius:999px;width:40px;height:40px;padding:0;display:grid;place-items:center}
+#bellb svg{width:22px;height:22px}
+#bellb span{background:var(--danger);color:#fff;top:-2px;right:-2px}
+main{padding:10px 10px 20px;max-width:520px}
+h2{font-size:20px;letter-spacing:-.2px}
+.card{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card.new{border:2px solid var(--amb);box-shadow:0 0 0 4px #FFF4DC}
+.pill{background:#F3F4F6;color:#374151}
+.pill.red{background:#FEF2F2;color:#B91C1C}.pill.green{background:#ECFDF3;color:#15803D}.pill.amber{background:#FFF4DC;color:#B45309}.pill.blue{background:#E0EEF9;color:#0B5C91}
+.route{background:#F7FAF9}
+.kpi{border:0;box-shadow:0 1px 2px rgba(0,0,0,.05)}.kpi .v{color:var(--red)}
+.bar{background:#E8EEEC}
+nav.bn{left:50%;right:auto;width:100%;max-width:520px;transform:translateX(-50%);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px}
+nav.bn button{border-radius:18px;padding:6px 0;font-size:11.5px;color:#4B5563;font-weight:600}
+nav.bn button b{display:block;height:22px}nav.bn button b svg{width:22px;height:22px;display:block;margin:0 auto}
+nav.bn button.on{color:var(--red);background:var(--soft);font-weight:700}
+nav.bn button em{background:var(--danger);top:1px}
+.tabs button{border:0;background:#E8EEEC;color:var(--muted);font-weight:600}
+.tabs button.on{background:var(--red);color:#fff}
+.chips button.on,.seg2 button.on{background:var(--red);border-color:var(--red);color:#fff}
+.seg2 button{border-color:var(--line)}
+.stp .bt .pr{background:var(--red);border-color:var(--red)}
+.est div{background:#F2F6F5}
+.warn{background:#FFF4DC;border-color:#F6DDA2;color:#7C4A03}
+#sheet .bx{max-width:520px}
+#toast{background:#111827}
+.tqh{background:var(--red)}.tqh button{background:rgba(255,255,255,.2)}
+.tqo.sel{border-color:var(--red);background:var(--soft)}.tqn button.p{background:var(--red);border-color:var(--red)}
+#banner{background:var(--red)}
+.nav a{background:var(--red)}.nav a.o{background:#fff;color:var(--red);border-color:var(--red)}
+nav.bn button{white-space:nowrap}
 </style></head><body>
 
 <section id="login" class="hidden">
-  <div class="brand"><div class="lg">KHG</div><div><h1>Nhận Hàng Nhanh</h1><div class="small">Công ty TNHH Kim Hoàng Gia</div></div></div>
+  <div class="brand"><div class="lg"><svg viewBox="0 0 64 64" aria-label="Nhận Hàng Nhanh"><rect width="64" height="64" rx="16" fill="#0A6E5C"/><path d="M16 46V18h7l15 18V18h8v28h-7L24 28v18z" fill="#fff"/><rect x="44" y="10" width="10" height="10" rx="2.5" fill="#FFB020"/><path d="M8 52h22" stroke="#FFB020" stroke-width="4" stroke-linecap="round"/></svg></div><div><h1>Nhận Hàng <span style="color:#FFB020">Nhanh</span></h1><div class="small">Đối tác vận tải · Kim Hoàng Gia</div></div></div>
   <form id="lf" style="display:flex;flex-direction:column;gap:12px">
     <input class="in" id="lphone" type="tel" inputmode="tel" placeholder="Số điện thoại" autocomplete="username" required>
     <input class="in" id="lpass" type="password" placeholder="Mật khẩu do công ty cấp" autocomplete="current-password" required>
@@ -119,15 +165,15 @@ nav.bn button em{position:absolute;top:4px;right:calc(50% - 22px);background:var
 </section>
 
 <div id="app" class="hidden">
-  <header><div class="lg">KHG</div><div><div class="nm" id="hname"></div><div class="sb" id="hsub"></div></div><div class="sp"></div><button id="bellb">🔔<span id="bellc" class="hidden"></span></button></header>
+  <header><div class="lg"><svg viewBox="0 0 64 64" aria-label="Nhận Hàng Nhanh"><rect width="64" height="64" rx="16" fill="#0A6E5C"/><path d="M16 46V18h7l15 18V18h8v28h-7L24 28v18z" fill="#fff"/><rect x="44" y="10" width="10" height="10" rx="2.5" fill="#FFB020"/><path d="M8 52h22" stroke="#FFB020" stroke-width="4" stroke-linecap="round"/></svg></div><div><div class="nm" id="hname"></div><div class="sb" id="hsub"></div></div><div class="sp"></div><button id="bellb" aria-label="Thông báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg><span id="bellc" class="hidden"></span></button></header>
   <main id="main"></main>
   <nav class="bn" id="bn">
-    <button data-v="don" class="on"><b>🚚</b>Đơn<em id="donc" class="hidden"></em></button>
-    <button data-v="vi"><b>👛</b>Ví COD</button>
-    <button data-v="cong"><b>🕒</b>Chấm công</button>
-    <button data-v="chi"><b>⛽</b>Chi phí</button>
-    <button data-v="luong"><b>💵</b>Lương</button>
-    <button data-v="toi"><b>👤</b>Tôi</button>
+    <button data-v="don" class="on"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg></b>Đơn<em id="donc" class="hidden"></em></button>
+    <button data-v="vi"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2"/><path d="M3 10h18"/></svg></b>Ví COD</button>
+    <button data-v="cong"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></b>Công</button>
+    <button data-v="chi"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 012-2h7a2 2 0 012 2v16"/><path d="M3 21h13"/><path d="M15 9h2a2 2 0 012 2v6a1.5 1.5 0 003 0V9l-3-3"/><path d="M7 7h5"/></svg></b>Chi phí</button>
+    <button data-v="luong"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></b>Lương</button>
+    <button data-v="toi"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></b>Tôi</button>
   </nav>
 </div>
 <div id="sheet" class="hidden"><div class="bx" id="sbx"></div></div>
@@ -336,7 +382,7 @@ function selfieThen(o,after){
 function codCollect(o,s,after){
   const due=Number(s.cod_amount)||0;const info=`${o.code} D${s.seq}`;let method='tien_mat';
   sheet(`<h2>💵 Thu COD · điểm ${s.seq}</h2><p class="small">${esc(s.address||'')}${s.contact_name?' · '+esc(s.contact_name):''}</p>
-   <div class="kpi" style="margin:8px 0"><div class="l">Phải thu</div><div class="v" style="color:var(--red)">${fmtM(due)}</div></div>
+   <div class="kpi" style="margin:8px 0"><div class="l">Phải thu</div><div class="v" style="color:var(--danger)">${fmtM(due)}</div></div>
    <label class="f">Số tiền thực thu<input class="in" id="ca" type="number" inputmode="numeric" value="${due}"></label>
    <div class="seg2"><button class="on" data-m="tien_mat">💵 Tiền mặt</button><button data-m="chuyen_khoan">🏦 Khách CK vào TK công ty</button></div>
    <div id="cqr"></div>
@@ -386,14 +432,14 @@ const KCam={offset:0,synced:false,
   css(){if(document.getElementById('kcam-css'))return;const st=document.createElement('style');st.id='kcam-css';st.textContent=`
 #kcam{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 #kcam .top{padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.6)}
-#kcam .top b{font-size:16px}#kcam .clk{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;background:#C8102E;border-radius:8px;padding:4px 8px}
+#kcam .top b{font-size:16px}#kcam .clk{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;background:#0A6E5C;border-radius:8px;padding:4px 8px}
 #kcam .vw{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center}
 #kcam video,#kcam img{max-width:100%;max-height:100%;object-fit:contain}
 #kcam .guide{position:absolute;left:8%;right:8%;top:22%;bottom:30%;border:3px dashed rgba(255,255,255,.75);border-radius:14px;pointer-events:none}
 #kcam .tip{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:14px;padding:0 16px;text-shadow:0 1px 3px #000}
 #kcam .bot{display:flex;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(0,0,0,.75)}
 #kcam .bot button{flex:1;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800}
-#kcam .shot{background:#fff;color:#C8102E;flex:2!important}#kcam .sec{background:#2a2a2a;color:#fff}`;document.head.appendChild(st)},
+#kcam .shot{background:#fff;color:#0A6E5C;flex:2!important}#kcam .sec{background:#2a2a2a;color:#fff}`;document.head.appendChild(st)},
   // Trả về {blob, live, at (Date giờ máy chủ), coords} hoặc null nếu hủy
   shoot({title='Chụp ảnh',hint='',name='',facing='environment'}={}){
     this.css();
@@ -407,13 +453,13 @@ const KCam={offset:0,synced:false,
       const stamp=(src,w,h)=>{const c=document.createElement('canvas');const s=Math.min(1,1600/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
         const at=this.now();const fs=Math.max(16,Math.round(c.width/38));const lines=[`KHG · ${name} · ${title}`,`${this.fmt(at)} (giờ hệ thống)`,coords?`GPS ${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)} ±${Math.round(coords.accuracy||0)}m`:'GPS: không lấy được vị trí'];
         const bh=fs*1.45*lines.length+fs*.8;g.fillStyle='rgba(0,0,0,.62)';g.fillRect(0,c.height-bh,c.width,bh);g.fillStyle='#fff';g.font=`700 ${fs}px Arial`;
-        lines.forEach((l,i)=>g.fillText(l,fs*.6,c.height-bh+fs*1.3+i*fs*1.45));g.fillStyle='#C8102E';g.fillRect(0,c.height-bh,8,bh);
+        lines.forEach((l,i)=>g.fillText(l,fs*.6,c.height-bh+fs*1.3+i*fs*1.45));g.fillStyle='#0A6E5C';g.fillRect(0,c.height-bh,8,bh);
         return new Promise(r=>c.toBlob(b=>r({blob:b,at}),'image/jpeg',.85))};
       const review=async(blob,at,live)=>{box.innerHTML=header+`<div class="vw"><img id="kprev"></div><div class="bot"><button class="sec" id="kre">↺ Chụp lại</button><button class="shot" id="kok">✓ Dùng ảnh này</button></div>`;
         runClock();document.getElementById('kprev').src=URL.createObjectURL(blob);
         document.getElementById('kre').onclick=()=>{clearInterval(tick);live?start():fallback()};document.getElementById('kok').onclick=()=>close({blob,live,at,coords})};
       const fallback=()=>{box.innerHTML=header+`<div class="vw" style="flex-direction:column;gap:14px;padding:20px;text-align:center"><div>Thiết bị không mở được camera trực tiếp trong trình duyệt.<br>Bấm nút dưới để chụp bằng camera máy (ảnh sẽ được đánh dấu chờ duyệt).</div>
-        <label class="shot" style="display:block;background:#fff;color:#C8102E;border-radius:14px;padding:15px;font-weight:800;width:100%">📷 Mở camera<input type="file" accept="image/*" capture="${fac}" id="kfile" style="display:none"></label></div><div class="bot"><button class="sec" id="kx">Hủy</button></div>`;
+        <label class="shot" style="display:block;background:#fff;color:#0A6E5C;border-radius:14px;padding:15px;font-weight:800;width:100%">📷 Mở camera<input type="file" accept="image/*" capture="${fac}" id="kfile" style="display:none"></label></div><div class="bot"><button class="sec" id="kx">Hủy</button></div>`;
         runClock();document.getElementById('kx').onclick=()=>close(null);
         document.getElementById('kfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=async()=>{await gp;const r=await stamp(img,img.naturalWidth,img.naturalHeight);clearInterval(tick);review(r.blob,r.at,false)};img.src=URL.createObjectURL(f)}};
       const start=async()=>{clearInterval(tick);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
@@ -453,8 +499,8 @@ V.don=async m=>{
     const stopRow=s=>{const L=STOP[s.status]||[s.status,''];const dn=['xong'].includes(s.status),bad=['that_bai','tra_ve'].includes(s.status);
       const btn=s.kind==='lay'?'':s.status==='cho'?`<button class="pr" data-sp="${s.id}" data-s="dang_den">Đang đến</button>`:s.status==='dang_den'?`<button class="pr" data-sp="${s.id}" data-s="da_den">Đã đến</button>`:s.status==='da_den'||s.status==='luu_dem'?`<button class="pr" data-sp="${s.id}" data-s="xong">✔ Giao xong</button><button data-sp="${s.id}" data-s="giao_mot_phan">Một phần</button><button data-sp="${s.id}" data-s="that_bai">Thất bại</button><button data-sp="${s.id}" data-s="tra_ve">Trả về</button><button data-sp="${s.id}" data-s="luu_dem">Lưu đêm</button>`:'';
       return `<div class="stp ${dn?'done':bad?'bad':''}"><div class="h"><span class="n" style="background:${s.kind==='lay'?'var(--green)':'var(--red)'}">${s.kind==='lay'?'L':s.seq}</span>${KIND[s.kind]||''}${s.kind!=='lay'?` <span class="pill ${L[1]}">${L[0]}</span>`:''}</div>
-       <div class="ad">${esc(s.address||'')}</div><div class="sm">${s.contact_name?esc(s.contact_name):''}${s.phone?` · <a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>`:''}${Number(s.cod_amount)?(s.cod_collected!=null?` · <b style="color:var(--green)">ĐÃ THU ${fmtM(s.cod_collected)} (${s.cod_method==='tien_mat'?'TM':'CK'})</b>`:` · <b style="color:var(--red)">THU HỘ ${fmtM(s.cod_amount)}</b>`):''}${s.note?' · '+esc(s.note):''}${s.reason?` · <i>${esc(s.reason)}</i>`:''}</div>
-       <div class="bt"><a href="${navTo(s)}" target="_blank" rel="noopener">🧭 Dẫn đường</a>${s.kind!=='lay'&&Number(s.cod_amount)>0&&s.cod_collected==null&&['da_den','dang_den','luu_dem'].includes(s.status)?`<button class="pr" data-cod="${s.id}" style="background:var(--red);border-color:var(--red)">💵 Thu COD</button>`:''}${btn}<button data-ps="${s.id}">📷</button></div></div>`};
+       <div class="ad">${esc(s.address||'')}</div><div class="sm">${s.contact_name?esc(s.contact_name):''}${s.phone?` · <a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>`:''}${Number(s.cod_amount)?(s.cod_collected!=null?` · <b style="color:var(--green)">ĐÃ THU ${fmtM(s.cod_collected)} (${s.cod_method==='tien_mat'?'TM':'CK'})</b>`:` · <b style="color:var(--danger)">THU HỘ ${fmtM(s.cod_amount)}</b>`):''}${s.note?' · '+esc(s.note):''}${s.reason?` · <i>${esc(s.reason)}</i>`:''}</div>
+       <div class="bt"><a href="${navTo(s)}" target="_blank" rel="noopener">🧭 Dẫn đường</a>${s.kind!=='lay'&&Number(s.cod_amount)>0&&s.cod_collected==null&&['da_den','dang_den','luu_dem'].includes(s.status)?`<button class="pr" data-cod="${s.id}" style="background:var(--red);border-color:var(--danger)">💵 Thu COD</button>`:''}${btn}<button data-ps="${s.id}">📷</button></div></div>`};
     return `<div class="card ${st==='cho_nhan'?'new':''}" data-o="${x.id}">
      <div class="row"><span class="code">${esc(x.code)}</span><span style="flex:1"></span><span class="pill ${PILL[st]||''}">${TRIP[st]||st}</span></div>
      <div class="steps">${ORDER.slice(1).map((s2,i)=>`<span class="${idx>i?'on':''}"></span>`).join('')}</div>
@@ -464,7 +510,7 @@ V.don=async m=>{
       ${x.quantity?`<b>Số lượng</b><span>${fmtN(x.quantity)} ${UNIT[x.unit]||''}${x.trips>1?' · '+x.trips+' chuyến':''}</span>`:x.trips>1?`<b>Số chuyến</b><span>${x.trips}</span>`:''}
       <b>Xe</b><span>${esc(VEH[x.vehicle_id]?.plate||x.vehicle_req||'—')}</span>
       ${x.loading_included||x.need_loading?'<b>Bốc xếp</b><span>Có bốc xếp</span>':''}
-      ${cod?`<b>Thu hộ</b><span><b style="color:var(--red)">${fmtM(cod)}</b></span>`:''}${x.driver_pay?`<b>Tiền chuyến</b><span><b style="color:var(--green);font-size:16px">${fmtM(x.driver_pay)}</b></span>`:''}</div>
+      ${cod?`<b>Thu hộ</b><span><b style="color:var(--danger)">${fmtM(cod)}</b></span>`:''}${x.driver_pay?`<b>Tiền chuyến</b><span><b style="color:var(--green);font-size:16px">${fmtM(x.driver_pay)}</b></span>`:''}</div>
      <div class="est" data-est="${x.id}"><div><small>Quãng đường</small><b>${x.distance_km?fmtN(x.distance_km)+' km':'…'}</b></div><div><small>Thời gian chạy</small><b>${x.duration_min?hm(x.duration_min):'…'}</b></div><div><small>Điểm giao</small><b>${S.filter(s=>s.kind!=='lay').length||x.stops_count||1}</b></div></div>
      <div class="nav"><a href="${navTo(pickS)}" target="_blank" rel="noopener">🧭 Đến điểm lấy</a><a class="o" href="${routeUrl(x,S)}" target="_blank" rel="noopener">🗺️ Cả lộ trình</a></div>
      ${S.length?`<div class="stops">${S.map(stopRow).join('')}</div>`:`<div class="route"><div><i>🟢</i><span>${esc(x.pickup||'?')}</span><a href="${mapLink(x.pickup||'')}" target="_blank" rel="noopener">Chỉ đường</a></div><div><i>🔴</i><span>${esc(x.dropoff||'?')}</span><a href="${mapLink(x.dropoff||'')}" target="_blank" rel="noopener">Chỉ đường</a></div></div>`}
@@ -526,7 +572,7 @@ V.cong=async m=>{
    <div class="kpis"><div class="kpi"><div class="l">Công tháng (hợp lệ)</div><div class="v">${wd}/26</div><div class="bar"><div style="width:${Math.min(100,wd*100/26)}%"></div></div><div class="small">${wd>=26?'Đạt chuyên cần 🎉':'Còn '+Math.max(0,26-wd)+' công để đạt chuyên cần'}</div></div>
     <div class="kpi"><div class="l">Tăng ca / chờ duyệt</div><div class="v">${ot}h · ${pend}</div></div></div>
    <div class="card"><b>Lịch sử 35 ngày</b>${(att||[]).map(a=>`<div class="li" data-a="${a.id}"><div class="row"><b>${fmtD(a.work_date)}</b> <span class="small">${ST[a.status]||a.status}</span><span style="flex:1"></span><span class="pill ${AP[a.approve_status||'da_duyet'][1]}">${AP[a.approve_status||'da_duyet'][0]}</span></div>
-     <div class="small">Vào ${fmtT(a.check_in)||'—'} · Ra ${fmtT(a.check_out)||'—'}${a.ot_hours?` · TC ${a.ot_hours}h`:a.ot_proposed?` · TC đề xuất ${a.ot_proposed}h`:''}${a.in_photo||a.out_photo?' · 📷':''}${fl(a)?` · <i>${esc(fl(a))}</i>`:''}${a.reject_reason?` · <b style="color:var(--red)">${esc(a.reject_reason)}</b>`:''}${a.note?' · '+esc(a.note):''}</div></div>`).join('')||'<div class="empty">Chưa có.</div>'}</div>`;
+     <div class="small">Vào ${fmtT(a.check_in)||'—'} · Ra ${fmtT(a.check_out)||'—'}${a.ot_hours?` · TC ${a.ot_hours}h`:a.ot_proposed?` · TC đề xuất ${a.ot_proposed}h`:''}${a.in_photo||a.out_photo?' · 📷':''}${fl(a)?` · <i>${esc(fl(a))}</i>`:''}${a.reject_reason?` · <b style="color:var(--danger)">${esc(a.reject_reason)}</b>`:''}${a.note?' · '+esc(a.note):''}</div></div>`).join('')||'<div class="empty">Chưa có.</div>'}</div>`;
   // đồng hồ giờ hệ thống
   await KCam.sync();const tk=()=>{const e=$('#clk');if(!e)return clearInterval(window._clk);const n=KCam.now();e.textContent=n.toLocaleTimeString('vi-VN',{hour12:false});$('#clkd').textContent=n.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})};clearInterval(window._clk);window._clk=setInterval(tk,500);tk();
   // tự chọn điểm gần nhất
@@ -601,7 +647,7 @@ V.chi=async m=>{
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><label class="f">Loại<select class="in" id="ak"><option value="ung_luong">Ứng lương</option><option value="tam_ung_chi_phi">Tạm ứng chi phí chuyến</option></select></label><label class="f">Số tiền<input class="in" id="aam" type="number" inputmode="numeric"></label></div>
     <label class="f">Lý do<input class="in" id="apu"></label><button class="big o" id="asave">Gửi yêu cầu ứng</button>
     ${(adv||[]).map(a=>`<div class="li">${a.kind==='ung_luong'?'Ứng lương':'Tạm ứng chi phí'} <b>${fmtM(a.amount)}</b> · ${fmtD(a.advanced_on)} <span class="pill ${ADS[a.status][1]}">${ADS[a.status][0]}</span>${a.kind==='tam_ung_chi_phi'&&a.status==='mo'?`<div class="small">Đã quyết toán ${fmtM(a.settled_amount)} / ${fmtM(a.amount)}</div>`:''}</div>`).join('')}</div>
-   <div class="card"><b>Chi phí đã ghi</b>${(ex||[]).map(e=>`<div class="li">${fmtD(e.spent_on)} · ${EXP[e.item]||e.item} · <b>${fmtM(e.amount)}</b>${e.liters?' · '+e.liters+' L':''} <span class="pill ${e.status==='da_duyet'?'green':e.status==='tu_choi'?'red':'amber'}">${e.status==='da_duyet'?'Đã duyệt':e.status==='tu_choi'?'Từ chối':'Chờ duyệt'}</span>${e.reject_reason?`<div class="small" style="color:var(--red)">Lý do: ${esc(e.reject_reason)}</div>`:''}<div class="small">${esc(VEH[e.vehicle_id]?.plate||'')} ${e.payment_method==='cong_no'?'· ghi nợ':''} ${esc(e.supplier||'')}</div></div>`).join('')||'<div class="empty">Chưa có.</div>'}</div>`;
+   <div class="card"><b>Chi phí đã ghi</b>${(ex||[]).map(e=>`<div class="li">${fmtD(e.spent_on)} · ${EXP[e.item]||e.item} · <b>${fmtM(e.amount)}</b>${e.liters?' · '+e.liters+' L':''} <span class="pill ${e.status==='da_duyet'?'green':e.status==='tu_choi'?'red':'amber'}">${e.status==='da_duyet'?'Đã duyệt':e.status==='tu_choi'?'Từ chối':'Chờ duyệt'}</span>${e.reject_reason?`<div class="small" style="color:var(--danger)">Lý do: ${esc(e.reject_reason)}</div>`:''}<div class="small">${esc(VEH[e.vehicle_id]?.plate||'')} ${e.payment_method==='cong_no'?'· ghi nợ':''} ${esc(e.supplier||'')}</div></div>`).join('')||'<div class="empty">Chưa có.</div>'}</div>`;
   // ---- km & kim dầu cuối ngày ----
   let kg=null,kf1=null,kf2=null;const FLK={km_lui:'Km thấp hơn lần trước – kiểm tra lại',km_bat_thuong:'Km trong ngày rất lớn',thieu_dau:'Dầu trong bình ít hơn tính toán',du_dau:'Dầu nhiều hơn tính toán (có thể chưa ghi lần đổ dầu)',sap_het_dau:'Sắp hết dầu – đổ thêm trước chuyến sau',thieu_anh_km:'Chưa có ảnh đồng hồ km',khong_bao_kim_dau:'Chưa báo kim dầu',moc_dau_tien:'Lần báo đầu tiên của xe',km_sau_do_vuot_binh:'Km từ lần đổ dầu vượt quá số dầu – kiểm tra lại km/lít đã ghi',chay_vuot_so_dau_do:'Km đã chạy vượt số dầu lần đổ gần nhất – kiểm tra lại km lúc đổ / km cuối ngày',chua_co_lan_do_ghi_km:'Chưa có lần đổ dầu ghi km đồng hồ'};
   const kmShow=r=>r?`Lần báo gần nhất ${fmtD(r.log_date)}: ODO <b>${Number(r.odo_km).toLocaleString('vi-VN')}</b> km${r.km_day!=null?` · chạy ${r.km_day} km`:''} · còn ~<b>${r.reported_l??r.est_level_l??'?'} lít</b> · chạy được ~<b>${r.range_km??'?'} km</b>`:'Xe này chưa có lần báo km nào.';
@@ -614,7 +660,7 @@ V.chi=async m=>{
     const [p1,p2]=await Promise.all([up(kf1,'odo'),up(kf2,'dau')]);
     const {data:r,error}=await sb.from('khg_vehicle_daily').insert({vehicle_id:vid,person_id:ME.id,odo_km:odo,fuel_level_pct:kg,odo_photo:p1,gauge_photo:p2,note:$('#kno').value||null,source:'app'}).select().single();
     $('#ksave').disabled=false;if(error)return toast(error.message);
-    $('#kres').innerHTML=`<div class="li" style="background:#ECF5F1;border-radius:10px;padding:10px;margin-top:8px">✅ Đã gửi. ${r.km_day!=null?`Hôm nay xe chạy <b>${Number(r.km_day).toLocaleString('vi-VN')} km</b>${r.filled_l?` · đã đổ ${Number(r.filled_l).toLocaleString('vi-VN')} lít`:''}.<br>`:''}${r.last_fill_odo!=null?`Lần đổ gần nhất ${fmtD(r.last_fill_on)}: <b>${Number(r.last_fill_l).toLocaleString('vi-VN')} lít</b> (${Number(r.last_fill_amount||0).toLocaleString('vi-VN')}đ) tại km ${Number(r.last_fill_odo).toLocaleString('vi-VN')} → từ lúc đổ xe đã chạy <b>${Number(r.km_since_fill).toLocaleString('vi-VN')} km</b>.`:`Chưa có lần đổ dầu ghi km – khi đổ dầu nhớ nhập km đồng hồ.`}${(r.flags||[]).filter(f=>f!=='moc_dau_tien').map(f=>`<div style="color:${/thieu|lui|sap|bat/.test(f)?'var(--red)':'#8a4b00'};margin-top:4px">⚠ ${FLK[f]||f}</div>`).join('')}</div>`;
+    $('#kres').innerHTML=`<div class="li" style="background:#ECF5F1;border-radius:10px;padding:10px;margin-top:8px">✅ Đã gửi. ${r.km_day!=null?`Hôm nay xe chạy <b>${Number(r.km_day).toLocaleString('vi-VN')} km</b>${r.filled_l?` · đã đổ ${Number(r.filled_l).toLocaleString('vi-VN')} lít`:''}.<br>`:''}${r.last_fill_odo!=null?`Lần đổ gần nhất ${fmtD(r.last_fill_on)}: <b>${Number(r.last_fill_l).toLocaleString('vi-VN')} lít</b> (${Number(r.last_fill_amount||0).toLocaleString('vi-VN')}đ) tại km ${Number(r.last_fill_odo).toLocaleString('vi-VN')} → từ lúc đổ xe đã chạy <b>${Number(r.km_since_fill).toLocaleString('vi-VN')} km</b>.`:`Chưa có lần đổ dầu ghi km – khi đổ dầu nhớ nhập km đồng hồ.`}${(r.flags||[]).filter(f=>f!=='moc_dau_tien').map(f=>`<div style="color:${/thieu|lui|sap|bat/.test(f)?'var(--danger)':'#8a4b00'};margin-top:4px">⚠ ${FLK[f]||f}</div>`).join('')}</div>`;
     setTimeout(async()=>{try{const {data:oa}=await sb.rpc('khg_odo_alerts');const m=oa&&oa.rows&&oa.rows[r.id];if(m)$('#kres').insertAdjacentHTML('beforeend',`<div style="background:#FEE2E2;color:#991B1B;border-radius:10px;padding:10px;margin-top:6px">⚠ <b>Số km vừa nhập không khớp:</b> ${esc(m)}<br>Kiểm tra lại đồng hồ km và báo kế toán sửa nếu nhập sai.</div>`)}catch(e){}},600);
     $('#kodo').value='';kf1=kf2=null;$('#kp1').textContent=$('#kp2').textContent='✗';kmLoad()};
   $('#eor').innerHTML+= (myo||[]).map(x=>`<option value="${x.id}">${esc(x.code)}</option>`).join('');
@@ -623,9 +669,9 @@ V.chi=async m=>{
   const MK={};const mkt=async(t)=>{if(MK[t]!==undefined)return MK[t];const {data}=await sb.rpc('khg_fuel_market',{p_date:today(),p_type:t});MK[t]=data||null;return MK[t]};
   const chk=async()=>{const fuel=item==='nhien_lieu';$('#eliL').textContent=fuel?'Số lít':'Số lượng';$('#eupL').textContent=fuel?'Đơn giá / lít (đ)':'Đơn giá (đ)';$('#eft').closest('label').style.visibility=fuel?'visible':'hidden';
     const q=Number($('#eli').value)||0,u=Number($('#eup').value)||0,a=Number($('#eam').value)||0;const box=$('#eck');const f=n=>Math.round(n).toLocaleString('vi-VN');let h='';
-    if(q&&u){const c=Math.round(q*u);h=`${q} × ${f(u)} = <b>${f(c)} đ</b>`+(a?'':` <button type="button" class="pill" style="border:0" onclick="document.getElementById('eam').value=${c};document.getElementById('eam').dispatchEvent(new Event('input'))">Điền số tiền</button>`);if(a&&Math.abs(a-c)>Math.max(1000,c*0.005))h+=` · <b style="color:var(--red)">lệch ${f(a-c)} đ so với số tiền bạn nhập – kiểm tra lại</b>`;else if(a)h+=' · <b style="color:#1E7A4C">khớp ✓</b>'}
+    if(q&&u){const c=Math.round(q*u);h=`${q} × ${f(u)} = <b>${f(c)} đ</b>`+(a?'':` <button type="button" class="pill" style="border:0" onclick="document.getElementById('eam').value=${c};document.getElementById('eam').dispatchEvent(new Event('input'))">Điền số tiền</button>`);if(a&&Math.abs(a-c)>Math.max(1000,c*0.005))h+=` · <b style="color:var(--danger)">lệch ${f(a-c)} đ so với số tiền bạn nhập – kiểm tra lại</b>`;else if(a)h+=' · <b style="color:#1E7A4C">khớp ✓</b>'}
     else if(q&&a&&fuel)h=`Đơn giá tính ra ${f(a/q)} đ/lít`;
-    if(fuel&&(u||(q&&a))){const mk=await mkt($('#eft').value);const e=u||a/q;if(mk&&mk>1000){const d=(e-mk)*100/mk;h+=`<br>Giá niêm yết hôm nay ${f(mk)} đ/lít${Math.abs(d)>=0.5?` · ${d>0?'cao hơn':'thấp hơn'} ${Math.abs(d).toFixed(1)}%`:''}${d>3?' <b style="color:var(--red)">– ghi rõ tên, địa chỉ cây xăng và chụp hóa đơn</b>':''}`}}
+    if(fuel&&(u||(q&&a))){const mk=await mkt($('#eft').value);const e=u||a/q;if(mk&&mk>1000){const d=(e-mk)*100/mk;h+=`<br>Giá niêm yết hôm nay ${f(mk)} đ/lít${Math.abs(d)>=0.5?` · ${d>0?'cao hơn':'thấp hơn'} ${Math.abs(d).toFixed(1)}%`:''}${d>3?' <b style="color:var(--danger)">– ghi rõ tên, địa chỉ cây xăng và chụp hóa đơn</b>':''}`}}
     box.innerHTML=h};
   ['eli','eup','eam'].forEach(id=>$('#'+id).addEventListener('input',chk));$('#eft').onchange=chk;
   m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{item=b.dataset.i;m.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('red',x===b));chk()});chk();
@@ -673,7 +719,7 @@ V.vi=async m=>{
    ${r.blocked?'<div class="warn">⛔ Tài khoản đang bị khóa nhận đơn COD. Liên hệ kế toán.</div>':''}
    ${r.cod_holding>0?`<div class="warn" style="${hrs>24?'background:#FDECEC;border-color:#F3B3B3;color:#9B1C1C':''}">Bạn đang giữ <b>${fmtM(r.cod_holding)}</b> tiền thu hộ ${hrs?`(từ ${hrs} giờ trước)`:''}. Nộp về công ty trong 24 giờ.</div>`:''}
    <div class="kpis"><div class="kpi"><div class="l">Ký quỹ</div><div class="v">${fmtN(r.deposit)}</div></div><div class="kpi"><div class="l">Hạn mức COD</div><div class="v">${fmtN(r.cod_limit)}</div></div>
-    <div class="kpi"><div class="l">Đang giữ COD</div><div class="v" style="color:${r.cod_holding>0?'var(--red)':'inherit'}">${fmtN(r.cod_holding)}</div></div><div class="kpi"><div class="l">Chờ xác nhận</div><div class="v">${fmtN(r.cod_pending)}</div></div></div>
+    <div class="kpi"><div class="l">Đang giữ COD</div><div class="v" style="color:${r.cod_holding>0?'var(--danger)':'inherit'}">${fmtN(r.cod_holding)}</div></div><div class="kpi"><div class="l">Chờ xác nhận</div><div class="v">${fmtN(r.cod_pending)}</div></div></div>
    ${r.commit_ok?'':`<div class="card"><b>✍️ Ký cam kết thu hộ COD</b><div class="small" style="margin:8px 0;line-height:1.6">Tôi cam kết: thu đúng, đủ số tiền COD theo đơn; chụp chứng từ mỗi lần thu; nộp toàn bộ tiền thu hộ về tài khoản Công ty TNHH Kim Hoàng Gia trong vòng 24 giờ; không giữ, không dùng tiền thu hộ vào việc riêng; chịu trách nhiệm bồi thường toàn bộ tiền thiếu, mất và đồng ý cho công ty cấn trừ vào ký quỹ, lương, tiền chuyến; chiếm giữ tiền thu hộ sẽ bị xử lý theo quy định pháp luật.</div>
      <label class="f">Họ và tên (gõ đúng như CCCD)<input class="in" id="cmn" value="${esc(ME.full_name||'')}"></label>
      <label class="big o" style="display:block;text-align:center">🤳 Chụp ảnh chân dung<input id="cmf" type="file" accept="image/*" capture="user" class="hidden"></label><div id="cmp" class="thumbs" style="margin:8px 0"></div>
@@ -787,11 +833,11 @@ async function tqSubmit(){const Z=TQ.Z;Z.done=true;clearInterval(window._tqt);le
   window.addEventListener('appinstalled',()=>{try{localStorage.setItem('khg_installed','1')}catch(e){}hide()});
   const css=`#kins{position:fixed;left:10px;right:10px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:120;background:#111827;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:520px;margin:0 auto}
 #kins img{width:40px;height:40px;border-radius:10px}#kins b{display:block;font-size:15px}#kins .x{background:none;border:0;color:#9CA3AF;font-size:20px;padding:4px}
-#kins .go{background:#C8102E;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;white-space:nowrap}
+#kins .go{background:#0A6E5C;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800;white-space:nowrap}
 #kinsg{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #kinsg .bx{background:#fff;color:#111;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 #kinsg ol{padding-left:20px;margin:8px 0}#kinsg li{margin:8px 0}#kinsg .k{display:inline-block;border:1px solid #ddd;border-radius:6px;padding:0 6px;background:#f6f6f6}
-#kinsg button{width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;margin-top:8px}#kinsg .p{background:#C8102E;color:#fff}#kinsg .o{background:#f1f1f1}`;
+#kinsg button{width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;margin-top:8px}#kinsg .p{background:#0A6E5C;color:#fff}#kinsg .o{background:#f1f1f1}`;
   const icon=(document.querySelector('link[rel=apple-touch-icon]')||{}).href||'';
   const name=(document.querySelector('meta[name=apple-mobile-web-app-title]')||{}).content||'KHG';
   function ensureCss(){if(!document.getElementById('kins-css')){const s=document.createElement('style');s.id='kins-css';s.textContent=css;document.head.appendChild(s)}}
