@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="KHG Tài xế">
-<link rel="manifest" href="/tai-xe.webmanifest">
+<link rel="manifest" href="/nhan-hang-nhanh.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/taixe-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/taixe-180.png">
 <style>
@@ -106,7 +106,7 @@ nav.bn button em{position:absolute;top:4px;right:calc(50% - 22px);background:var
 </style></head><body>
 
 <section id="login" class="hidden">
-  <div class="brand"><div class="lg">KHG</div><div><h1>App tài xế KHG</h1><div class="small">Công ty TNHH Kim Hoàng Gia</div></div></div>
+  <div class="brand"><div class="lg">KHG</div><div><h1>Nhận Hàng Nhanh · Tài xế KHG</h1><div class="small">Công ty TNHH Kim Hoàng Gia</div></div></div>
   <form id="lf" style="display:flex;flex-direction:column;gap:12px">
     <input class="in" id="lphone" type="tel" inputmode="tel" placeholder="Số điện thoại" autocomplete="username" required>
     <input class="in" id="lpass" type="password" placeholder="Mật khẩu do công ty cấp" autocomplete="current-password" required>
@@ -115,7 +115,7 @@ nav.bn button em{position:absolute;top:4px;right:calc(50% - 22px);background:var
     <div id="lotpb" class="hidden" style="gap:8px"><input class="in" id="lotpc" inputmode="numeric" maxlength="6" placeholder="Mã 6 số"><button type="button" class="big g" id="lotpok" style="margin-top:8px">Xác nhận mã</button></div>
     <div class="err" id="lerr"></div>
   </form>
-  <div class="small">Chưa có mật khẩu? Liên hệ điều phối KHG – 0399 831 228.</div>
+  <div class="small">Chưa có mật khẩu? Liên hệ điều phối KHG – 0399 831 228.<br><a href="/nhan-hang-nhanh.html" style="color:inherit;font-weight:700">← Về màn hình đăng nhập Nhận Hàng Nhanh</a></div>
 </section>
 
 <div id="app" class="hidden">
@@ -136,7 +136,12 @@ nav.bn button em{position:absolute;top:4px;right:calc(50% - 22px);background:var
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
-const sb=window.supabase.createClient('https://kbpcmifwplbtggfcnfrx.supabase.co','sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt');
+// v94: tài xế & nhân viên KHG dùng chung app Nhận Hàng Nhanh – phiên đăng nhập chung khóa 'khg-doitac-auth' (giữ phiên cũ nếu đang đăng nhập kiểu cũ)
+const NHN_KEY='khg-doitac-auth',LEG_KEY='sb-kbpcmifwplbtggfcnfrx-auth-token';
+const AKEY=(()=>{try{if(localStorage.getItem(NHN_KEY))return NHN_KEY;if(localStorage.getItem(LEG_KEY))return LEG_KEY}catch(e){}return NHN_KEY})();
+const toNHN=()=>{const q=new URLSearchParams(location.search),p=new URLSearchParams();const ph=q.get('sdt')||q.get('u');if(ph)p.set('sdt',ph);location.replace('/nhan-hang-nhanh.html'+(p.toString()?'?'+p:'')+location.hash)};
+const SHOW_LOGIN=new URLSearchParams(location.search).has('login');
+const sb=window.supabase.createClient('https://kbpcmifwplbtggfcnfrx.supabase.co','sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt',{auth:{storageKey:AKEY,persistSession:true,autoRefreshToken:true}});
 const BUCKET='khg-files';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -190,7 +195,7 @@ async function start(){
   if(ss?.session?.user?.user_metadata?.must_change){$('#login').classList.add('hidden');await new Promise(res=>{sheet(`<h2>🔐 Đặt mật khẩu mới</h2><p class="small">Bạn đang dùng mật khẩu tạm. Đặt mật khẩu riêng để tiếp tục.</p><label class="f">Mật khẩu mới<input class="in" id="np1" type="password"></label><label class="f">Nhập lại<input class="in" id="np2" type="password"></label><button class="big" id="npok">Lưu</button>`);
     $('#sheet').onclick=null;$('#npok').onclick=async()=>{const a=$('#np1').value;if(a.length<6)return toast('Tối thiểu 6 ký tự');if(a!==$('#np2').value)return toast('Không khớp');const {error}=await sb.auth.updateUser({password:a,data:{must_change:false}});if(error)return toast(error.message);closeSheet();$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};res()}})}
   const {data:id}=await sb.rpc('khg_me');
-  if(!id){$('#login').classList.remove('hidden');$('#app').classList.add('hidden');$('#lerr').textContent='Tài khoản chưa gắn với nhân sự KHG. Liên hệ điều phối.';await sb.auth.signOut();return}
+  if(!id){if(AKEY===NHN_KEY&&!SHOW_LOGIN)return toNHN();$('#login').classList.remove('hidden');$('#app').classList.add('hidden');$('#lerr').textContent='Tài khoản chưa gắn với nhân sự KHG. Liên hệ điều phối.';await sb.auth.signOut();return}
   const {data:p}=await sb.from('khg_people').select('*').eq('id',id).maybeSingle();ME=p;
   const {data:v}=await sb.from('khg_vehicles').select('id,plate,load_t');(v||[]).forEach(x=>VEH[x.id]=x);
   $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
@@ -723,7 +728,7 @@ V.toi=async m=>{
    <button class="big d" id="lo">Đăng xuất</button>`;
   $('#np').onclick=async()=>{if(!('Notification' in window))return toast('Trình duyệt không hỗ trợ');const r=await Notification.requestPermission();toast(r==='granted'?'Đã bật thông báo':'Chưa cho phép thông báo')};
   $('#pws').onclick=async()=>{const v=$('#pw').value;if(v.length<6)return toast('Tối thiểu 6 ký tự');const {error}=await sb.auth.updateUser({password:v});toast(error?error.message:'Đã đổi mật khẩu')};
-  $('#lo').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  $('#lo').onclick=async()=>{await sb.auth.signOut();location.replace('/nhan-hang-nhanh.html')};
   $('#tqp').onclick=()=>tqStart('practice',$('#tqk').checked?'khach':'hang');
   $('#tqe').onclick=()=>{if(confirm('Bắt đầu thi 35 câu trong 30 phút? Thoát giữa chừng vẫn tính 1 lượt.'))tqStart('exam',$('#tqk').checked?'khach':'hang')};
 };
@@ -765,7 +770,7 @@ async function tqSubmit(){const Z=TQ.Z;Z.done=true;clearInterval(window._tqt);le
 }
 
 
-(async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)start();else $('#login').classList.remove('hidden')})();
+(async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)start();else if(SHOW_LOGIN){$('#login').classList.remove('hidden');const ph=new URLSearchParams(location.search).get('sdt');if(ph)$('#lphone').value=ph}else toNHN()})();
 })();
 </script>
 <script>

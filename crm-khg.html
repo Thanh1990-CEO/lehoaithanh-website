@@ -2316,7 +2316,7 @@ async function openAssign(o,after){
     delete REF.people;delete REF.vehicles;await Promise.all(['people','vehicles'].map(ensureRef));
     const name=REF.people[data.driver_id]||ext?.name||'', plate=REF.vehicles[data.vehicle_id]||ext?.plate||'';
     const txt=`🚚 ĐƠN ${o.code} – KHG\nTài xế: ${name}${plate?' · xe '+plate:''}\nLấy hàng: ${o.scheduled_at?fmtDT(o.scheduled_at):'ngay'}\n`+(stops||[]).map(s=>`${s.kind==='lay'?'📍 Lấy':'🏁 Giao '+s.seq}: ${s.address}${s.contact_name?' – '+s.contact_name:''}${s.phone?' '+s.phone:''}${Number(s.cod_amount)?' · THU HỘ '+fmtM(s.cod_amount):''}${s.note?' ('+s.note+')':''}`).join('\n')+
-      (o.cargo?`\n📦 ${o.cargo}`:'')+($('#asNo').value?`\n📝 ${$('#asNo').value}`:'')+(o.route_url?`\n🗺 Dẫn đường: ${o.route_url}`:'')+`\n📱 App tài xế: https://lehoaithanh.org/tai-xe.html\n☎️ Điều phối: 0399 831 228`;
+      (o.cargo?`\n📦 ${o.cargo}`:'')+($('#asNo').value?`\n📝 ${$('#asNo').value}`:'')+(o.route_url?`\n🗺 Dẫn đường: ${o.route_url}`:'')+`\n📱 App Nhận Hàng Nhanh: https://lehoaithanh.org/nhan-hang-nhanh.html\n☎️ Điều phối: 0399 831 228`;
     $('#asOut').innerHTML=`<div class="card" style="margin-top:10px"><b>✅ Đã giao đơn cho ${esc(name)}.</b> ${mode==='khg'?'Tài xế nhận chuông báo trên app và tin Telegram.':'Gửi thông tin chuyến cho tài xế ngoài qua Zalo/SMS:'}<textarea style="width:100%;height:150px;margin-top:8px" id="asTx">${esc(txt)}</textarea>
       <div class="bar"><button class="btn p s" id="asCp">Sao chép</button><a class="btn s" href="https://zalo.me/${esc((ext?.phone||'').replace(/\D/g,''))}" target="_blank" rel="noopener">Mở Zalo</a><a class="btn s" href="sms:${esc(ext?.phone||'')}?body=${encodeURIComponent(txt)}">Gửi SMS</a><button class="btn s" id="asSh">Chia sẻ…</button></div></div>`;
     $('#asCp').onclick=()=>navigator.clipboard.writeText($('#asTx').value).then(()=>toast('Đã sao chép'));
@@ -2553,7 +2553,7 @@ async function driverAccount(p){
     async v=>{const {data,error}=await sb.functions.invoke('khg-admin',{body:{action:v.action,person_id:p.id,password:v.password}});
       const msg=error?(await error.context?.json?.().catch(()=>null))?.error||error.message:data?.error;
       if(msg){toast(msg);return false}
-      if(v.action==='set_password'){modal(`<h3>Đã cấp tài khoản app</h3><p>Gửi cho <b>${esc(p.full_name)}</b>:</p><div class="card" style="font-size:15px;line-height:1.8">App: <b>lehoaithanh.org/tai-xe.html</b><br>Số điện thoại: <b>${esc(p.phone)}</b><br>Mật khẩu: <b>${esc(v.password)}</b></div><p class="sub" style="margin-top:8px">Tài xế mở link trên điện thoại, đăng nhập, chọn “Thêm vào màn hình chính” để dùng như app.</p><div class="acts"><button class="btn p" id="okc">Xong</button></div>`);$('#okc').onclick=closeModal;return false}
+      if(v.action==='set_password'){modal(`<h3>Đã cấp tài khoản app</h3><p>Gửi cho <b>${esc(p.full_name)}</b>:</p><div class="card" style="font-size:15px;line-height:1.8">App: <b>lehoaithanh.org/nhan-hang-nhanh.html</b> (Nhận Hàng Nhanh)<br>Số điện thoại: <b>${esc(p.phone)}</b><br>Mật khẩu: <b>${esc(v.password)}</b></div><p class="sub" style="margin-top:8px">Tài xế mở link trên điện thoại, đăng nhập, chọn “Thêm vào màn hình chính” để dùng như app.</p><div class="acts"><button class="btn p" id="okc">Xong</button></div>`);$('#okc').onclick=closeModal;return false}
       toast('Đã khóa tài khoản app');},
     {login:p.phone,password:Math.random().toString(36).slice(2,8)+Math.floor(Math.random()*90+10),action:'set_password'});
 }

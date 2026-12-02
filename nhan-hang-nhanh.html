@@ -260,7 +260,7 @@ function authView(step,phone){
   $('#main').innerHTML=`<div style="margin:-10px">
    <div class="hero" style="background:linear-gradient(150deg,#0A6E5C,#064E43)"><svg viewBox="0 0 400 200" style="height:100%"><g opacity=".25" fill="none" stroke="#fff" stroke-width="2"><path d="M-10 160 C80 160 90 70 190 80 S320 20 420 40" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="330" cy="40" r="46"/><circle cx="330" cy="40" r="80"/></g><circle cx="190" cy="80" r="7" fill="#FFB020"/><circle cx="60" cy="150" r="6" fill="#fff"/></svg>
      <div style="position:absolute;left:18px;top:calc(22px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;color:#fff">${LOGO(46)}<div><b style="font-size:20px">Nhận Hàng <span style="color:#FFB020">Nhanh</span></b><div style="font-size:12px;opacity:.85">Đối tác vận tải liên kết · KHG</div></div></div></div>
-   <div style="padding:20px 18px"><h2 style="font-size:24px;margin:0 0 4px">${reg?'Đăng ký đối tác xe':'Nhận Hàng Nhanh xin chào'}</h2><div class="mut">${reg?'Chỉ cần thông tin cơ bản và số điện thoại. Nhân viên KHG sẽ liên hệ để thỏa thuận và ký hợp đồng hợp tác.':'Ứng dụng nhận đơn cho chủ xe, nhà xe và doanh nghiệp vận tải liên kết với Kim Hoàng Gia.'}</div>
+   <div style="padding:20px 18px"><h2 style="font-size:24px;margin:0 0 4px">${reg?'Đăng ký đối tác xe':'Nhận Hàng Nhanh xin chào'}</h2><div class="mut">${reg?'Chỉ cần thông tin cơ bản và số điện thoại. Nhân viên KHG sẽ liên hệ để thỏa thuận và ký hợp đồng hợp tác.':'Ứng dụng nhận đơn chung cho đối tác nhà xe liên kết và tài xế, nhân viên Kim Hoàng Gia – đăng nhập bằng số điện thoại.'}</div>
    <div class="tabs full" style="margin-top:14px;border-bottom:1px solid var(--line)"><button data-m="ph" class="${reg?'':'on'}">Đăng nhập</button><button data-m="reg" class="${reg?'on':''}">Đăng ký mới</button></div>
    <form id="af"><input type="text" id="aHp" style="display:none" tabindex="-1" autocomplete="off">
    <input class="i" style="margin-top:14px" id="aPh" inputmode="tel" autocomplete="tel" placeholder="Số điện thoại" value="${esc(ph)}">
@@ -270,6 +270,7 @@ function authView(step,phone){
      <input class="i" style="margin-top:10px" id="aVt" placeholder="Loại xe đang có (VD: 2 xe 1,9T thùng kín, 1 xe 8T) – không bắt buộc">
      <input class="i" style="margin-top:10px" id="aAr" placeholder="Khu vực hoạt động (VD: TP.HCM, Bình Dương) – không bắt buộc">`:''}
    <button class="btn" style="margin-top:14px" id="aGo">${reg?'Đăng ký':step==='pw'?'Đăng nhập':'Tiếp tục'}</button><div id="aErr"></div></form>
+   ${reg?'':`<a class="sm" href="/tai-xe.html?login=1${ph?'&sdt='+encodeURIComponent(ph):''}" style="display:block;margin-top:12px;color:var(--o);font-weight:600">🚚 Tài xế / nhân viên KHG: đăng nhập bằng mã OTP Telegram</a>`}
    ${reg?'<p class="sm mut" style="margin-top:14px">Sau khi đăng ký: nhân viên KHG gọi điện trao đổi, thỏa thuận và ký hợp đồng hợp tác. Hồ sơ giấy tờ do KHG cập nhật. CEO KHG duyệt tài khoản là bạn nhận được đơn ngay trên app.</p>':''}
    <p class="sm mut">Cần hỗ trợ / quên mật khẩu: điều phối KHG – hotline <a href="tel:0399831228" style="color:var(--o)">0399 831 228</a>.</p></div></div>`;
   $$('#main .tabs button').forEach(b=>b.onclick=()=>authView(b.dataset.m,normPhone($('#aPh').value)));
@@ -281,7 +282,8 @@ function authView(step,phone){
       if(reg){if(pw!==$('#aPw2').value)return err('Hai lần nhập mật khẩu không khớp');
         const r=await fetch(SUPABASE_URL+'/functions/v1/khg-public',{method:'POST',headers:{'content-type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({action:'partner_register',hp:$('#aHp').value,phone:p,password:pw,name:$('#aNm').value.trim()||('Đối tác '+p),vehicle_types:$('#aVt').value.trim(),areas:$('#aAr').value.trim(),kind:'ca_nhan',ref:qs('ref')})});
         const j=await r.json().catch(()=>({}));if(!r.ok||j.error)return err(j.error||'Không đăng ký được');}
-      const {error}=await sb.auth.signInWithPassword({email:p+DOMAIN,password:pw});
+      let {error}=await sb.auth.signInWithPassword({email:p+DOMAIN,password:pw});
+      if(error&&!reg&&/Invalid/i.test(error.message))({error}=await sb.auth.signInWithPassword({email:p+'@taixe.kimhoanggia.vn',password:pw}));
       if(error)return err(/Invalid/i.test(error.message)?'Sai số điện thoại hoặc mật khẩu':error.message);
       if(reg)toast('Đăng ký thành công – chờ CEO KHG duyệt tài khoản',5000);await boot()})};
   if(step==='pw'&&ph)setTimeout(()=>$('#aPw')&&$('#aPw').focus(),50);
@@ -304,7 +306,10 @@ function topDraw(){const on=!!P.online;const o=$('#onl');o.classList.toggle('on'
 async function go(t){TAB=t;closePage();navDraw();topDraw();window.scrollTo(0,0);const m=$('#main');
   try{await ({nhan:viewNhan,don:viewDon,quy:viewQuy,kpi:viewKpi,me:viewMe})[t](m)}catch(e){m.innerHTML=`<div class="empty">Lỗi: ${esc(e.message)}</div>`}}
 async function boot(){
-  try{P=await rpc('khg_partner_me')}catch(e){await sb.auth.signOut();authView('ph');toast('Tài khoản này không phải tài khoản đối tác. '+e.message,5000);return}
+  try{P=await rpc('khg_partner_me')}catch(e){
+    // v94: tài xế / nhân viên KHG dùng chung app → chuyển sang màn hình tài xế (cùng phiên đăng nhập)
+    try{const id=await rpc('khg_me');if(id){sb.auth.stopAutoRefresh&&sb.auth.stopAutoRefresh();$('#main').innerHTML='<div class="empty">Đang mở màn hình tài xế KHG…</div>';location.replace('/tai-xe.html'+location.hash);return}}catch(_){}
+    await sb.auth.signOut();authView('ph');toast('Tài khoản chưa được kích hoạt cho đối tác / tài xế KHG. '+e.message,5000);return}
   await mustChange();
   $('#top').classList.remove('hidden');$('#nav').classList.remove('hidden');
   $('#onl').onclick=()=>toggleOnline();$('#snd').onclick=()=>noticesPage();

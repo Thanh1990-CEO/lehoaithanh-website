@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fast Driver – Tìm tài xế ở đây</title>
-<meta name="theme-color" content="#0E7C66">
+<meta name="theme-color" content="#0A6E5C">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fast Driver">
@@ -169,8 +169,55 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td
 .svo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}.svo.sc{grid-template-columns:repeat(5,1fr)}.svo button{border:1.5px solid #D5DED9;background:#fff;border-radius:12px;padding:11px 12px;text-align:left;font-size:14px;cursor:pointer;line-height:1.35;color:#1a1a1a}
 .svo.sc button{text-align:center;font-weight:700;font-size:16px}.svo button.on{border-color:#0B5D4B;background:#E6F4EF;color:#0B5D4B;font-weight:600}.svbar{height:8px;background:#E3E9E6;border-radius:99px;overflow:hidden;margin:10px 0 4px}.svbar div{height:100%;background:#0B5D4B;transition:width .3s}
 .svcat{margin:10px 0}.svcat>b{display:block;margin-bottom:6px;font-size:13px;color:#555}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.g2{grid-template-columns:1fr}}
+
+/* ===== v94: giao diện đồng bộ app Nhận Hàng Nhanh ===== */
+:root{--acc:#0A6E5C;--acc2:#12A087;--accd:#064E43;--soft:#E6F4F1;--amb:#FFB020;--ambl:#FFF4DC;--ink:#14211E;--ink2:#3B4744;--muted:#5F6B68;--line:#E3EAE8;--bg:#F2F6F5;--green:#16A34A}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg)}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.hd{max-width:520px;padding:10px 14px}
+@media(min-width:900px){.hd{max-width:1100px}}
+.hd .lgo{width:40px;height:40px;border-radius:12px;background:linear-gradient(150deg,var(--acc),var(--accd));display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(10,110,92,.3)}
+.hd .lgo img{width:30px;height:30px;border-radius:8px}
+.hd .nm b{font-size:17px;letter-spacing:-.2px}.hd .nm b em{font-style:normal;color:var(--amb)}
+.hd .nm span{color:var(--muted);max-width:50vw}
+.hb{background:#F3F4F6;color:var(--ink);padding:8px 11px;font-size:13px}
+.hb.a{background:var(--soft);color:var(--acc)}
+main{max-width:520px;padding:10px}
+@media(min-width:900px){main{max-width:1100px;padding:16px}}
+.foot{max-width:520px}
+nav.bot{max-width:520px;left:50%;right:auto;width:100%;transform:translateX(-50%);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px}
+nav.bot button{border-radius:18px;padding:6px 0;font-size:11.5px;color:#4B5563;font-weight:600}
+nav.bot button.on{color:var(--acc);background:var(--soft)}
+nav.bot .dot{top:1px;left:calc(50% + 4px);background:#DC2626}
+@media(min-width:900px){nav.bot{transform:none;left:auto;max-width:1100px}}
+.card{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:14px}
+.it{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden}.it.jx{padding:0}
+.it.jb{border-left:0}.it.jb.no{opacity:.8}
+.it.jx>.t,.it.jx>.m,.it.jx>.btns{padding-left:14px;padding-right:14px}.it.jx>.t{padding-top:10px}.it.jx>.btns{padding-bottom:12px}.it.jx>.m:last-child{padding-bottom:12px}
+.jh{background:var(--acc);color:#fff;font-weight:700;padding:9px 14px;display:flex;align-items:center;gap:8px;font-size:14px}
+.jh small{margin-left:auto;font-weight:600;opacity:.92;font-size:12.5px}
+.it.no .jh{background:#94A3A0}
+.it .pr{color:var(--acc)}
+.btn{border-radius:10px}
+.btn.p{background:var(--acc)}
+.btn.g{background:#F3F4F6;border:0}
+.seg{background:#E8EEEC}
+.seg button.on{color:var(--acc)}
+.chips input:checked+span{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.kp div{border:0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.hero{background:linear-gradient(150deg,#0A6E5C,#064E43);border-radius:18px;padding:22px 18px 18px}
+.hero h1 span{color:#BFEBDF}
+.hero .rt-svg{position:absolute;right:-20px;top:-10px;width:260px;opacity:.22;pointer-events:none}
+.cta .a{color:var(--accd)}.cta .b{background:var(--amb);color:#3A2A00}
+.next{background:linear-gradient(130deg,var(--acc),var(--accd))}
+.next .btn{color:var(--acc)}
+.locbar,.warn{background:var(--ambl);border-color:#F6DDA2}
+.pg{letter-spacing:-.2px}
+.fbar{display:flex;gap:8px;align-items:center;margin:0 0 10px}.fbar .seg{margin:0;flex:1}
+.sumrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sumrow div{background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.05)}.sumrow b{display:block;font-size:19px;color:var(--acc)}.sumrow small{color:var(--muted);font-size:11.5px}
 </style></head><body>
-<header><div class="hd"><img src="/icons/fastdriver-192.png" alt=""><div class="nm"><b>Fast Driver</b><span id="hName">Tìm tài xế ở đây · KIM HOÀNG GIA</span></div><div class="sp"></div>
+<header><div class="hd"><div class="lgo"><img src="/icons/fastdriver-192.png" alt=""></div><div class="nm"><b>Fast <em>Driver</em></b><span id="hName">Việc lái xe toàn quốc · KIM HOÀNG GIA</span></div><div class="sp"></div>
  <a class="hb a" href="#" data-lh="">📝 Để lại liên hệ</a><button class="hb hidden" id="hOut">Thoát</button></div></header>
 <nav class="bot hidden" id="nav"></nav>
 <main id="main"><div class="empty">Đang tải…</div></main>
@@ -735,8 +782,9 @@ let D=null,CUR='jobs';
 // ================= Trang giới thiệu =================
 async function landing(focus){
   $('#nav').classList.add('hidden');$('#hOut').classList.add('hidden');
-  $('#main').innerHTML=`<div class="hero"><h1>Fast Driver<span>App dành cho tài xế – việc lái xe đúng hạng bằng, khách gọi trực tiếp</span></h1>
-    <p>Đăng ký 1 lần, xác thực hồ sơ và thi lý thuyết ngay trên điện thoại. Được duyệt là khách cần tài xế gọi thẳng cho bạn – không mất phí môi giới.</p>
+  $('#main').innerHTML=`<div class="hero"><svg class="rt-svg" viewBox="0 0 260 180" fill="none" stroke="#fff" stroke-width="2"><path d="M10 160 C70 160 80 80 140 90 S220 30 250 40" stroke-dasharray="6 6"/><circle cx="10" cy="160" r="7"/><circle cx="250" cy="40" r="7" fill="#FFB020" stroke="#FFB020"/></svg>
+    <h1>Fast <span style="display:inline;color:#FFB020;font-size:inherit;margin:0;font-weight:inherit">Driver</span><span>Tài xế mọi loại xe trên toàn quốc – đăng ký 1 lần, tìm việc & nhận đơn nhanh</span></h1>
+    <p>Xe tải, đầu kéo, xe ben, xe bồn, xe cẩu, xe nâng, xe khách, ô tô con… Xác thực hồ sơ và thi lý thuyết ngay trên điện thoại. Được duyệt là nhận việc, nhận chuyến phù hợp hạng bằng và khu vực của bạn – không mất phí môi giới.</p>
     <div class="cta"><button class="a" id="cDrv">🧑‍✈️ Đăng ký tài xế<small>Miễn phí · 3 phút</small></button><button class="b" id="cIn">🔑 Đăng nhập<small>Đã có tài khoản</small></button></div>
     <p style="margin:12px 0 0;font-size:13px"><a href="/thue-tai-xe.html" style="color:#FFE08A">Bạn là doanh nghiệp/chủ xe cần thuê tài xế? → Mở app Thuê tài xế</a></p></div>
    <div class="card auth" id="authBox"></div>
@@ -822,12 +870,20 @@ function progress(){const i=STEPS.indexOf(D.status);
    <div class="note" style="margin-top:6px">${{cho_ho_so:'Hoàn thiện hồ sơ ở mục Hồ sơ: CCCD & GPLX 2 mặt, khám sức khỏe, MST, tài khoản ngân hàng, xác thực khuôn mặt, <b>thi đạt bài lý thuyết</b> và ký thỏa thuận – rồi bấm Nộp hồ sơ.',cho_xet_duyet:'KHG đang kiểm tra hồ sơ – sẽ gọi bạn trong 1–2 ngày làm việc.',cho_tap_huan:'Vào mục Tập huấn làm bài thi lý thuyết 35 câu (đạt 32/35).',da_duyet:'Bạn đã sẵn sàng – ứng tuyển việc phù hợp ngay.'}[D.status]||'Cần hỗ trợ? '+'<a href="#" data-lh="Hỗ trợ hồ sơ tài xế" style="font-weight:700">Để lại liên hệ</a>'+', KHG sẽ gọi lại.'}</div></div>`}
 
 async function jobs(){
-  const list=await rpc('khg_fd_jobs');const ok=list.filter(j=>j.eligible);
-  $('#main').innerHTML=locBar()+progress()+`<h1 class="pg">Việc đang tuyển</h1><div class="note" style="margin:-6px 0 10px">Bằng của bạn (${esc((D.license_class||[]).join(', ')||'chưa khai')}) lái được hạng: <b>${esc((D.covers||[]).join(', ')||'–')}</b>. ${ok.length} / ${list.length} việc phù hợp.</div>
-   <div class="list two">${list.map(j=>`<div class="it jb ${j.eligible?'':'no'}" id="job-${esc(j.code)}"><div class="t"><div><b>${esc(j.vehicle_name||j.vehicle_desc||'Tài xế')}</b><div class="m">${esc(j.code)} · ${esc(MODE[j.mode]||'')}${j.quantity>1?' · cần '+j.quantity+' người':''}</div></div><div class="pr">${j.pay_amount?fmtN(j.pay_amount)+'<small style="font-size:12px">/'+UNIT[j.pay_unit]+'</small>':'Thỏa thuận'}</div></div>
+  const all=await rpc('khg_fd_jobs');const ok=all.filter(j=>j.eligible);const mine=all.filter(j=>j.my_app);
+  const JF=window._JF||(ok.length?'ok':'all'),JQ=(window._JQ||'').toLowerCase();
+  const list=all.filter(j=>(JF==='all'||(JF==='ok'?j.eligible:j.my_app))&&(!JQ||[j.vehicle_name,j.vehicle_desc,j.area,j.province,j.route_text,j.code].join(' ').toLowerCase().includes(JQ))).sort((a,b)=>(b.eligible-a.eligible));
+  $('#main').innerHTML=locBar()+progress()+`<div class="sumrow"><div><b>${all.length}</b><small>Việc đang tuyển</small></div><div><b>${ok.length}</b><small>Hợp bằng lái</small></div><div><b>${mine.length}</b><small>Đã ứng tuyển</small></div></div>
+   <div class="fbar"><div class="seg" id="jf"><button data-f="ok" class="${JF==='ok'?'on':''}">Phù hợp</button><button data-f="all" class="${JF==='all'?'on':''}">Tất cả</button><button data-f="mine" class="${JF==='mine'?'on':''}">Đã ứng tuyển</button></div></div>
+   <input class="i" id="jq" placeholder="🔍 Tìm loại xe, tỉnh/thành, tuyến…" value="${esc(window._JQ||'')}" style="margin-bottom:10px">
+   <div class="note" style="margin:0 2px 10px">Bằng của bạn (${esc((D.license_class||[]).join(', ')||'chưa khai')}) lái được hạng: <b>${esc((D.covers||[]).join(', ')||'–')}</b>.</div>
+   ${list.length?'':'<div class="card empty">Chưa có việc trong mục này – KHG sẽ báo khi có việc mới phù hợp.</div>'}
+   <div class="list two">${list.map(j=>`<div class="it jb jx ${j.eligible?'':'no'}" id="job-${esc(j.code)}"><div class="jh">🚚 ${esc(MODE[j.mode]||'Việc lái xe')}<small>${esc(j.code)}</small></div><div class="t"><div><b>${esc(j.vehicle_name||j.vehicle_desc||'Tài xế')}</b><div class="m">${esc(j.code)} · ${esc(MODE[j.mode]||'')}${j.quantity>1?' · cần '+j.quantity+' người':''}</div></div><div class="pr">${j.pay_amount?fmtN(j.pay_amount)+'<small style="font-size:12px">/'+UNIT[j.pay_unit]+'</small>':'Thỏa thuận'}</div></div>
      <div class="m">${j.start_date?`<div>📅 Từ ${fmtD(j.start_date)}${j.end_date?' đến '+fmtD(j.end_date):''}</div>`:''}${j.shift_text?`<div>🕒 ${esc(j.shift_text)}</div>`:''}${j.route_text||j.area||j.province?`<div>📍 ${esc([j.route_text,j.area,j.province].filter(Boolean).join(' · '))}</div>`:''}
       <div>🪪 GPLX tối thiểu <b>${esc(j.license_req||'—')}</b>${j.cert_req?' + '+esc(CERT[j.cert_req]||j.cert_req):''}${j.eligible?' · <b style="color:var(--green)">Bạn đủ điều kiện</b>':' · <b style="color:#B42318">Chưa phù hợp bằng lái</b>'}</div>${j.requirements?`<div>📝 ${esc(j.requirements)}</div>`:''}${j.benefits?`<div>🎁 ${esc(j.benefits)}</div>`:''}</div>
      <div class="btns">${j.my_app?`${pill(AST,j.my_app.status,ASC)}${j.my_app.status==='ung_tuyen'?`<button class="btn g s" data-w="${j.id}">Rút</button>`:''}`:j.eligible?`<button class="btn p s" data-a="${j.id}" ${D.status!=='da_duyet'?'disabled title="Hoàn tất duyệt & tập huấn trước"':''}>Nhận việc này</button>`:''}<button class="btn g s" data-sh="${esc(j.code)}">🔗 Chia sẻ</button>${j.applicants?`<span class="note">${j.applicants} người đã ứng tuyển</span>`:''}</div></div>`).join('')||'<div class="card empty">Chưa có việc đang tuyển. KHG sẽ cập nhật thường xuyên.</div>'}</div>`;
+  $$('#jf button').forEach(b=>b.onclick=()=>{window._JF=b.dataset.f;jobs()});
+  const jq=$('#jq');if(jq){let tm;jq.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{window._JQ=jq.value;jobs().then(()=>{const x=$('#jq');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}})},400)}}
   $$('[data-a]').forEach(b=>b.onclick=()=>{const n=prompt('Lời nhắn cho KHG (thời gian có thể bắt đầu, kinh nghiệm…):','');if(n===null)return;busy(b,async()=>{await rpc('khg_fd_apply',{p_job:b.dataset.a,p_note:n||null});toast('Đã ứng tuyển – KHG sẽ gọi xác nhận');jobs()})});
   $$('[data-sh]').forEach(b=>b.onclick=()=>{const j=list.find(x=>x.code===b.dataset.sh);shareLink(LINK('viec/'+j.code),`Tuyển tài xế ${j.vehicle_name||''} – ${MODE[j.mode]||''}${j.pay_amount?' – '+fmtN(j.pay_amount)+'đ/'+UNIT[j.pay_unit]:''}. Ứng tuyển tại Fast Driver:`)});
   if(window._focusJob){const el=$('#job-'+window._focusJob);if(el){el.scrollIntoView({block:'center'});el.style.outline='3px solid var(--acc)'}window._focusJob=null}
