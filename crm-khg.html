@@ -710,6 +710,11 @@ document.addEventListener('change',e=>{const el=e.target;if(el&&el.matches&&el.m
 document.addEventListener('input',e=>{const el=e.target;if(!el||!el.matches||!el.matches('input[data-money]'))return;if(/[a-zà-ỹ]/i.test(el.value)){moneyHint(el);return}const pos=el.selectionStart,len=el.value.length;el.value=moneyFmt(el.value);
   try{const np=Math.max(0,pos+(el.value.length-len));el.setSelectionRange(np,np)}catch(x){}moneyHint(el)},true);
 document.addEventListener('focusin',e=>{const el=e.target;if(el&&el.matches&&el.matches('input[data-money]'))moneyHint(el)},true);
+// v101: tính quãng đường đơn theo bản đồ (điểm lấy → điểm giao)
+function kmBtn(frm){const k=frm&&frm.elements.namedItem('distance_km');if(!k||k._kb)return;k._kb=1;const b=document.createElement('button');b.type='button';b.className='btn s';b.style.marginTop='4px';b.textContent='📍 Tính km';k.insertAdjacentElement('afterend',b);
+  b.onclick=async()=>{const g=n=>frm.elements.namedItem(n);const p=g('pickup'),d=g('dropoff');if(!p||!d||!p.value.trim()||!d.value.trim())return toast('Nhập điểm lấy và điểm giao trước');
+    const full=(i,a,c)=>{const x=document.createElement('input');x.value=[i.value,(g(a)||{}).value,(g(c)||{}).value].filter(v=>v&&v.trim()&&!i.value.includes(v)).reduce((s,v)=>s+', '+v,i.value);return x};
+    b.disabled=true;b.textContent='Đang tính…';try{const r=await QADDR.route([full(p,'pickup_district','pickup_province'),full(d,'drop_district','drop_province')]);if(!r||r.error)toast((r&&r.error)||'Không tính được – nhập km thủ công',5000);else{k.value=r.km;k.dispatchEvent(new Event('input',{bubbles:true}));toast('Quãng đường ≈ '+r.km+' km ('+r.src+') – kiểm tra lại rồi lưu',5000)}}catch(e){toast(e.message)}b.disabled=false;b.textContent='📍 Tính km'}}
 function orderFeeCalc(frm){if(!frm)return;const g=k=>frm.elements.namedItem(k);const num=k=>{const e=g(k);if(!e)return 0;return e.dataset.money!==undefined?(moneyParse(e.value)||0):(Number(e.value)||0)};
   let box=frm.querySelector('#revBox');if(!box){box=document.createElement('div');box.id='revBox';box.className='w';box.style.cssText='grid-column:1/-1;background:#F2FAF5;border:1px solid #CFE8DA;border-radius:10px;padding:8px 12px;font-size:13.5px';
     const anchor=g('extra_charge')?g('extra_charge').closest('label'):null;if(anchor)anchor.insertAdjacentElement('afterend',box);else frm.appendChild(box)}
@@ -793,13 +798,13 @@ const EXP_CAT_OF=i=>['nhien_lieu','cau_duong','sua_chua','thue_kho','dien_nuoc',
 // ===================== Cấu hình bảng =====================
 // t: text|area|num|money|date|dt|sel|fk|bool|arr ; list: hiện trong bảng ; ro: chỉ đọc ; {h:'...'} = tiêu đề nhóm trong form
 const E={
- orders:{table:'khg_orders',title:'Đơn hàng',onForm:(frm,row)=>{orderFeeCalc(frm);stopsInit(frm,row)},order:['created_at',false],dateKey:'scheduled_at',files:'order',search:['code','pickup','dropoff','cargo','customer_text','note','pickup_province','drop_province','drop_district'],
+ orders:{table:'khg_orders',title:'Đơn hàng',onForm:(frm,row)=>{orderFeeCalc(frm);stopsInit(frm,row);kmBtn(frm)},order:['created_at',false],dateKey:'scheduled_at',files:'order',search:['code','pickup','dropoff','cargo','customer_text','note','pickup_province','drop_province','drop_district'],
   filters:[['status','order_status'],['doc_status','docst'],['trip_status','trip'],['order_type','order_type'],['service','service'],['driver_id','@people'],['vehicle_id','@vehicles'],['customer_id','@customers']],
   f:[{h:'Đơn hàng'},{k:'code',l:'Mã đơn',t:'text',ro:true,list:true},{k:'doc_status',l:'Tình trạng chứng từ',t:'sel',o:'docst',list:true,def:'chua_thu'},{k:'order_type',l:'Loại đơn',t:'sel',o:'order_type',list:true,def:'chuyen'},
    {k:'service',l:'Dịch vụ',t:'sel',o:'service',def:'van_chuyen'},{k:'customer_id',l:'Khách hàng',t:'fk',ref:'customers',list:true},
    {k:'scheduled_at',l:'Thời gian có mặt',t:'dt',list:true},{k:'eta_pickup_at',l:'Dự kiến xe đến lấy',t:'dt'},{k:'eta_delivery_at',l:'Dự kiến giao xong',t:'dt'},{k:'promo_code',l:'Mã giảm giá',t:'text'},{k:'discount_pct',l:'Giảm (%)',t:'num'},{k:'discount_amount',l:'Số tiền giảm',t:'money'},
    {h:'Tuyến đường'},{k:'pickup',l:'Điểm lấy',t:'text',list:true},{k:'pickup_district',l:'Quận/huyện/KCN lấy',t:'text'},{k:'pickup_province',l:'Tỉnh lấy',t:'text'},
-   {k:'dropoff',l:'Điểm giao',t:'text',list:true},{k:'drop_district',l:'Quận/huyện giao',t:'text'},{k:'drop_province',l:'Tỉnh giao',t:'text'},
+   {k:'dropoff',l:'Điểm giao',t:'text',list:true},{k:'drop_district',l:'Quận/huyện giao',t:'text'},{k:'drop_province',l:'Tỉnh giao',t:'text'},{k:'distance_km',l:'Quãng đường (km)',t:'num',hint:'Bấm 📍 Tính km để tính theo bản đồ, kiểm tra lại rồi lưu'},
    {h:'Hàng & xe'},{k:'cargo',l:'Hàng hóa',t:'text'},{k:'weight_t',l:'Khối lượng (tấn)',t:'num'},{k:'volume_m3',l:'Số khối (m³)',t:'num'},{k:'packages',l:'Số kiện',t:'num'},{k:'trips',l:'Số chuyến',t:'num',def:1},
    {k:'vehicle_req',l:'Yêu cầu xe',t:'text'},{k:'vehicle_id',l:'Xe (chọn hoặc gõ biển số khác)',t:'fk',ref:'vehicles',list:true},{k:'driver_id',l:'Tài xế (chọn hoặc gõ tên, SĐT)',t:'fk',ref:'people',list:true},
    {k:'loading_included',l:'Kèm bốc xếp',t:'bool',def:false},
