@@ -3347,16 +3347,25 @@ function bcResult(o,data,pay){
 function extAccount(kind,r){
   const L={partner:['App Nhận Hàng Nhanh','nhan-hang-nhanh.html'],fd:['App Fast Driver','fast-driver.html'],customer:['App Đặt xe KHG','dat-xe.html']}[kind];
   modal(`<h3>🔑 Tài khoản ${L[0]} · ${esc(r.full_name||r.name||'')}</h3>
-   <p class="sub">Đăng nhập bằng số điện thoại <b>${esc(r.phone||'(chưa có SĐT)')}</b> tại lehoaithanh.org/${L[1]}. Mật khẩu cũ không xem lại được – bấm nút dưới để cấp mật khẩu mới (chưa có tài khoản thì tự tạo).</p>
-   <div class="form"><label>Mật khẩu tạm<input id="exPw" placeholder="Để trống: hệ thống tự tạo"></label></div>
+   <div id="exInfo" class="card" style="margin:8px 0;background:#F4FBF7;border:1px solid #BFE3CF"><div class="sub">Đang tải tài khoản hiện tại…</div></div>
+   <p class="sub">App: lehoaithanh.org/${L[1]}. Bấm nút dưới để cấp mật khẩu mới (chưa có tài khoản thì tự tạo).${isAdmin()?' CEO có thể sửa SĐT đăng nhập và đặt mật khẩu riêng.':''}</p>
+   <div class="form">${isAdmin()?`<label>SĐT đăng nhập<input id="exPh" inputmode="tel" value="${esc(String((kind==='partner'?r.login_phone:'')||r.phone||'').replace(/\D/g,''))}"></label><label>Mật khẩu<input id="exPw" placeholder="Để trống: hệ thống tự tạo" autocomplete="off"></label>`:'<input id="exPw" type="hidden" value="">'}</div>
    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="exMc" checked> Bắt buộc đổi mật khẩu khi đăng nhập lần đầu</label>
    <div id="exOut"></div><div class="acts"><span class="sp"></span><button class="btn" id="exC">Đóng</button><button class="btn p" id="exGo">Cấp mật khẩu</button></div>`);
   $('#exC').onclick=closeModal;
-  $('#exGo').onclick=async()=>{const b=$('#exGo');b.disabled=true;const res=await kh({action:'ext_account',kind,id:r.id,password:$('#exPw').value.trim()||undefined,must_change:$('#exMc').checked});b.disabled=false;
+  kh({action:'ext_account_info',kind,id:r.id}).then(i=>{const h=$('#exInfo');if(!h)return;if(i.error){h.innerHTML='<div class="sub">'+esc(i.error)+'</div>';return}
+    if(!i.has){h.innerHTML='<div class="sub">Chưa có tài khoản app – bấm "Cấp mật khẩu" để tạo.</div>';return}
+    h.innerHTML=`<table class="t" style="width:100%;font-size:14px;table-layout:fixed"><tr><td style="width:34%;color:var(--mut)">Tên đăng nhập</td><td><b>${esc(i.login)}</b></td></tr>
+     <tr><td style="color:var(--mut)">Mật khẩu</td><td>${i.password?`<b style="font-family:ui-monospace,Consolas,monospace">${esc(i.password)}</b> <span class="pill ${i.fixed?'blue':'amber'}">${i.fixed?'CEO đặt':'tạm – chưa đổi'}</span>`:'<span class="pill green">Đã đổi mật khẩu riêng</span>'}</td></tr>
+     <tr><td style="color:var(--mut)">Trạng thái</td><td style="overflow-wrap:anywhere">${i.banned?'<span class="pill red">Đang khóa</span>':'<span class="pill green">Hoạt động</span>'} · ${i.last_sign_in_at?'Đăng nhập gần nhất '+esc(new Date(i.last_sign_in_at).toLocaleString('vi-VN')):'Chưa đăng nhập'}</td></tr></table>`;
+    const ph=$('#exPh');if(ph&&i.login&&/^\d{9,11}$/.test(i.login))ph.value=i.login;ph&&(ph.dataset.cur=i.login||'')});
+  $('#exGo').onclick=async()=>{const b=$('#exGo');const pe=$('#exPh');let lp;if(pe){const v=pe.value.replace(/\D/g,'');if(v&&(v.length<9||v.length>11))return toast('SĐT đăng nhập 9–11 số');if(v&&v!==(pe.dataset.cur||'').replace(/\D/g,'')){if(!confirm('Đổi tên đăng nhập sang '+v+'? Tên đăng nhập cũ sẽ không dùng được nữa.'))return;lp=v}}
+    const pwv=$('#exPw').value.trim();if(pwv&&pwv.length<6)return toast('Mật khẩu tối thiểu 6 ký tự');
+    b.disabled=true;const res=await kh({action:'ext_account',kind,id:r.id,login_phone:lp,password:pwv||undefined,must_change:$('#exMc').checked});b.disabled=false;
     if(res.error)return toast(res.error);
     if(kind==='partner'&&res.share){const ph=String(r.phone||'').replace(/\D/g,'');res.share=String(res.share).replace(/(https?:\/\/)?(www\.)?lehoaithanh\.org\/doi-tac\.html\S*/g,'https://lehoaithanh.org/nhan-hang-nhanh.html?sdt='+ph).replace(/App Đối tác KHG/g,'App Nhận Hàng Nhanh');if(!/nhan-hang-nhanh/.test(res.share))res.share+='\nĐăng nhập app Nhận Hàng Nhanh: https://lehoaithanh.org/nhan-hang-nhanh.html?sdt='+ph}
     $('#exOut').innerHTML=`<div class="card" style="margin-top:12px"><b>✅ Đã cấp – gửi cho ${esc(r.full_name||r.name||'')}:</b><div class="share" style="margin-top:8px;white-space:pre-wrap">${esc(res.share)}</div>
-      <div class="acts" style="justify-content:flex-start"><button class="btn p" id="exCp">📋 Sao chép</button><a class="btn" target="_blank" rel="noopener" href="https://zalo.me/${esc(String(r.phone||'').replace(/\D/g,''))}">Mở Zalo</a></div><p class="sub">Mật khẩu chỉ hiện một lần. Quên thì cấp lại.</p></div>`;
+      <div class="acts" style="justify-content:flex-start"><button class="btn p" id="exCp">📋 Sao chép</button><a class="btn" target="_blank" rel="noopener" href="https://zalo.me/${esc(String(r.phone||'').replace(/\D/g,''))}">Mở Zalo</a></div><p class="sub">Xem lại bất cứ lúc nào ở nút 🔑 Tài khoản (khi người dùng chưa tự đổi mật khẩu).</p></div>`;
     $('#exCp').onclick=()=>copyText(res.share,'Đã sao chép thông tin đăng nhập')};
 }
 // ---- Duyệt nhanh & cấp tài khoản app Nhận Hàng Nhanh cho đối tác xe ----
@@ -5185,10 +5194,19 @@ function hrCss(){if(document.getElementById('hrdCss'))return;const s=document.cr
 {const of=E.people.onForm;E.people.onForm=(frm,row)=>{of&&of(frm,row);hrCss();const box=document.createElement('div');box.className='hrdw';frm.appendChild(box);hrDocsBox(box,row)}}
 // ===== v95: Tài khoản app Nhận Hàng Nhanh ngay trong hồ sơ nhân sự (tự cấp khi tạo mới, xem lại link – tên đăng nhập – mật khẩu tạm) =====
 function accShareHTML(p,r){const ph=String(p.phone||'').replace(/\D/g,'');
-  return `<div class="share" style="margin-top:8px">${esc(r.share)}</div><div class="acts" style="justify-content:flex-start;flex-wrap:wrap">
+  return `<div class="share" style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:14px">${esc(r.share)}</div><div class="acts" style="justify-content:flex-start;flex-wrap:wrap">
    <button type="button" class="btn p" data-ac="cp">📋 Sao chép gửi nhân sự</button>${ph?`<a class="btn" target="_blank" rel="noopener" href="https://zalo.me/${esc(ph)}">Zalo</a><a class="btn" href="sms:${esc(ph)}?body=${encodeURIComponent(r.share)}">SMS</a>`:''}<button type="button" class="btn" data-ac="sh">Chia sẻ…</button></div>`}
 function accShareBind(host,r){const cp=host.querySelector('[data-ac="cp"]');if(cp)cp.onclick=()=>copyText(r.share,'Đã sao chép link app, tên đăng nhập và mật khẩu');
   const sh=host.querySelector('[data-ac="sh"]');if(sh)sh.onclick=()=>navigator.share?navigator.share({title:'Tài khoản app KHG',text:r.share}).catch(()=>{}):copyText(r.share)}
+function accEditHTML(curLogin){return isAdmin()?`<details class="accEd" style="margin-top:10px;border:1px dashed #C9D6D2;border-radius:10px;padding:8px 12px;background:#fff"><summary style="cursor:pointer;font-weight:700">✏️ Sửa tên đăng nhập / mật khẩu (CEO)</summary>
+  <div class="form" style="margin-top:8px"><label>SĐT đăng nhập<input data-ae="ph" inputmode="tel" value="${esc(curLogin||'')}" placeholder="VD 0901234567"></label><label>Mật khẩu mới<input data-ae="pw" placeholder="Để trống: hệ thống tự tạo" autocomplete="off"></label></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px"><input type="checkbox" data-ae="mc" checked> Bắt đổi mật khẩu khi đăng nhập lần đầu</label>
+  <div class="sub" style="margin-top:4px">Đổi SĐT thì tên đăng nhập cũ không dùng được nữa. Mật khẩu tối thiểu 6 ký tự. Bỏ tick "Bắt đổi" thì mật khẩu CEO đặt được lưu lại để xem trong CRM (nếu người dùng tự đổi trong app thì mật khẩu hiển thị không còn đúng).</div>
+  <div class="acts" style="justify-content:flex-start"><button type="button" class="btn p" data-ae="go">💾 Lưu & cấp lại tài khoản</button></div></details>`:''}
+function accEditBind(host,cur,run){const g=k=>host.querySelector(`[data-ae="${k}"]`);const b=g('go');if(!b)return;
+  b.onclick=async()=>{const ph=String(g('ph').value||'').replace(/\D/g,''),pw=g('pw').value.trim();if(ph&&(ph.length<9||ph.length>11))return toast('SĐT đăng nhập 9–11 số');if(pw&&pw.length<6)return toast('Mật khẩu tối thiểu 6 ký tự');
+    const chg=ph&&ph!==String(cur||'').replace(/\D/g,'');if(chg&&!confirm('Đổi tên đăng nhập sang '+ph+'? Tên đăng nhập cũ sẽ không dùng được nữa.'))return;
+    b.disabled=true;try{await run({login_phone:chg?ph:undefined,password:pw||undefined,must_change:g('mc').checked})}finally{b.disabled=false}}}
 async function appAccBox(host,p){
   host.innerHTML='<div class="sub">Đang tải tài khoản app…</div>';
   const r=await kh({action:'account_info',person_id:p.id});
@@ -5197,12 +5215,12 @@ async function appAccBox(host,p){
   const issue=async(btn)=>{if(!p.phone)return toast('Nhập số điện thoại cho nhân sự trước');btn.disabled=true;const x=await kh({action:'account',person_id:p.id,login:'phone',must_change:true});btn.disabled=false;if(x.error)return toast(x.error);delete REF.people;toast('Đã cấp tài khoản app');appAccBox(host,p)};
   if(!r.has){host.innerHTML=`<div class="sub">Chưa cấp tài khoản app. Bấm để hệ thống tự tạo tên đăng nhập (SĐT ${esc(p.phone||'—')}) và mật khẩu tạm.</div><div class="acts" style="justify-content:flex-start"><button type="button" class="btn p" data-ac="new">📱 Cấp tài khoản app Nhận Hàng Nhanh</button></div>`;
     host.querySelector('[data-ac="new"]').onclick=e=>issue(e.target);return}
-  host.innerHTML=`<table class="t" style="width:100%;font-size:14px"><tr><td style="width:34%;color:var(--mut)">App</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url.replace('https://',''))}</a></td></tr>
+  host.innerHTML=`<table class="t" style="width:100%;font-size:14px;table-layout:fixed"><tr><td style="width:32%;color:var(--mut)">App</td><td style="word-break:break-all"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url.replace('https://',''))}</a></td></tr>
     <tr><td style="color:var(--mut)">Tên đăng nhập</td><td><b>${esc(r.login)}</b></td></tr>
-    <tr><td style="color:var(--mut)">Mật khẩu</td><td>${r.password?`<b style="font-family:ui-monospace,Consolas,monospace">${esc(r.password)}</b> <span class="pill amber">tạm – chưa đổi</span>`:r.changed?'<span class="pill green">Nhân sự đã đổi mật khẩu riêng</span>':'<span class="pill">Không lưu – bấm Cấp lại để tạo mật khẩu tạm mới</span>'}</td></tr>
-    <tr><td style="color:var(--mut)">Trạng thái</td><td>${r.banned?'<span class="pill red">Đang khóa</span>':'<span class="pill green">Đang hoạt động</span>'} · ${r.last_sign_in_at?'Đăng nhập gần nhất '+esc(new Date(r.last_sign_in_at).toLocaleString('vi-VN')):'Chưa đăng nhập lần nào'}</td></tr></table>
-   ${accShareHTML(p,r)}<div class="acts" style="justify-content:flex-start"><button type="button" class="btn" data-ac="re">🔄 Cấp lại mật khẩu tạm</button></div>`;
-  accShareBind(host,r);host.querySelector('[data-ac="re"]').onclick=e=>{if(confirm('Tạo mật khẩu tạm mới cho '+p.full_name+'? Mật khẩu cũ sẽ không dùng được nữa.'))issue(e.target)}}
+    <tr><td style="color:var(--mut)">Mật khẩu</td><td>${r.password?`<b style="font-family:ui-monospace,Consolas,monospace">${esc(r.password)}</b> <span class="pill ${r.fixed?'blue':'amber'}">${r.fixed?'CEO đặt':'tạm – chưa đổi'}</span>`:r.changed?'<span class="pill green">Nhân sự đã đổi mật khẩu riêng</span>':'<span class="pill">Không lưu – bấm Cấp lại để tạo mật khẩu tạm mới</span>'}</td></tr>
+    <tr><td style="color:var(--mut)">Trạng thái</td><td style="overflow-wrap:anywhere">${r.banned?'<span class="pill red">Đang khóa</span>':'<span class="pill green">Đang hoạt động</span>'} · ${r.last_sign_in_at?'Đăng nhập gần nhất '+esc(new Date(r.last_sign_in_at).toLocaleString('vi-VN')):'Chưa đăng nhập lần nào'}</td></tr></table>
+   ${accShareHTML(p,r)}<div class="acts" style="justify-content:flex-start"><button type="button" class="btn" data-ac="re">🔄 Cấp lại mật khẩu tạm</button></div>${accEditHTML(r.login)}`;
+  accShareBind(host,r);accEditBind(host,r.login,async o=>{const x=await kh({action:'account',person_id:p.id,login:'phone',...o});if(x.error)return toast(x.error,6000);if(o.login_phone)p.phone=o.login_phone;delete REF.people;toast('Đã cập nhật tài khoản app');appAccBox(host,p)});host.querySelector('[data-ac="re"]').onclick=e=>{if(confirm('Tạo mật khẩu tạm mới cho '+p.full_name+'? Mật khẩu cũ sẽ không dùng được nữa.'))issue(e.target)}}
 {const of=E.people.onForm;E.people.onForm=(frm,row)=>{of&&of(frm,row);const box=document.createElement('div');box.className='card';box.style.cssText='margin-top:12px;border:1px solid #BFE3CF;background:#F4FBF7';
   box.innerHTML=`<b>📱 Tài khoản app Nhận Hàng Nhanh</b><div class="sub" style="margin:2px 0 8px">Nhân sự dùng app để nhận đơn điều phối giao, cập nhật chuyến, chấm công, xem lương. Đăng nhập bằng số điện thoại + mật khẩu tạm, lần đầu app yêu cầu đổi mật khẩu.</div><div id="aaB"></div>`;frm.appendChild(box);
   const host=box.querySelector('#aaB');
