@@ -824,7 +824,7 @@ const E={
  customers:{table:'khg_customers',title:'Khách hàng',order:['name',true],files:'customer',search:['name','short_name','contact_name','phone','address','note'],filters:[['segment','segment'],['stage','stage']],label:'name',
   f:[{k:'name',l:'Tên khách',t:'text',list:true,req:true},{k:'short_name',l:'Tên viết tắt (dùng trên báo cáo)',t:'text',list:true},{k:'segment',l:'Nhóm mục tiêu',t:'sel',o:'segment',list:true},{k:'stage',l:'Giai đoạn',t:'sel',o:'stage',list:true,def:'tiem_nang'},
    {k:'contact_name',l:'Người liên hệ',t:'text',list:true},{k:'phone',l:'Điện thoại',t:'text',list:true},{k:'email',l:'Email',t:'text'},{k:'address',l:'Địa chỉ',t:'text'},
-   {k:'tax_code',l:'Mã số thuế',t:'text'},{k:'payment_terms_days',l:'Hạn thanh toán (ngày)',t:'num',def:30,list:true},{k:'services',l:'Dịch vụ đang dùng (cách nhau dấu phẩy)',t:'arr',list:true},{k:'note',l:'Ghi chú',t:'area'}]},
+   {k:'tax_code',l:'Mã số thuế',t:'text'},{k:'payment_terms_days',l:'Hạn thanh toán (ngày)',t:'num',def:30,list:true},{k:'portal_discount_pct',l:'Chiết khấu app Đặt Xe Nhanh (%)',t:'num',def:0,hint:'Giảm % trên giá net KHG (theo km + loại xe) khi khách đặt bằng tài khoản app. 0–50%. Cấp tài khoản ở nút 🔑'},{k:'services',l:'Dịch vụ đang dùng (cách nhau dấu phẩy)',t:'arr',list:true},{k:'note',l:'Ghi chú',t:'area'}]},
  vehicles:{table:'khg_vehicles',title:'Đội xe',order:['load_t',true],files:'vehicle',search:['plate','brand','partner_name','note'],filters:[['ownership','ownership'],['status','veh_status']],label:'plate',
   f:[{h:'Thông tin xe'},{k:'plate',l:'Biển số',t:'text',list:true,req:true},{k:'brand',l:'Hãng',t:'text',list:true},{k:'load_t',l:'Tải (tấn)',t:'num',list:true},{k:'box_size',l:'Kích thước thùng',t:'text'},
    {k:'volume_m3',l:'Số khối (m³)',t:'num'},{k:'body_type',l:'Loại thùng',t:'text',list:true},{k:'ownership',l:'Sở hữu',t:'sel',o:'ownership',list:true,def:'chua_ro'},
@@ -3345,7 +3345,7 @@ function bcResult(o,data,pay){
 
 // ---- Cấp mật khẩu app cho đối tác xe, tài xế Fast Driver, khách hàng ----
 function extAccount(kind,r){
-  const L={partner:['App Nhận Hàng Nhanh','nhan-hang-nhanh.html'],fd:['App Fast Driver','fast-driver.html'],customer:['App Đặt xe KHG','dat-xe.html']}[kind];
+  const L={partner:['App Nhận Hàng Nhanh','nhan-hang-nhanh.html'],fd:['App Fast Driver','fast-driver.html'],customer:['App Đặt Xe Nhanh KHG','dat-xe.html']}[kind];
   modal(`<h3>🔑 Tài khoản ${L[0]} · ${esc(r.full_name||r.name||'')}</h3>
    <div id="exInfo" class="card" style="margin:8px 0;background:#F4FBF7;border:1px solid #BFE3CF"><div class="sub">Đang tải tài khoản hiện tại…</div></div>
    <p class="sub">App: lehoaithanh.org/${L[1]}. Bấm nút dưới để cấp mật khẩu mới (chưa có tài khoản thì tự tạo).${isAdmin()?' CEO có thể sửa SĐT đăng nhập và đặt mật khẩu riêng.':''}</p>
@@ -3363,6 +3363,7 @@ function extAccount(kind,r){
     const pwv=$('#exPw').value.trim();if(pwv&&pwv.length<6)return toast('Mật khẩu tối thiểu 6 ký tự');
     b.disabled=true;const res=await kh({action:'ext_account',kind,id:r.id,login_phone:lp,password:pwv||undefined,must_change:$('#exMc').checked});b.disabled=false;
     if(res.error)return toast(res.error);
+    if(kind==='customer'&&res.share){res.share=String(res.share).replace(/App Đặt xe KHG/g,'App Đặt Xe Nhanh KHG')+(Number(r.portal_discount_pct)>0?'\n🎁 Giá riêng cho '+(r.short_name||r.name)+': giảm '+String(r.portal_discount_pct).replace('.',',')+'% trên bảng giá KHG – đăng nhập để thấy giá đã giảm.':'')}
     if(kind==='partner'&&res.share){const ph=String(r.phone||'').replace(/\D/g,'');res.share=String(res.share).replace(/(https?:\/\/)?(www\.)?lehoaithanh\.org\/doi-tac\.html\S*/g,'https://lehoaithanh.org/nhan-hang-nhanh.html?sdt='+ph).replace(/App Đối tác KHG/g,'App Nhận Hàng Nhanh');if(!/nhan-hang-nhanh/.test(res.share))res.share+='\nĐăng nhập app Nhận Hàng Nhanh: https://lehoaithanh.org/nhan-hang-nhanh.html?sdt='+ph}
     $('#exOut').innerHTML=`<div class="card" style="margin-top:12px"><b>✅ Đã cấp – gửi cho ${esc(r.full_name||r.name||'')}:</b><div class="share" style="margin-top:8px;white-space:pre-wrap">${esc(res.share)}</div>
       <div class="acts" style="justify-content:flex-start"><button class="btn p" id="exCp">📋 Sao chép</button><a class="btn" target="_blank" rel="noopener" href="https://zalo.me/${esc(String(r.phone||'').replace(/\D/g,''))}">Mở Zalo</a></div><p class="sub">Xem lại bất cứ lúc nào ở nút 🔑 Tài khoản (khi người dùng chưa tự đổi mật khẩu).</p></div>`;
