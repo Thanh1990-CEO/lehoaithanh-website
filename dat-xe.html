@@ -268,6 +268,7 @@ nav.bot button.on{color:var(--red);background:var(--soft)}
 <nav class="bot" id="nav"></nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/khg-presence.js?v=107"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 /*KADDR-START*/
@@ -814,7 +815,7 @@ async function renderKpi(){const box=$('#kpiBox');const {data:{session}}=await s
   $$('#kseg button').forEach(b=>b.onclick=()=>{KP=b.dataset.k;renderKpi()})}
 let CUST=null;function custShow(c){if(c)CUST=c;const b=$('#custBadge');if(!b)return;if(CUST&&CUST.pct>0){b.textContent='🎁 Giá riêng '+(CUST.name||'')+': −'+String(CUST.pct).replace('.',',')+'%';b.classList.remove('hidden')}else b.classList.add('hidden')}
 async function custHead(){const {data:{session}}=await sb.auth.getSession();const h=$('#hdSub');if(!session){h.textContent='Vận tải Kim Hoàng Gia · KHG';CUST=null;custShow();return}
-  const {data:cu}=await sb.from('khg_customer_users').select('company,full_name').eq('user_id',session.user.id).maybeSingle();h.textContent=(cu&&(cu.company||cu.full_name))||'Khách hàng KHG'}
+  const {data:cu}=await sb.from('khg_customer_users').select('company,full_name').eq('user_id',session.user.id).maybeSingle();h.textContent=(cu&&(cu.company||cu.full_name))||'Khách hàng KHG';if(cu)try{KHGP.start(sb,{app:'dat-xe',geo:false,url:SUPABASE_URL,key:SUPABASE_ANON_KEY})}catch(e){}}
 
 // ===== Tài khoản khách hàng
 const phoneEmail=p=>{let d=String(p).replace(/\D/g,'');if(d.startsWith('84'))d='0'+d.slice(2);return d+'@khach.kimhoanggia.vn'};
@@ -824,7 +825,7 @@ async function renderAcc(){
     box.innerHTML=`<div class="card"><h2>Tài khoản</h2><div style="font-size:15px"><b>${esc(cu?.full_name||session.user.user_metadata?.full_name||'')}</b></div><div style="color:var(--ink2)">${esc(cu?.phone||'')}${cu?.company?' · '+esc(cu.company):''}</div>
       <div class="acts" style="justify-content:flex-start"><button class="btn p" onclick="go('kpi')">Tổng quan & KPI</button><button class="btn g" onclick="go('orders')">Đơn hàng</button><button class="btn g" id="aOut">Đăng xuất</button></div>
       <h2 style="margin-top:16px">Đổi mật khẩu</h2><input class="i" id="aNew" type="password" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" autocomplete="new-password"><button class="btn g w" style="margin-top:8px" id="aChg">Cập nhật mật khẩu</button></div>`;
-    $('#aOut').onclick=async()=>{await sb.auth.signOut();custHead();S.Q=null;calc();renderAcc()};
+    $('#aOut').onclick=async()=>{try{KHGP.stop()}catch(e){}await sb.auth.signOut();custHead();S.Q=null;calc();renderAcc()};
     $('#aChg').onclick=async()=>{const pw=$('#aNew').value;if(pw.length<6)return toast('Mật khẩu tối thiểu 6 ký tự');const {error}=await sb.auth.updateUser({password:pw});toast(error?error.message:'Đã đổi mật khẩu')};
     return}
   const me=LS.get('khg_me',{});

@@ -381,6 +381,7 @@ tr.rw:hover td{background:#FFF7F7}
 <div id="toast" class="hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/khg-presence.js?v=107"></script>
 <script>
 /*KADDR-START*/
 /* KHG · Gợi ý địa chỉ nhanh dùng chung (CRM + các app)
@@ -8339,7 +8340,7 @@ async function start(session){
   const {data:acc}=await sb.rpc('khg_my_access');
   $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
   if(!acc){$('#tabs').innerHTML='';$('#me').textContent=session.user.email;$('#main').innerHTML='<div class="empty">Tài khoản này chưa gắn với hồ sơ nhân sự KHG. Quản trị cấp tài khoản ở mục Nhân sự → 🔐 Tài khoản.</div>';return}
-  ROLE=acc.role;ROLES=[acc.role,...(acc.extra_roles||[])];PERMS=acc.perms||{};ME={id:acc.id,full_name:acc.full_name,role:acc.role};
+  ROLE=acc.role;ROLES=[acc.role,...(acc.extra_roles||[])];PERMS=acc.perms||{};ME={id:acc.id,full_name:acc.full_name,role:acc.role};try{KHGP.start(sb,{app:'crm',geo:false,url:SUPABASE_URL,key:SUPABASE_ANON_KEY})}catch(e){}
   try{const LV={none:0,view:1,edit:2,full:3};const {data:rp}=await sb.from('khg_role_perms').select('module,level').in('role',ROLES);RPERMS={};(rp||[]).forEach(x=>{if(!RPERMS[x.module]||LV[x.level]>LV[RPERMS[x.module]])RPERMS[x.module]=x.level})}catch(e){}
   if(acc.role==='tai_xe'&&!has(STAFF)&&!location.hash.includes('me')){location.href='tai-xe.html';return}
   $('#me').innerHTML='<b>'+esc(ME?.full_name||session.user.email)+'</b>'+esc(ROLES.map(r=>O.role[r]||r).join(' · '));$('#av').textContent=(ME?.full_name||session.user.email||'K').trim().split(/\s+/).pop().charAt(0).toUpperCase();
@@ -8362,7 +8363,72 @@ $('#login-otp').onclick=async()=>{const lg=$('#login-email').value.trim();if(!lg
   if(r.error){$('#login-error').textContent=r.error;return}$('#login-error').textContent='Đã gửi mã 6 số qua bot Telegram KHG.';$('#otp-box').classList.remove('hidden');$('#otp-code').focus()};
 $('#otp-ok').onclick=async()=>{const r=await otpCall({action:'otp_verify',login:$('#login-email').value.trim(),code:$('#otp-code').value});if(r.error){$('#login-error').textContent=r.error;return}
   const {data,error}=await sb.auth.verifyOtp({type:'magiclink',token_hash:r.token_hash});if(error){$('#login-error').textContent=error.message;return}start(data.session)};
-$('#logout').onclick=async()=>{await sb.auth.signOut().catch(()=>{});location.hash='';location.reload()};
+// ===================== v107 · GIÁM SÁT TÀI KHOẢN APP & VỊ TRÍ (mọi tài khoản CRM cấp) =====================
+const PRS={kind:{doi_tac:'Đối tác (chủ xe)',tx_doi_tac:'Tài xế đối tác',tx_khg:'Tài xế KHG',nhan_vien:'Nhân viên KHG',fast_driver:'Fast Driver',khach:'Khách hàng'},
+  app:{'tai-xe':'Nhận Hàng Nhanh','nhan-hang-nhanh':'Nhận Hàng Nhanh','fast-driver':'Fast Driver','dat-xe':'Đặt Xe Nhanh','dieu-phoi':'Điều phối','crm':'CRM KHG'},
+  F:{k:'',s:'',q:''},map:null,lay:null,trail:null,timer:null,fit:false,L:[],
+  st(x){if(!x.seen_at)return {k:'never',c:'#CBD5D1',t:'Chưa mở app lần nào'};const m=(Date.now()-new Date(x.seen_at))/6e4;
+    if(m<3&&x.state==='open')return {k:'open',c:'#16A34A',t:'Đang mở app'+(x.opened_at?' · '+PPOS.ago(x.opened_at).replace(' trước',''):'')};
+    if(m<15&&x.state!=='off')return {k:'bg',c:'#F59E0B',t:'Chạy nền · '+PPOS.ago(x.seen_at)};return {k:'off',c:'#9CA3AF',t:'Tắt app · '+PPOS.ago(x.seen_at)}},
+  loc(x){if(x.loc_perm==='denied')return '<span style="color:#B42318;font-weight:600">Từ chối định vị</span>';
+    if(x.lat!=null)return `<span style="color:${PPOS.fresh(x.loc_at)?'#15803D':'#6B7280'}">${PPOS.ago(x.loc_at)}</span>${x.acc?` <span class="sub" style="margin:0">±${Math.round(x.acc)} m</span>`:''}${x.speed>3?` · ${Math.round(x.speed)} km/h`:''}`;
+    if(x.loc_perm==='off'||x.kind==='khach'||x.kind==='nhan_vien')return '<span class="sub" style="margin:0">Không theo dõi</span>';
+    return '<span style="color:#B45309">Chưa cho phép</span>'},
+  async load(){const {data,error}=await sb.rpc('khg_presence_overview');if(error){toast(error.message);return PRS.L}PRS.L=data||[];return PRS.L},
+  pass(x){const F=PRS.F,s=PRS.st(x).k;if(F.k&&x.kind!==F.k)return false;if(F.s==='open'&&s!=='open')return false;if(F.s==='bg'&&s!=='bg')return false;if(F.s==='off'&&!['off','never'].includes(s))return false;
+    if(F.s==='loc'&&x.lat==null)return false;if(F.s==='run'&&!(+x.run_n>0))return false;
+    if(F.q){const q=F.q.toLowerCase();if(![x.name,x.code,x.phone,x.partner_name,x.run_code].some(v=>String(v||'').toLowerCase().includes(q)))return false}return true}};
+async function viewPresence(m){clearInterval(PRS.timer);PRS.map=null;PRS.fit=false;
+  m.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">📡 Giám sát tài khoản app & vị trí</h2><span style="flex:1"></span><span class="sub" id="prT" style="margin:0"></span><button class="btn s" id="prR">↻ Tải lại</button></div>
+   <p class="sub">Mọi tài khoản app do CRM KHG cấp: đối tác, tài xế của đối tác (tài khoản con), tài xế KHG, nhân viên, Fast Driver, khách hàng. App gửi trạng thái 1 phút/lần khi đang mở; vị trí chỉ có khi người dùng cho phép định vị trên điện thoại và đang mở app (tắt app thì giữ vị trí cuối). Tự tải lại mỗi 30 giây.</p>
+   <div id="prK" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0"></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><select id="prFk" style="width:auto"><option value="">Mọi loại tài khoản</option>${Object.entries(PRS.kind).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
+    <select id="prFs" style="width:auto"><option value="">Mọi trạng thái</option><option value="open">Đang mở app</option><option value="bg">Chạy nền</option><option value="off">Tắt / chưa mở</option><option value="loc">Có vị trí</option><option value="run">Đang chạy đơn</option></select>
+    <input id="prQ" placeholder="Tìm tên, SĐT, mã, đối tác, mã đơn…" style="flex:1;min-width:200px"></div>
+   <div id="prMap" style="height:420px;border-radius:12px;margin-bottom:10px;background:#eef2f1"></div>
+   <div class="tw"><table style="min-width:980px"><thead><tr><th>Tài khoản</th><th>Loại</th><th>App</th><th>Trạng thái app</th><th>Vị trí</th><th class="n">Pin</th><th>Đơn đang chạy</th><th>Liên hệ</th><th></th></tr></thead><tbody id="prB"><tr><td colspan="9" class="sub">Đang tải…</td></tr></tbody></table></div>`;
+  const F=PRS.F;$('#prFk').value=F.k;$('#prFs').value=F.s;$('#prQ').value=F.q;
+  $('#prFk').onchange=e=>{F.k=e.target.value;PRS.fit=false;draw()};$('#prFs').onchange=e=>{F.s=e.target.value;PRS.fit=false;draw()};$('#prQ').oninput=e=>{F.q=e.target.value.trim();draw()};
+  $('#prR').onclick=async()=>{await PRS.load();draw()};
+  const kpi=()=>{const L=PRS.L,c=k=>L.filter(x=>PRS.st(x).k===k).length;const drv=L.filter(x=>['tx_doi_tac','tx_khg','doi_tac','fast_driver'].includes(x.kind));
+    $('#prK').innerHTML=[['🟢 Đang mở app',c('open'),'open'],['🟠 Chạy nền',c('bg'),'bg'],['⚪ Tắt / chưa mở',c('off')+c('never'),'off'],['📍 Có vị trí',L.filter(x=>x.lat!=null).length,'loc'],['🚫 Từ chối định vị (xe)',drv.filter(x=>x.loc_perm==='denied').length,''],['🚚 Đang chạy đơn',L.filter(x=>+x.run_n>0).length,'run']]
+      .map(([l,v,s])=>`<div class="card" data-fs="${s}" style="margin:0;padding:10px 12px;cursor:${s?'pointer':'default'};${F.s&&F.s===s?'outline:2px solid #0A6E5C':''}"><div class="sub" style="margin:0">${l}</div><div style="font-size:24px;font-weight:800">${v}</div></div>`).join('');
+    $$('#prK [data-fs]').forEach(d=>d.onclick=()=>{if(!d.dataset.fs)return;F.s=F.s===d.dataset.fs?'':d.dataset.fs;$('#prFs').value=F.s;PRS.fit=false;draw()})};
+  const draw=()=>{if(!document.getElementById('prB'))return;kpi();const L=PRS.L.filter(PRS.pass);$('#prT').textContent='Cập nhật '+new Date().toLocaleTimeString('vi-VN');
+    $('#prB').innerHTML=L.map((x,i)=>{const s=PRS.st(x);const g=x.lat!=null?`https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}`:'';
+      return `<tr><td><b>${esc(x.name||'')}</b><div class="sub" style="margin:0">${esc([x.code,x.partner_name&&x.kind!=='khach'?'Đối tác '+x.partner_name:x.partner_name].filter(Boolean).join(' · '))}</div></td>
+       <td>${esc(PRS.kind[x.kind]||x.kind)}</td><td>${esc(PRS.app[x.app]||x.app||'—')}</td>
+       <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${s.c};margin-right:6px"></span>${esc(s.t)}</td>
+       <td>${PRS.loc(x)}</td><td class="n">${x.battery!=null?Math.round(x.battery*100)+'%':''}</td>
+       <td>${x.run_code?`<b>${esc(x.run_code)}</b> <span class="sub" style="margin:0">${esc((O.trip||{})[x.run_trip]||x.run_trip||'')}</span>`:+x.run_n?x.run_n+' đơn':''}</td>
+       <td>${x.phone?`<a href="tel:${esc(x.phone)}">📞 ${esc(x.phone)}</a>`:''}</td>
+       <td style="white-space:nowrap">${g?`<a href="#" data-fly="${i}">🎯</a> <a href="${g}" target="_blank" rel="noopener">🗺</a> <a href="#" data-tr="${i}" title="Lộ trình 12 giờ">🛣</a>`:''}</td></tr>`}).join('')||'<tr><td colspan="9" class="sub">Không có tài khoản phù hợp</td></tr>';
+    $$('#prB [data-fly]').forEach(a=>a.onclick=e=>{e.preventDefault();const x=L[+a.dataset.fly];if(PRS.map){PRS.map.setView([x.lat,x.lng],15);document.getElementById('prMap').scrollIntoView({behavior:'smooth',block:'center'})}});
+    $$('#prB [data-tr]').forEach(a=>a.onclick=async e=>{e.preventDefault();const x=L[+a.dataset.tr];const {data,error}=await sb.rpc('khg_presence_trail',{p_user:x.user_id,p_hours:12});if(error)return toast(error.message);
+      if(!PRS.map)return;if(PRS.trail)PRS.trail.remove();const pts=(data||[]).map(p=>[p.lat,p.lng]);if(pts.length<2)return toast('Chưa đủ điểm để vẽ lộ trình 12 giờ qua');
+      PRS.trail=window.L.polyline(pts,{color:'#0A6E5C',weight:4,opacity:.8}).addTo(PRS.map).bindPopup(`${esc(x.name)} · ${pts.length} điểm · từ ${new Date(data[0].at).toLocaleTimeString('vi-VN')}`);PRS.map.fitBounds(PRS.trail.getBounds().pad(.2));document.getElementById('prMap').scrollIntoView({behavior:'smooth',block:'center'})});
+    if(PRS.map&&window.L){PRS.lay.clearLayers();const pts=[];L.filter(x=>x.lat!=null).forEach(x=>{const s=PRS.st(x);pts.push([x.lat,x.lng]);
+      window.L.circleMarker([x.lat,x.lng],{radius:x.kind==='doi_tac'?10:8,color:'#fff',weight:2,fillColor:s.c,fillOpacity:1}).addTo(PRS.lay)
+        .bindPopup(`<b>${esc(x.name)}</b><br>${esc(PRS.kind[x.kind]||'')}${x.partner_name&&x.kind==='tx_doi_tac'?' · '+esc(x.partner_name):''}<br>${esc(s.t)}<br>Vị trí ${PPOS.ago(x.loc_at)}${x.run_code?'<br>Đơn '+esc(x.run_code):''}${x.phone?`<br><a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:''}`)});
+      if(!PRS.fit){PRS.fit=true;if(pts.length)PRS.map.fitBounds(window.L.latLngBounds(pts).pad(.2),{maxZoom:13});else PRS.map.setView([10.85,106.75],10)}}};
+  await PRS.load();
+  try{await PPOS.leaflet();PRS.map=L.map($('#prMap'),{zoomControl:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(PRS.map);PRS.lay=L.layerGroup().addTo(PRS.map)}catch(e){$('#prMap').innerHTML='<div class="empty">Không tải được bản đồ – xem bảng bên dưới</div>'}
+  draw();
+  PRS.timer=setInterval(async()=>{if(cur!=='presence'||!document.getElementById('prB')){clearInterval(PRS.timer);return}if(document.visibilityState!=='visible'||!$('#modal').classList.contains('hidden'))return;await PRS.load();draw()},30000)}
+TABS.push(['presence','Giám sát app & vị trí',['admin','dieu_phoi','quan_ly']]);VIEWS.presence=viewPresence;
+{const g=NAV_GROUPS.find(x=>x[0]==='Vận hành');if(g&&!g[1].includes('presence'))g[1].splice(Math.max(g[1].indexOf('dispatch'),0)+1,0,'presence');}
+ICONS.presence=IC('<circle cx="12" cy="11" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><path d="M4.5 4.5a10 10 0 0 0 0 13M19.5 4.5a10 10 0 0 1 0 13"/>');
+// Tài khoản con cho tài xế của đối tác liên kết (đăng nhập app Nhận Hàng Nhanh, nhận đơn đối tác gán)
+{const of=E.partner_drivers.onForm;E.partner_drivers.onForm=(frm,row)=>{of&&of(frm,row);const box=document.createElement('div');box.className='card';box.style.cssText='grid-column:1/-1;margin-top:12px;border:1px solid #BFE3CF;background:#F4FBF7';
+  box.innerHTML=`<b>📱 Tài khoản con app Nhận Hàng Nhanh</b><div class="sub" style="margin:2px 0 8px">Tài xế của đối tác đăng nhập app bằng SĐT + mật khẩu tạm. Đơn đối tác gán cho tài xế nào thì tài xế đó tự cập nhật chuyến (đến lấy, đang giao, đã giao, chứng từ) – dữ liệu về KHG và app của đối tác. Khi tài xế cho phép định vị, điều phối thấy vị trí ở mục Giám sát app & vị trí.</div><div id="pdAcc"></div>`;frm.appendChild(box);
+  const host=box.querySelector('#pdAcc');if(!row||!row.id){host.innerHTML='<div class="sub">Lưu tài xế (có số điện thoại) trước, rồi mở lại để cấp tài khoản.</div>';return}
+  const show=async pid=>{const {data:p}=await sb.from('khg_people').select('id,full_name,phone,user_id,role,partner_id').eq('id',pid).maybeSingle();if(p)appAccBox(host,p);else host.innerHTML='<div class="sub">Không đọc được hồ sơ tài xế.</div>'};
+  if(row.person_id){show(row.person_id);return}
+  host.innerHTML=`<div class="sub">Chưa có tài khoản app. ${row.phone?'Tên đăng nhập sẽ là SĐT '+esc(row.phone)+'.':'Nhập SĐT cho tài xế trước.'}</div><div class="acts" style="justify-content:flex-start"><button type="button" class="btn p" id="pdNew" ${row.phone?'':'disabled'}>📱 Tạo tài khoản con cho tài xế</button></div>`;
+  const b=host.querySelector('#pdNew');if(b)b.onclick=async()=>{b.disabled=true;const {data:pid,error}=await sb.rpc('khg_pdrv_person',{p_drv:row.id});if(error){b.disabled=false;return toast(error.message)}
+    row.person_id=pid;const x=await kh({action:'account',person_id:pid,login:'phone',must_change:true});if(x.error){b.disabled=false;toast(x.error,6000);return show(pid)}toast('Đã tạo tài khoản con cho '+row.full_name);delete REF.people;show(pid)}}}
+
+$('#logout').onclick=async()=>{try{KHGP.stop()}catch(e){}await sb.auth.signOut().catch(()=>{});location.hash='';location.reload()};
 (async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)start(data.session);else $('#login').classList.remove('hidden')})();
 })();
 </script>

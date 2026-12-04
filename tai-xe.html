@@ -212,6 +212,7 @@ nav.nnav .fab span.l{display:block;font-size:11px;margin-top:2px;color:var(--ink
 <div id="toast" class="hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/khg-presence.js?v=107"></script>
 <script>
 (function(){
 // v94: tài xế & nhân viên KHG dùng chung app Nhận Hàng Nhanh – phiên đăng nhập chung khóa 'khg-doitac-auth' (giữ phiên cũ nếu đang đăng nhập kiểu cũ)
@@ -278,7 +279,8 @@ async function start(){
   const {data:v}=await sb.from('khg_vehicles').select('id,plate,load_t');(v||[]).forEach(x=>VEH[x.id]=x);
   $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
   $('#hname').textContent=ME.full_name;$('#hsub').textContent=(ME.vehicle_id&&VEH[ME.vehicle_id]?'Xe '+VEH[ME.vehicle_id].plate+' · ':'')+'Đối tác Nhận Hàng Nhanh';
-  const drv=ME.role==='tai_xe';DRV=drv;$('#hname').textContent=ME.full_name+(ME.vehicle_id&&VEH[ME.vehicle_id]?' · Xe '+VEH[ME.vehicle_id].plate:'');navDraw();caSync();$('#caB').onclick=()=>DRV?onlToggle():go('cong');
+  const drv=ME.role==='tai_xe';DRV=drv;$('#hname').textContent=ME.full_name+(ME.vehicle_id&&VEH[ME.vehicle_id]?' · Xe '+VEH[ME.vehicle_id].plate:'');navDraw();caSync();$('#caB').onclick=()=>DRV?onlToggle():go('cong');try{KHGP.start(sb,{app:'tai-xe',geo:'ask',url:'https://kbpcmifwplbtggfcnfrx.supabase.co',key:'sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt'})}catch(e){}
+  if(ME.partner_id){let pn='';try{const {data:pp}=await sb.rpc('khg_my_partner_name');pn=pp||''}catch(e){}$('#hsub').textContent='Tài xế '+(pn?'của '+pn:'đối tác liên kết')+' · Nhận Hàng Nhanh'}
   if(!drv){$('#hsub').textContent=({boc_xep:'Bốc xếp',kho:'Thủ kho',dieu_phoi:'Điều phối',ke_toan:'Kế toán',kinh_doanh:'Kinh doanh',admin:'Quản trị'})[ME.role]||'Nhân viên KHG'}
   {const h=location.hash.slice(1);go(/^nhan\//.test(h)?'nhan':['nhan','chuyen','quy','toi','vi','chi'].concat(drv?[]:['cong']).includes(h)?h:drv?'nhan':'cong')}loadNotif();subscribe();
   window.addEventListener('hashchange',()=>{if(/^#nhan\//.test(location.hash))go('nhan')});
@@ -332,7 +334,7 @@ const NAV_OF={nhan:'nhan',chuyen:'chuyen',cong:'@',quy:'quy',luong:'quy',toi:'to
 let CA=false;let ONL=true;try{ONL=localStorage.getItem('tx_onl')!=='0'}catch(e){}
 function onlDraw(){const b=$('#caB');if(!b)return;if(DRV){b.classList.toggle('on',ONL);b.querySelector('span').textContent=ONL?'Nhận đơn':'Đang nghỉ';b.title='Bật / tắt nhận đơn'}navDraw()}
 function onlToggle(){ONL=!ONL;try{localStorage.setItem('tx_onl',ONL?'1':'0')}catch(e){}if(navigator.vibrate)navigator.vibrate(15);onlDraw();toast(ONL?'🟢 Đang nhận đơn – app đổ chuông khi có đơn mới':'⏸ Đang nghỉ – tắt chuông báo đơn mới',3500);if(ONL&&isDon())go(VIEW,true)}
-function navDraw(){const keys=DRV?['nhan','chuyen','@','quy','toi']:['@','chi','quy','toi'];const on=NAV_OF[VIEW]||VIEW;
+function navDraw(){const keys=DRV?(ME&&ME.partner_id?['nhan','chuyen','@','toi']:['nhan','chuyen','@','quy','toi']):['@','chi','quy','toi'];const on=NAV_OF[VIEW]||VIEW;
   $('#nv').innerHTML=keys.map(k=>k==='@'?(DRV?`<button class="fab ${ONL?'live':''}" data-v="@onl" aria-label="Bật / tắt nhận đơn"><span class="k">${NI('<path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>').replace('<svg','<svg style="width:28px;height:28px"')}</span><span class="l">${ONL?'Đang nhận':'Đang nghỉ'}</span></button>`
      :`<button class="fab ${CA?'live':''} ${on==='@'?'on':''}" data-v="cong" aria-label="Chấm công"><span class="k">${NI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>').replace('<svg','<svg style="width:28px;height:28px"')}</span><span class="l">${CA?'Đang trong ca':'Chấm công'}</span></button>`)
     :`<button data-v="${k}" class="${on===k?'on':''}">${NAVI[k][1]}<span>${NAVI[k][0]}</span>${k==='nhan'&&NEWN?`<em>${NEWN}</em>`:''}</button>`).join('');
@@ -877,7 +879,7 @@ V.toi0=async m=>{
    <button class="big d" id="lo">Đăng xuất</button>`;
   $('#np').onclick=async()=>{if(!('Notification' in window))return toast('Trình duyệt không hỗ trợ');const r=await Notification.requestPermission();toast(r==='granted'?'Đã bật thông báo':'Chưa cho phép thông báo')};
   $('#pws').onclick=async()=>{const v=$('#pw').value;if(v.length<6)return toast('Tối thiểu 6 ký tự');const {error}=await sb.auth.updateUser({password:v});toast(error?error.message:'Đã đổi mật khẩu')};
-  $('#lo').onclick=async()=>{await sb.auth.signOut();location.replace('/nhan-hang-nhanh.html')};
+  $('#lo').onclick=async()=>{try{KHGP.stop()}catch(e){}await sb.auth.signOut();location.replace('/nhan-hang-nhanh.html')};
   $('#tqp').onclick=()=>tqStart('practice',$('#tqk').checked?'khach':'hang');
   $('#tqe').onclick=()=>{if(confirm('Bắt đầu thi 35 câu trong 30 phút? Thoát giữa chừng vẫn tính 1 lượt.'))tqStart('exam',$('#tqk').checked?'khach':'hang')};
 };

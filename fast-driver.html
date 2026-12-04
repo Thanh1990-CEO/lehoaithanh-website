@@ -223,6 +223,7 @@ nav.bot .dot{top:1px;left:calc(50% + 4px);background:#DC2626}
 <main id="main"><div class="empty">Đang tải…</div></main>
 <div class="foot">Fast Driver là dịch vụ cung ứng tài xế của CÔNG TY TNHH KIM HOÀNG GIA · MST 3700416538 · 376 Nguyễn Văn Trỗi, P. Phú Lợi, TP.HCM</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/khg-presence.js?v=107"></script>
 <script>
 const SUPABASE_URL='https://kbpcmifwplbtggfcnfrx.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt';
@@ -856,8 +857,9 @@ const locBar=()=>`<div class="locbar ${LOC.ok===false?'':'hidden'}" id="locB">�
 function navDraw(){$('#nav').innerHTML=TABS.map(([k,l,ic])=>`<button data-t="${k}" class="${k===CUR?'on':''}">${ic}<span>${l}</span>${k==='profile'&&D&&D.kyc_status!=='da_duyet'&&D.kyc_status!=='cho_duyet'?'<i class="dot">!</i>':''}${k==='inbox'&&INB?`<i class="dot">${INB}</i>`:''}</button>`).join('');$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
 async function boot(fresh){
   try{D=await rpc('khg_fd_me')}catch(e){await sb.auth.signOut();landing('in');toast('Tài khoản này không phải tài khoản tài xế Fast Driver.',5000);return}
+  try{KHGP.start(sb,{app:'fast-driver',geo:'passive',url:SUPABASE_URL,key:SUPABASE_ANON_KEY})}catch(e){}
   $('#hName').textContent=`${D.code} · ${D.full_name}`;$('#nav').classList.remove('hidden');$('#hOut').classList.remove('hidden');
-  $('#hOut').onclick=async()=>{await sb.auth.signOut();D=null;location.hash='';landing()};
+  $('#hOut').onclick=async()=>{try{KHGP.stop()}catch(e){}await sb.auth.signOut();D=null;location.hash='';landing()};
   locPing(true);refreshInb();KRing.watch(()=>go('mine'),n=>{INB=n;navDraw()});
   await loadVT();const h=location.hash.slice(1);if(!fresh&&route())return;go(fresh||!['da_duyet','cho_duyet'].includes(D.kyc_status)&&!h?'profile':(TABS.some(t=>t[0]===h)?h:'jobs'));
 }

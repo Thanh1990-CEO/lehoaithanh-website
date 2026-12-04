@@ -221,6 +221,7 @@ button,[role=button],.oc,.card[data-od],.li[id]{cursor:pointer;-webkit-tap-highl
 <nav class="nav hidden" id="nav"></nav>
 <div id="toast" class="hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/khg-presence.js?v=107"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const SUPABASE_URL='https://kbpcmifwplbtggfcnfrx.supabase.co';
@@ -313,7 +314,7 @@ async function boot(){
   $('#top').classList.remove('hidden');$('#nav').classList.remove('hidden');
   $('#onl').onclick=()=>toggleOnline();$('#snd').onclick=()=>noticesPage();
   await Promise.all([loadOffers(true),loadOrders()]);
-  geoStart();swReg().then(()=>pushSync(false));noticeCount();
+  geoStart();swReg().then(()=>pushSync(false));noticeCount();try{KHGP.start(sb,{app:'nhan-hang-nhanh',geo:'passive',url:SUPABASE_URL,key:SUPABASE_ANON_KEY})}catch(e){}
   const h=location.hash.slice(1);go(['nhan','don','quy','kpi','me'].includes(h)?h:(ORD.some(o=>isRun(o))?'don':'nhan'));if(MG_KEYS.includes(h))setTimeout(()=>mgmtPage(h),150);
   if(h.startsWith('of=')||h.startsWith('od='))setTimeout(()=>routeUrl(location.href),300);
   clearInterval(POLL);POLL=setInterval(()=>{if(document.visibilityState==='visible'&&P?.online){loadOffers().then(()=>{navDraw();if(TAB==='nhan'&&!$('#page'))viewNhan($('#main'),true)});geoSend()}},20000);
@@ -649,10 +650,28 @@ async function viewQuy(m){const now=new Date(Date.now()+7*36e5);const mf=new Dat
   const ch=()=>{st.from=$('#qf').value||st.from;st.to=$('#qt').value||st.to;viewQuy(m)};$('#qf').onchange=ch;$('#qt').onchange=ch}
 
 // ============== QUẢN LÝ ĐỐI TÁC (gộp từ app Đối tác KHG – cùng 1 đăng nhập) ==============
-const MGMT=[['fleet','🚛 Đội xe & tài xế','Thêm xe, tài xế – xe mới cần KHG duyệt'],['settle','🧾 Đối soát & thanh toán','Bảng kê từng kỳ, xác nhận, khiếu nại'],['money','📒 Sổ thu chi xe','Chi phí, doanh thu, lãi từng xe mỗi tháng'],
+const MGMT=[['fleet','🚛 Đội xe & tài xế','Thêm xe, tài xế – xe mới cần KHG duyệt'],['txs','📍 Tài xế của tôi','Tài khoản con: app đang mở, vị trí, đơn đang chạy'],['settle','🧾 Đối soát & thanh toán','Bảng kê từng kỳ, xác nhận, khiếu nại'],['money','📒 Sổ thu chi xe','Chi phí, doanh thu, lãi từng xe mỗi tháng'],
   ['hs','🪪 Hồ sơ pháp lý & hợp đồng','GPKD, CCCD, xác thực, ký cam kết, tài khoản ngân hàng'],['inbox','📣 Thông báo & tuân thủ','Thông báo KHG, vi phạm, hợp đồng, quy định']];
 const MG_KEYS=MGMT.map(x=>x[0]);
-function mgmtPage(k){const it=MGMT.find(x=>x[0]===k);if(!it)return;const pg=page(`<div class="phead" style="display:flex;align-items:center;gap:10px"><button class="back" id="pb">←</button><h2 style="margin:0;font-size:18px">${it[1].replace(/^\S+\s/,'')}</h2></div>
+// ===== v107: Tài xế của tôi – tài khoản con do KHG cấp, trạng thái app & vị trí =====
+function agoTx(t){if(!t)return 'chưa có';const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'vừa xong':m<60?m+' phút trước':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'}
+function stTx(d){if(!d.has_acc)return ['#9CA3AF','Chưa có tài khoản'];const m=d.seen_at?(Date.now()-new Date(d.seen_at))/6e4:1e9;
+  if(m<3&&d.state==='open')return ['#16A34A','Đang mở app'];if(m<15&&d.state!=='off')return ['#F59E0B','App chạy nền'];return ['#9CA3AF',d.seen_at?'Tắt app · '+agoTx(d.seen_at):'Chưa mở app']}
+async function txsPage(){const pg=page(`<div class="phead" style="display:flex;align-items:center;gap:10px"><button class="back" id="pb">←</button><h2 style="margin:0;font-size:18px">Tài xế của tôi</h2><span style="flex:1"></span><button class="back" id="pr" title="Tải lại">↻</button></div>
+  <div style="padding:12px 14px 90px"><p class="small" style="margin:0 0 10px;color:var(--mut)">Tài xế đăng nhập app bằng tài khoản con KHG cấp (liên hệ điều phối KHG để cấp). Khi bạn gán đơn cho tài xế, tài xế tự cập nhật chuyến trên app; vị trí chỉ hiện khi tài xế mở app và cho phép định vị.</p>
+  <div id="txMap" style="height:260px;border-radius:14px;background:#E6F1EE;margin-bottom:12px"></div><div id="txL"><div class="empty">Đang tải…</div></div></div>`);
+  pg.querySelector('#pb').onclick=()=>{closePage();if(location.hash.slice(1)==='txs')history.replaceState(null,'','#'+TAB)};if(location.hash.slice(1)!=='txs')history.replaceState(null,'','#txs');
+  pg.querySelector('#pr').onclick=()=>txsPage();
+  let L0=[];try{L0=await rpc('khg_partner_my_drivers')}catch(e){pg.querySelector('#txL').innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+  pg.querySelector('#txL').innerHTML=L0.length?L0.map(d=>{const [c,t]=stTx(d);const g=d.lat!=null?`https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}`:'';
+    return `<div class="card" style="margin-bottom:10px;padding:12px 14px"><div style="display:flex;gap:10px;align-items:center"><span style="width:12px;height:12px;border-radius:50%;background:${c};flex:none"></span><b style="flex:1">${esc(d.name)}</b>${d.phone?`<a href="tel:${esc(d.phone)}" style="font-weight:700">📞</a>`:''}</div>
+     <div class="small" style="margin-top:4px;color:var(--mut)">${esc(t)}${d.run?' · đang chạy đơn <b>'+esc(d.run)+'</b>':''}</div>
+     <div class="small" style="margin-top:2px;color:var(--mut)">${d.loc_perm==='denied'?'📍 Tài xế đã tắt định vị':d.lat!=null?`📍 Vị trí ${agoTx(d.loc_at)}${d.acc?' · ±'+d.acc+' m':''} · <a href="${g}" target="_blank" rel="noopener">Xem bản đồ</a>`:'📍 Chưa có vị trí'}</div></div>`}).join(''):'<div class="empty">Chưa có tài xế. Thêm tài xế ở mục Đội xe & tài xế.</div>';
+  try{if(!window.L)return;const mp=L.map(pg.querySelector('#txMap'));L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mp);const pts=[];
+    L0.filter(d=>d.lat!=null).forEach(d=>{const [c,t]=stTx(d);pts.push([d.lat,d.lng]);L.circleMarker([d.lat,d.lng],{radius:9,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(mp).bindPopup(`<b>${esc(d.name)}</b><br>${esc(t)}${d.run?'<br>Đơn '+esc(d.run):''}`)});
+    if(pts.length)mp.fitBounds(L.latLngBounds(pts).pad(.25),{maxZoom:14});else mp.setView([10.85,106.75],10)}catch(e){}}
+
+function mgmtPage(k){const it=MGMT.find(x=>x[0]===k);if(!it)return;if(k==='txs')return txsPage();const pg=page(`<div class="phead" style="display:flex;align-items:center;gap:10px"><button class="back" id="pb">←</button><h2 style="margin:0;font-size:18px">${it[1].replace(/^\S+\s/,'')}</h2></div>
   <iframe id="mgF" title="${esc(it[1])}" src="/doi-tac.html?embed=1#${k==='hs'?'me':k}" style="border:0;width:100%;height:calc(100dvh - 66px - env(safe-area-inset-top));display:block;background:var(--bg)"></iframe>`);
   pg.querySelector('#pb').onclick=()=>{closePage();if(location.hash.slice(1)===k)history.replaceState(null,'','#'+TAB)};if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k)}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-mg]');if(a){e.preventDefault();mgmtPage(a.dataset.mg)}});
@@ -701,7 +720,7 @@ async function viewMe(m){P=await rpc('khg_partner_me');const ok=P.status==='dang
     <div class="li" id="ins" style="cursor:pointer"><div class="t"><b>📲 Cài app lên màn hình chính</b><small>Mở nhanh như ứng dụng, nhận chuông đơn mới</small></div>›</div></div>
    <button class="btn g" id="out">Đăng xuất</button><div style="text-align:center;margin:14px 0 4px">${LOGO(40)}</div><p class="sm mut" style="text-align:center;margin-top:4px">Nhận Hàng Nhanh · nền tảng nhận đơn vận tải của Công ty TNHH Kim Hoàng Gia</p>`;
   $('#kpiL').onclick=()=>go('kpi');$('#ntL').onclick=()=>noticesPage();
-  $('#out').onclick=async()=>{try{if(P.online)await rpc('khg_partner_online',{p_on:false})}catch(e){}try{if(GEO_W!=null)navigator.geolocation.clearWatch(GEO_W)}catch(e){}GEO_W=null;try{const r=SWR||await swReg();const sub=r&&await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}PUSH_ST='?';await sb.auth.signOut();P=null;clearInterval(POLL);authView('ph')};
+  $('#out').onclick=async()=>{try{KHGP.stop()}catch(e){}try{if(P.online)await rpc('khg_partner_online',{p_on:false})}catch(e){}try{if(GEO_W!=null)navigator.geolocation.clearWatch(GEO_W)}catch(e){}GEO_W=null;try{const r=SWR||await swReg();const sub=r&&await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}PUSH_ST='?';await sb.auth.signOut();P=null;clearInterval(POLL);authView('ph')};
   $('#ins').onclick=()=>{if(window._bip){window._bip.prompt();window._bip=null}else toast(/iPhone|iPad/.test(navigator.userAgent)?'Safari: bấm Chia sẻ → Thêm vào MH chính':'Trình duyệt: menu ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính',5000)}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._bip=e});
 if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration('/').then(r=>{}).catch(()=>{});
