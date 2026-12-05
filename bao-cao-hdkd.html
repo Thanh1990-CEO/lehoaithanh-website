@@ -277,7 +277,7 @@ async function ownExcel(){const b=$('#dl');b.disabled=true;const old=b.textConte
       const r0=ws.getRow(6);r0.getCell(1).value=dt(d.today);r0.getCell(1).numFmt=DF;r0.getCell(2).value='Tồn quỹ';r0.getCell(3).value='Tồn quỹ hiện có';r0.getCell(4).value='Tiền mặt + ngân hàng';
       r0.getCell(10).value={formula:`SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Thu")-SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Chi")`};r0.getCell(11).value='= Tổng Thu − Tổng Chi trên trang SỔ QUỸ';
       for(let i=1;i<=nc;i++){const x=r0.getCell(i);x.font=FB;x.border=bd();x.fill=fill(XC.band)}r0.getCell(10).numFmt=NUM;
-      c.ev.forEach((e,i)=>{const R=7+i,row=ws.getRow(R);const v=[dt(e.d),e.k==='thu'?'Thu':'Chi',e.g,e.who,e.what,dt(e.due),e.late?'Quá hạn':'Đến hạn',e.k==='thu'?e.amt:null,e.k==='chi'?e.amt:null,{formula:`J${R-1}+N(H${R})-N(I${R})`},
+      c.ev.forEach((e,i)=>{const R=7+i,row=ws.getRow(R);const v=[dt(e.d),e.k==='thu'?'Thu':'Chi',e.g,e.who,e.what,dt(e.due),e.late?'Quá hạn':'Đến hạn',e.k==='thu'?e.amt:null,e.k==='chi'?e.amt:null,{formula:`J${R-1}+H${R}-I${R}`},
           e.k==='chi'?(e.src.map(([s,x])=>`${s}: ${fN(x)}`).join(' + ')+(e.short>0?(e.src.length?' + ':'')+'THIẾU '+fN(e.short):'')):('Dùng trả: '+(e.use.map(([s,x])=>`${s}: ${fN(x)}`).join('; ')||'chưa cần dùng'))];
         v.forEach((x,j)=>{const cl=row.getCell(j+1);cl.value=x;cl.font=F;cl.border=bd();if(j===0||j===5)cl.numFmt=DF;if(j>=7&&j<=9)cl.numFmt=NUM;if(j===10)cl.alignment={wrapText:true,vertical:'top'}});
         if(e.k==='thu')for(let j=1;j<=nc;j++)row.getCell(j).fill=fill('FFEFF8F2');if(e.short>0)row.getCell(11).font={...FB,color:{argb:XC.red}}});
