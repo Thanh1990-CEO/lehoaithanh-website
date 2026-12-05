@@ -1,7 +1,7 @@
 /* KHG – Báo cáo HĐKD Excel dùng chung (CRM, link Chủ tịch, app CEO).
    Số liệu = đúng cách tính của Báo cáo tài chính B02-DNN / Tổng quan điều hành CEO trên CRM.
    Trang BÁO CÁO: mọi số là CÔNG THỨC lấy từ trang DATA KQKD, SỔ QUỸ, PHẢI THU, PHẢI TRẢ, VAY; cột "Số trên CRM" để đối chiếu.
-   KHGX.export({sb, token|null, from, to, label, user}) */
+   KHGFIN.export({sb, token|null, from, to, label, user}) */
 (function(){
   const N=x=>Number(x)||0;
   const fD=d=>{const m=String(d||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
@@ -97,5 +97,5 @@
     rep.getCell(R,2).font={...F,italic:true,size:9,color:{argb:GRAY}};rep.getCell(R,2).alignment={wrapText:true};rep.getRow(R).height=40;
     const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download=`Bao_cao_HDKD_KHG_${d.from}_${d.to}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return d}
-  window.KHGX={export:exp};
+  window.KHGFIN={export:exp};
 })();

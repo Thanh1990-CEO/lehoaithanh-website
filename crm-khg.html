@@ -382,7 +382,7 @@ tr.rw:hover td{background:#FFF7F7}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/khg-presence.js?v=107"></script>
-<script src="/khg-fin-xlsx.js?v=114"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script>
 <script>
 /*KADDR-START*/
 /* KHG · Gợi ý địa chỉ nhanh dùng chung (CRM + các app)
@@ -5012,7 +5012,7 @@ function hdktDialog(){const P=PST.hdkt=PST.hdkt||{kind:'thang'};
    <div class="bar" id="hdP"></div>
    <div class="acts"><span class="sp"></span><button class="btn" id="hdX">Đóng</button><button class="btn p" id="hdGo">⬇ Tải file Excel</button></div>`);
   let cur=periodRange(P);periodPicker($('#hdP'),P,p=>{cur=p});$('#hdX').onclick=closeModal;
-  $('#hdGo').onclick=async()=>{const b=$('#hdGo');b.disabled=true;b.textContent='Đang tổng hợp số liệu…';try{await KHGX.export({sb,token:null,from:cur.from,to:cur.to,label:cur.label,user:ME&&ME.full_name});closeModal();toast('Đã tải báo cáo HĐKD – số liệu khớp Báo cáo tài chính / Tổng quan điều hành')}catch(e){console.error(e);toast('Lỗi tạo báo cáo: '+e.message)}b.disabled=false;b.textContent='⬇ Tải file Excel'}}
+  $('#hdGo').onclick=async()=>{const b=$('#hdGo');b.disabled=true;b.textContent='Đang tổng hợp số liệu…';try{await KHGFIN.export({sb,token:null,from:cur.from,to:cur.to,label:cur.label,user:ME&&ME.full_name});closeModal();toast('Đã tải báo cáo HĐKD – số liệu khớp Báo cáo tài chính / Tổng quan điều hành')}catch(e){console.error(e);toast('Lỗi tạo báo cáo: '+e.message)}b.disabled=false;b.textContent='⬇ Tải file Excel'}}
 async function hdktData(p){await Promise.all(['customers','people','vehicles','partners'].map(n=>ensureRef(n).catch(()=>{})));
   const back=addDays(p.from,-120);
   const q=(t,fn)=>fn(sb.from(t).select('*')).limit(10000).then(r=>r.data||[]);

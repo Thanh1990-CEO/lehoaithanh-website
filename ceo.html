@@ -49,7 +49,7 @@ td{padding:7px 6px;border-bottom:1px solid #EEF2F0;vertical-align:top}td.n,th.n{
  <button class="hb" id="rf" title="Cập nhật">↻</button><button class="hb p" id="dl">⬇ Excel<span class="xl"> chi tiết</span></button></div></header>
 <main><div class="per" id="per"></div><div id="m"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/khg-fin-xlsx.js?v=114"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script>
 <script>
 const sb=supabase.createClient('https://kbpcmifwplbtggfcnfrx.supabase.co','sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt',{auth:{persistSession:false}});
 const TOK=new URLSearchParams(location.search).get('k')||'';
@@ -193,7 +193,7 @@ async function excel(){const b=$('#dl');b.disabled=true;const old=b.innerHTML;b.
     sec('5. CÔNG TY ĐANG NỢ');ln('Tổng phải trả',`SUM(${P.open})`,'trang CÔNG TY NỢ (chưa gồm lương, vay)',{b:1});[...new Set((d.d_ap||[]).map(y=>PK[y.kind]||y.kind))].forEach(g=>ln(g,`SUMIFS(${P.open},${P.kind},${q(g)})`,'',{i:1}));
     const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`KHG_Bang_dieu_hanh_CEO_${d.from}_${d.to}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   }catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.innerHTML=old}
-$('#dl').onclick=async()=>{if(!D)return;const b=$('#dl');b.disabled=true;const o=b.innerHTML;b.innerHTML='Đang tạo…';try{await KHGX.export({sb,token:TOK,from:D.from,to:D.to,label:D.all?'Toàn bộ từ trước đến nay':(((opts(ST.k).find(x=>x.v===ST.v)||{}).l)||'Kỳ tùy chọn')})}catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.innerHTML=o};$('#rf').onclick=load;
+$('#dl').onclick=async()=>{if(!D)return;const b=$('#dl');b.disabled=true;const o=b.innerHTML;b.innerHTML='Đang tạo…';try{await KHGFIN.export({sb,token:TOK,from:D.from,to:D.to,label:D.all?'Toàn bộ từ trước đến nay':(((opts(ST.k).find(x=>x.v===ST.v)||{}).l)||'Kỳ tùy chọn')})}catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.innerHTML=o};$('#rf').onclick=load;
 if(!TOK){$('#per').style.display='none';$('#m').innerHTML='<div class="err"><h2>Thiếu mã truy cập</h2><p>Hãy mở đúng link được gửi từ CRM.</p></div>'}else{perDraw();load()}
 setInterval(()=>{if(document.visibilityState==='visible'&&D)load()},10*60*1000);
 </script></body></html>
