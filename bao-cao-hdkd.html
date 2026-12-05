@@ -181,10 +181,10 @@ function ownCalc(d){const N=x=>Number(x)||0,t=d.today,hz=d.horizon,inM=x=>x>=d.f
   const AR=d.receivables||[],AP=d.payables||[],L=d.loans||[];
   // Kế hoạch 7 ngày: chi (công nợ phải trả, lương, vay) và thu (công nợ khách) đến hạn tới ngày hz; quá hạn đưa về hôm nay
   const ev=[];const day=x=>!x||x<t?t:x;
-  AP.filter(p=>p.due&&p.due<=hz).forEach(p=>ev.push({k:'chi',g:PK[p.kind]||'Khoản phải trả khác',who:p.party||'',what:[p.order?('Đơn '+p.order):'',p.inv?('HĐ '+p.inv):'',p.note||'',p.vehicle||''].filter(Boolean).join(' · '),due:p.due,d:day(p.due),amt:N(p.open),late:p.due<t}));
-  S.filter(s=>N(s.open)>0&&(!s.pay_on||s.pay_on<=hz)).forEach(s=>ev.push({k:'chi',g:'Lương',who:s.person,what:'Lương '+(s.type==='tuan'?'tuần ':'')+fD(s.from)+' – '+fD(s.to)+(s.pay_on?'':' (chưa hẹn ngày chi)'),due:s.pay_on,d:day(s.pay_on),amt:N(s.open),late:!!(s.pay_on&&s.pay_on<t)}));
-  L.filter(l=>l.due&&l.due<=hz).forEach(l=>ev.push({k:'chi',g:'Trả nợ vay',who:l.lender,what:'Vay ngày '+fD(l.borrowed)+(l.purpose?' · '+l.purpose:''),due:l.due,d:day(l.due),amt:N(l.open),late:l.due<t}));
-  AR.filter(r=>r.due&&r.due<=hz).forEach(r=>ev.push({k:'thu',g:r.due<t?'Thu nợ quá hạn':'Thu công nợ đến hạn',who:r.customer,what:[r.order?('Đơn '+r.order):'',r.inv?('HĐ '+r.inv):''].filter(Boolean).join(' · '),due:r.due,d:day(r.due),amt:N(r.open),late:r.due<t}));
+  AP.filter(p=>p.due&&p.due<=hz).forEach(p=>ev.push({ref:p,k:'chi',g:PK[p.kind]||'Khoản phải trả khác',who:p.party||'',what:[p.order?('Đơn '+p.order):'',p.inv?('HĐ '+p.inv):'',p.note||'',p.vehicle||''].filter(Boolean).join(' · '),due:p.due,d:day(p.due),amt:N(p.open),late:p.due<t}));
+  S.filter(s=>N(s.open)>0&&(!s.pay_on||s.pay_on<=hz)).forEach(s=>ev.push({ref:s,k:'chi',g:'Lương',who:s.person,what:'Lương '+(s.type==='tuan'?'tuần ':'')+fD(s.from)+' – '+fD(s.to)+(s.pay_on?'':' (chưa hẹn ngày chi)'),due:s.pay_on,d:day(s.pay_on),amt:N(s.open),late:!!(s.pay_on&&s.pay_on<t)}));
+  L.filter(l=>l.due&&l.due<=hz).forEach(l=>ev.push({ref:l,k:'chi',g:'Trả nợ vay',who:l.lender,what:'Vay ngày '+fD(l.borrowed)+(l.purpose?' · '+l.purpose:''),due:l.due,d:day(l.due),amt:N(l.open),late:l.due<t}));
+  AR.filter(r=>r.due&&r.due<=hz).forEach(r=>ev.push({ref:r,k:'thu',g:r.due<t?'Thu nợ quá hạn':'Thu công nợ đến hạn',who:r.customer,what:[r.order?('Đơn '+r.order):'',r.inv?('HĐ '+r.inv):''].filter(Boolean).join(' · '),due:r.due,d:day(r.due),amt:N(r.open),late:r.due<t}));
   ev.sort((a,b)=>a.d.localeCompare(b.d)||(a.k==='chi'?-1:1)-(b.k==='chi'?-1:1)||(b.late-a.late)||b.amt-a.amt);
   // Phân bổ: mỗi khoản chi được trả từ tồn quỹ trước, sau đó từ các khoản thu về trước nó (theo thứ tự thời gian)
   const pool=[{src:'Tồn quỹ hiện có',left:Math.max(0,fund),ref:null}];ev.forEach((e,i)=>{e.i=i;e.use=[];e.src=[]});
@@ -195,153 +195,120 @@ function ownCalc(d){const N=x=>Number(x)||0,t=d.today,hz=d.horizon,inM=x=>x>=d.f
   return {O,rev,paid,open,openBilled,openUnbilled:open-openBilled,trips:O.reduce((s,o)=>s+N(o.trips||1),0),fund,fundTM,fundNH:fund-fundTM,outM,inMc,outMT:outM.reduce((s,k)=>s+N(k.amount),0),inMT:inMc.reduce((s,k)=>s+N(k.amount),0),outBy,E,expT,expUnpaid,expBy,
     S,Sm,salM,salMpaid,salOpen,AR,AP,L,arT:AR.reduce((s,r)=>s+N(r.open),0),arLate:AR.filter(r=>r.due&&r.due<t).reduce((s,r)=>s+N(r.open),0),apT:AP.reduce((s,p)=>s+N(p.open),0),loanT:L.reduce((s,l)=>s+N(l.open),0),
     ev,chi,thu,chiT,thuT,thuLate,chiBy,net:fund+thuT-chiT,netSafe:fund+thuT-thuLate-chiT,noDue}}
-function ownDraw(){const d=OWN.d,c=ownCalc(d),ML=mLabel(d.from),W7=fD(d.today)+' – '+fD(d.horizon);
-  const K=(l,v,s,col)=>`<div class="k" style="--c:${col||'var(--ink)'}"><small>${l}</small><b>${fTr(v)}</b><span>${s||''}</span></div>`;
-  const BC={};c.O.forEach(o=>{const x=BC[o.customer]=BC[o.customer]||{n:0,r:0,p:0,o:0,due:null};x.n++;x.r+=+o.revenue;x.p+=+o.paid;x.o+=+o.open;if(o.due_on&&+o.open>0&&(!x.due||o.due_on<x.due))x.due=o.due_on});
-  const bc=Object.entries(BC).sort((a,b)=>b[1].r-a[1].r);
-  const srcTxt=e=>e.src.map(([s,x])=>`${esc(s)} <b>${fN(x)}</b>`).join(' + ')+(e.short>0?`${e.src.length?' + ':''}<span class="pill r">thiếu ${fN(e.short)}</span>`:'');
-  const useTxt=e=>e.use.length?e.use.map(([s,x])=>`${esc(s)} <b>${fN(x)}</b>`).join('<br>')+(e.amt-e.use.reduce((s,u)=>s+u[1],0)>0?`<br><span class="pill g">dư ${fN(e.amt-e.use.reduce((s,u)=>s+u[1],0))}</span>`:''):'<span class="pill g">chưa cần dùng – dư</span>';
-  const concl=c.net<0?`<div class="al r">7 ngày tới (${W7}) cần chi <b>${fN(c.chiT)}</b>, tiền đang có <b>${fN(c.fund)}</b> + khách trả theo hạn <b>${fN(c.thuT)}</b> → <b>THIẾU ${fN(-c.net)}</b>. Cần đòi nợ / vay / dời lịch chi.</div>`
-    :c.netSafe<0?`<div class="al a">7 ngày tới đủ tiền <b>nếu thu được ${fN(c.thuLate)} nợ quá hạn</b>. Nếu không thu được khoản quá hạn thì thiếu <b>${fN(-c.netSafe)}</b>.</div>`
-    :`<div class="al g">7 ngày tới (${W7}) đủ tiền: tồn quỹ ${fN(c.fund)} + thu ${fN(c.thuT)} − chi ${fN(c.chiT)} = còn <b>${fN(c.net)}</b>.</div>`;
-  $('#m').innerHTML=modeBar()+ownBar()+`
-  <div class="lbl">Số liệu ${ML} (${fD(d.from)} – ${fD(d.to)}) · kế hoạch tiền 7 ngày tới: ${W7} · cập nhật trực tiếp từ CRM</div>
-  <div class="kpis">${K('Doanh thu '+ML,c.rev,`${c.O.length} đơn · ${c.trips} chuyến`,'var(--red)')}${K('Đã thu',c.paid,pct(c.paid,c.rev)+' doanh thu tháng','var(--green)')}${K('Chưa thu',c.open,`Đã lập công nợ ${fTr(c.openBilled)} · chưa lập ${fTr(c.openUnbilled)}`,'var(--amber)')}${K('Đã chi trong tháng',c.outMT,'Tiền thực chi theo sổ quỹ','var(--ink)')}
-   ${K('Lương phải trả',c.salOpen,`Lương ${ML}: ${fTr(c.salM)} · đã trả ${fTr(c.salMpaid)}`,'var(--blue)')}${K('Tồn quỹ hiện tại',c.fund,`TM ${fTr(c.fundTM)} · NH ${fTr(c.fundNH)}`,'var(--green)')}${K('Phải chi 7 ngày tới',c.chiT,`${c.chi.length} khoản · ${W7}`,'var(--red)')}${K('Dự kiến thu 7 ngày tới',c.thuT,`trong đó nợ quá hạn ${fTr(c.thuLate)}`,'var(--green)')}</div>
+// ----- Dữ liệu chi tiết gom 1 bảng (dùng cho Excel và đối chiếu) -----
+const LT={rev:'1. Doanh thu tháng',cash:'2. Sổ quỹ (tiền vào/ra)',exp:'3. Chi phí tháng',sal:'4. Lương',ar:'5. Khách nợ',ap:'6. Công ty nợ',loan:'7. Vay'};
+function ownRows(d,c){const N=x=>Number(x)||0,t=d.today,inM=x=>!!x&&x>=d.from&&x<=d.to,R=[];const EV=new Map();c.ev.forEach(e=>e.ref&&EV.set(e.ref,e));
+  const st=(left,due)=>left<=0?'Đã xong':!due?'Chưa hẹn ngày':due<t?'Quá hạn':'Trong hạn';const dd=due=>due?daysBetween0(t,due):null;
+  const plan=o=>{const e=EV.get(o);if(!e)return {o7:'Không',pd:null,src:''};return {o7:'Có',pd:e.d,src:e.k==='chi'?(e.src.map(([s,x])=>`${s}: ${fN(x)}`).join(' + ')+(e.short>0?(e.src.length?' + ':'')+'THIẾU '+fN(e.short):'')):('Dùng trả: '+(e.use.map(([s,x])=>`${s}: ${fN(x)}`).join('; ')||'chưa cần dùng – dư'))}};
+  c.O.forEach(o=>R.push({a:LT.rev,d:o.d,io:'Vào',g:SV[o.service]||'Vận chuyển',who:o.customer,ref:o.code+(o.cust_code?' / '+o.cust_code:''),what:[o.from,o.to].filter(Boolean).join(' → ')+(o.vehicle?' · '+o.vehicle:''),amt:N(o.revenue),done:N(o.paid),due:o.due_on,st:st(N(o.open),o.due_on),days:N(o.open)>0?dd(o.due_on):null,m:'Có',o7:'Không'}));
+  c.O.filter(o=>N(o.partner_cost)>0).forEach(o=>R.push({a:LT.exp,d:o.d,io:'Ra',g:'Thuê xe liên kết (theo đơn)',who:o.partner||'',ref:o.code,what:'Chi phí xe đối tác chạy đơn',amt:N(o.partner_cost),done:null,st:'',m:'Có',o7:'Không'}));
+  (d.cash||[]).forEach(k=>R.push({a:LT.cash,d:k.d,io:k.dir==='thu'?'Vào':'Ra',g:CC[k.cat]||k.cat||(k.dir==='thu'?'Thu khác':'Chi khác'),who:k.party||'',ref:k.doc||'',what:[k.note,k.link,ACC[k.acc]].filter(Boolean).join(' · ')+(k.vehicle?' · '+k.vehicle:''),amt:N(k.amount),done:N(k.amount),st:'Đã xong',m:inM(k.d)?'Có':'Không',o7:'Không'}));
+  c.E.forEach(e=>R.push({a:LT.exp,d:e.d,io:'Ra',g:EI[e.item]||e.item||'Khác',who:e.supplier||e.person||'',ref:'',what:[e.note,e.vehicle].filter(Boolean).join(' · '),amt:N(e.amount),done:e.cash?N(e.amount):0,st:e.cash?'Đã xong':'Chưa trả tiền',m:'Có',o7:'Không'}));
+  c.S.forEach(s=>{const p=plan(s);R.push({a:LT.sal,d:s.to,io:'Ra',g:'Lương',who:s.person,ref:'Kỳ '+s.from.slice(5,7)+'/'+s.from.slice(0,4),what:'Lương '+fD(s.from)+' – '+fD(s.to)+' · '+(SST[s.status]||s.status),amt:N(s.total),done:N(s.paid),due:s.pay_on,st:st(N(s.open),s.pay_on),days:N(s.open)>0?dd(s.pay_on):null,m:inM(s.from)?'Có':'Không',...p})});
+  c.AR.forEach(r=>{const p=plan(r);R.push({a:LT.ar,d:r.issued,io:'Vào',g:'Khách nợ',who:r.customer,ref:[r.order,r.inv].filter(Boolean).join(' / '),what:'Công nợ phải thu',amt:N(r.amount),done:N(r.paid),due:r.due,st:st(N(r.open),r.due),days:dd(r.due),m:inM(r.issued)?'Có':'Không',...p})});
+  c.AP.forEach(y=>{const p=plan(y);R.push({a:LT.ap,d:y.issued,io:'Ra',g:PK[y.kind]||'Khoản phải trả khác',who:y.party||'',ref:[y.order,y.inv].filter(Boolean).join(' / '),what:[y.note,y.vehicle].filter(Boolean).join(' · '),amt:N(y.amount),done:N(y.paid),due:y.due,st:st(N(y.open),y.due),days:dd(y.due),m:inM(y.issued)?'Có':'Không',...p})});
+  c.L.forEach(l=>{const p=plan(l);R.push({a:LT.loan,d:l.borrowed,io:'Ra',g:'Trả nợ vay',who:l.lender,ref:'',what:[l.purpose,l.rate?('lãi '+l.rate+'%/tháng'):''].filter(Boolean).join(' · '),amt:N(l.amount),done:N(l.repaid),due:l.due,st:st(N(l.open),l.due),days:dd(l.due),m:inM(l.borrowed)?'Có':'Không',...p})});
+  return R}
+const daysBetween0=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
+function ownSum(d,c){const N=x=>Number(x)||0,t=d.today;const sum=(a,f)=>a.reduce((s,x)=>s+N(f(x)),0);
+  const inBy={},outBy={};c.inMc.forEach(k=>{const l=CC[k.cat]||k.cat||'Thu khác';inBy[l]=(inBy[l]||0)+N(k.amount)});c.outM.forEach(k=>{const l=CC[k.cat]||k.cat||'Chi khác';outBy[l]=(outBy[l]||0)+N(k.amount)});
+  const pc=sum(c.O,o=>o.partner_cost),costM=c.expT+pc+c.salM;
+  const age=(a,f)=>({ok:sum(a.filter(x=>x.due&&x.due>=t),f),l30:sum(a.filter(x=>x.due&&x.due<t&&daysBetween0(x.due,t)<=30),f),l99:sum(a.filter(x=>x.due&&daysBetween0(x.due,t)>30),f),nd:sum(a.filter(x=>!x.due),f)});
+  const apBy={};c.AP.forEach(y=>{const l=PK[y.kind]||'Khoản phải trả khác';apBy[l]=(apBy[l]||0)+N(y.open)});
+  const g7={};c.chi.forEach(e=>{const k=e.g+'|'+e.who;const x=g7[k]=g7[k]||{g:e.g,who:e.who,amt:0,n:0,d:e.d,late:false,src:{},short:0};x.amt+=e.amt;x.n++;x.late=x.late||e.late;if(e.d<x.d)x.d=e.d;e.src.forEach(([s,v])=>x.src[s]=(x.src[s]||0)+v);x.short+=e.short||0});
+  const i7={};c.thu.forEach(e=>{const x=i7[e.who]=i7[e.who]||{who:e.who,amt:0,d:e.d,late:false,use:{}};x.amt+=e.amt;x.late=x.late||e.late;if(e.d<x.d)x.d=e.d;e.use.forEach(([s,v])=>{const k=s.split(' (')[0];x.use[k]=(x.use[k]||0)+v})});
+  const wdays=a=>{const o=a.filter(x=>N(x.open)>0&&x.issued);const T=sum(o,x=>x.open);return T?Math.round(o.reduce((s,x)=>s+N(x.open)*daysBetween0(x.issued,t),0)/T):0};
+  return {inBy,outBy,pc,costM,gp:c.rev-costM,arAge:age(c.AR,x=>x.open),apAge:age(c.AP,x=>x.open),apBy,g7:Object.values(g7).sort((a,b)=>a.d.localeCompare(b.d)||b.amt-a.amt),i7:Object.values(i7).sort((a,b)=>a.d.localeCompare(b.d)),arDays:wdays(c.AR),apDays:wdays(c.AP)}}
+function ownDraw(){const d=OWN.d,c=ownCalc(d),s=ownSum(d,c),ML=mLabel(d.from),W7=fD(d.today)+' – '+fD(d.horizon);
+  const row=(l,v,o={})=>`<tr${o.t?' class="tot"':''}><td>${o.i?'<span style="padding-left:14px"></span>':''}${l}</td><td class="n"${o.c?` style="color:${o.c}"`:''}>${o.t?'<b>':''}${fN(v)}${o.t?'</b>':''}</td>${o.h!==undefined?`<td style="color:var(--mut);font-size:12.5px">${o.h}</td>`:''}</tr>`;
+  const ent=(o,sort=true)=>Object.entries(o).sort((a,b)=>sort?b[1]-a[1]:0);
+  const verdict=c.net<0?`<div class="al r"><b>Thiếu ${fN(-c.net)} đ</b> trong 7 ngày tới. Cần đòi nợ khách, vay thêm hoặc dời lịch chi.</div>`:c.netSafe<0?`<div class="al a">Đủ tiền <b>nếu thu được ${fN(c.thuLate)} đ nợ quá hạn</b>; không thu được thì thiếu ${fN(-c.netSafe)} đ.</div>`:`<div class="al g">Đủ tiền 7 ngày tới, còn dư <b>${fN(c.net)} đ</b>.</div>`;
+  $('#m').innerHTML=modeBar()+ownBar()+`<div class="lbl">${ML} (${fD(d.from)} – ${fD(d.to)}) · 7 ngày tới: ${W7} · đơn vị: đồng · cập nhật trực tiếp từ CRM</div>
+  <div class="kpis">
+   <div class="k" style="--c:var(--red)"><small>Doanh thu ${ML}</small><b>${fTr(c.rev)}</b><span>đã thu ${fTr(c.paid)} · còn ${fTr(c.open)}</span></div>
+   <div class="k" style="--c:${s.gp>=0?'var(--green)':'var(--red)'}"><small>Lãi gộp ước tính</small><b>${fTr(s.gp)}</b><span>doanh thu − chi phí − lương tháng</span></div>
+   <div class="k" style="--c:var(--blue)"><small>Tiền đang có</small><b>${fTr(c.fund)}</b><span>TM ${fTr(c.fundTM)} · NH ${fTr(c.fundNH)}</span></div>
+   <div class="k" style="--c:${c.net<0?'var(--red)':'var(--green)'}"><small>7 ngày tới</small><b>${c.net<0?'Thiếu '+fTr(-c.net):'Dư '+fTr(c.net)}</b><span>cần chi ${fTr(c.chiT)} · khách trả ${fTr(c.thuT)}</span></div></div>
   <div class="grid">
-   <div class="card w"><h3>🏦 Kế hoạch tiền 7 ngày tới <small>${W7} · khoản quá hạn tính vào hôm nay</small></h3>${concl}
-    <div class="tw"><table><thead><tr><th>Ngày</th><th>Khoản phải chi</th><th>Trả cho</th><th class="n">Số tiền</th><th>Lấy tiền từ</th><th class="n">Số dư sau</th></tr></thead><tbody>
-     <tr><td>${fD(d.today)}</td><td colspan="2"><b>Tồn quỹ hiện có</b> (TM ${fN(c.fundTM)} · NH ${fN(c.fundNH)})</td><td class="n"><b>${fN(c.fund)}</b></td><td></td><td class="n">${fN(c.fund)}</td></tr>
-     ${c.ev.map(e=>e.k==='chi'?`<tr><td>${fD(e.d)}${e.late?'<br><span class="pill r">quá hạn '+fD(e.due)+'</span>':''}</td><td><b>${esc(e.g)}</b><br><span style="color:var(--mut);font-size:12px">${esc(e.what)}</span></td><td>${esc(e.who)}</td><td class="n" style="color:var(--red)">−${fN(e.amt)}</td><td style="font-size:12.5px">${srcTxt(e)}</td><td class="n" style="color:${e.bal<0?'var(--red)':'inherit'}">${fN(e.bal)}</td></tr>`
-       :`<tr style="background:#F3FAF6"><td>${fD(e.d)}${e.late?'<br><span class="pill a">nợ quá hạn '+fD(e.due)+'</span>':''}</td><td><b>${esc(e.g)}</b><br><span style="color:var(--mut);font-size:12px">${esc(e.what)}</span></td><td>${esc(e.who)}</td><td class="n" style="color:var(--green)">+${fN(e.amt)}</td><td style="font-size:12.5px">Dùng trả: ${useTxt(e)}</td><td class="n" style="color:${e.bal<0?'var(--red)':'inherit'}">${fN(e.bal)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Không có khoản thu/chi đến hạn trong 7 ngày tới.</td></tr>'}
-     <tr class="tot"><td colspan="3"><b>Cuối kỳ 7 ngày: tồn quỹ + thu − chi</b></td><td class="n"><b style="color:${c.net<0?'var(--red)':'var(--green)'}">${fN(c.net)}</b></td><td colspan="2" style="font-size:12.5px">Chi: ${Object.entries(c.chiBy).map(([k,v])=>`${esc(k)} ${fN(v)}`).join(' · ')||'—'}</td></tr></tbody></table></div>
-    ${c.noDue.ar||c.noDue.ap?`<div style="font-size:12.5px;color:var(--mut);margin-top:6px">Chưa có hạn nên chưa đưa vào kế hoạch: phải thu ${fN(c.noDue.ar)} · phải trả ${fN(c.noDue.ap)} – cần cập nhật hạn trong CRM.</div>`:''}</div>
-   <div class="card"><h3>💵 Doanh thu & thu tiền ${ML}</h3><table><tbody><tr><td>Doanh thu</td><td class="n"><b>${fN(c.rev)}</b></td></tr><tr><td>Đã thu</td><td class="n" style="color:var(--green)">${fN(c.paid)}</td></tr><tr><td>Chưa thu – đã lập công nợ</td><td class="n" style="color:var(--amber)">${fN(c.openBilled)}</td></tr><tr><td>Chưa thu – chưa lập công nợ (chưa đối soát)</td><td class="n" style="color:var(--amber)">${fN(c.openUnbilled)}</td></tr>
-     <tr class="tot"><td>Tổng chưa thu</td><td class="n">${fN(c.open)}</td></tr><tr><td>Tiền khách đã trả vào quỹ trong tháng (mọi kỳ)</td><td class="n">${fN(c.inMT)}</td></tr></tbody></table>
-    <div class="tw" style="margin-top:8px"><table><thead><tr><th>Khách</th><th class="n">Đơn</th><th class="n">Doanh thu</th><th class="n">Đã thu</th><th class="n">Chưa thu</th><th>Hạn thu</th></tr></thead><tbody>${bc.map(([k,x])=>`<tr><td>${esc(String(k).slice(0,40))}</td><td class="n">${x.n}</td><td class="n">${fN(x.r)}</td><td class="n">${fN(x.p)}</td><td class="n" style="color:${x.o?'var(--amber)':'inherit'}">${fN(x.o)}</td><td>${fD(x.due)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Không có đơn.</td></tr>'}</tbody></table></div></div>
-   <div class="card"><h3>💸 Các khoản đã chi ${ML} <small>tiền thực chi ra theo sổ quỹ</small></h3><table><tbody>${Object.entries(c.outBy).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${fN(v)}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">Chưa có khoản chi.</td></tr>'}<tr class="tot"><td>Tổng đã chi</td><td class="n">${fN(c.outMT)}</td></tr></tbody></table>
-    <h3 style="margin-top:14px">🧾 Chi phí phát sinh ${ML} <small>kể cả khoản ghi nợ, chưa trả tiền</small></h3><table><tbody>${Object.entries(c.expBy).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${fN(v)}</td></tr>`).join('')}<tr class="tot"><td>Tổng chi phí phát sinh</td><td class="n">${fN(c.expT)}</td></tr><tr><td>trong đó chưa chi tiền (ghi công nợ)</td><td class="n" style="color:var(--amber)">${fN(c.expUnpaid)}</td></tr></tbody></table></div>
-   <div class="card"><h3>👥 Lương phải trả</h3><table><thead><tr><th>Nhân viên</th><th>Kỳ lương</th><th class="n">Lương</th><th class="n">Đã trả</th><th class="n">Còn phải trả</th><th>Ngày chi</th></tr></thead><tbody>${c.S.map(s=>`<tr><td>${esc(s.person)}<br><span style="color:var(--mut);font-size:12px">${esc(RL[s.role]||s.role||'')}</span></td><td>${fD(s.from)} – ${fD(s.to)}<br><span style="color:var(--mut);font-size:12px">${esc(SST[s.status]||s.status)}</span></td><td class="n">${fN(s.total)}</td><td class="n">${fN(s.paid)}</td><td class="n"><b>${fN(s.open)}</b></td><td>${s.pay_on?fD(s.pay_on):'<span class="pill a">chưa hẹn</span>'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Chưa tính lương kỳ này trong CRM.</td></tr>'}
-     <tr class="tot"><td colspan="2">Tổng</td><td class="n">${fN(c.S.reduce((s,x)=>s+ +x.total,0))}</td><td class="n">${fN(c.S.reduce((s,x)=>s+ +x.paid,0))}</td><td class="n">${fN(c.salOpen)}</td><td></td></tr></tbody></table>
-    <div style="font-size:12.5px;color:var(--mut);margin-top:6px">Nhân công theo chấm công ${ML}: ${fN(d.labour)} đ. Lương tháng chưa kết thúc chưa tính vào “phải trả”.</div></div>
-   <div class="card"><h3>📒 Công nợ & vay hiện tại</h3><table><tbody><tr><td>Khách còn nợ (tất cả các tháng)</td><td class="n"><b>${fN(c.arT)}</b></td></tr><tr><td>trong đó quá hạn</td><td class="n" style="color:var(--red)">${fN(c.arLate)}</td></tr><tr><td>Công ty còn phải trả (NCC, xe liên kết, khác)</td><td class="n"><b>${fN(c.apT)}</b></td></tr><tr><td>Nợ vay</td><td class="n"><b>${fN(c.loanT)}</b></td></tr><tr><td>Lương còn phải trả</td><td class="n"><b>${fN(c.salOpen)}</b></td></tr></tbody></table>
-    <div style="font-size:12.5px;color:var(--mut);margin-top:8px">File Excel tải về có trang <b>BÁO CÁO</b> mà mọi con số đều là công thức lấy từ các trang data chi tiết (đơn hàng, sổ quỹ, chi phí, lương, phải thu, phải trả, vay, kế hoạch 7 ngày). Bấm vào ô để xem công thức và lọc data để tự kiểm tra.</div></div>
-  </div><div class="foot">Số liệu lấy trực tiếp từ CRM KHG lúc ${new Date().toLocaleString('vi-VN')}. Link này chỉ dành cho Ban lãnh đạo – vui lòng không chia sẻ.</div>`;
+   <div class="card"><h3>① Kết quả ${ML}</h3><table><tbody>${row('Doanh thu',c.rev,{t:1})}${row('Đã thu',c.paid,{i:1,c:'var(--green)'})}${row('Còn phải thu',c.open,{i:1,c:'var(--amber)'})}
+     ${row('Chi phí phát sinh',c.expT,{})}${s.pc?row('Thuê xe liên kết (theo đơn)',s.pc):''}${row('Lương tháng',c.salM)}${row('Lãi gộp ước tính',s.gp,{t:1,c:s.gp<0?'var(--red)':'var(--green)'})}</tbody></table></div>
+   <div class="card"><h3>② Tiền vào – tiền ra ${ML} <small>theo sổ quỹ</small></h3><table><tbody>
+     ${ent(s.inBy).map(([k,v])=>row(k,v,{i:1})).join('')}${row('Tổng tiền vào',c.inMT,{t:1,c:'var(--green)'})}
+     ${ent(s.outBy).map(([k,v])=>row(k,v,{i:1})).join('')}${row('Tổng tiền ra',c.outMT,{t:1,c:'var(--red)'})}
+     ${row('Chênh lệch vào − ra',c.inMT-c.outMT,{t:1})}${row('Tiền đang có (hôm nay)',c.fund,{t:1,c:'var(--blue)'})}</tbody></table></div>
+   <div class="card"><h3>③ Ai đang nợ ai – bao lâu</h3><table><thead><tr><th></th><th class="n">Số tiền</th><th>Ghi chú</th></tr></thead><tbody>
+     ${row('Khách nợ công ty',c.arT,{t:1,h:`nợ bình quân ${s.arDays} ngày`})}${row('Trong hạn',s.arAge.ok,{i:1,h:''})}${row('Quá hạn ≤ 30 ngày',s.arAge.l30,{i:1,c:'var(--amber)',h:''})}${row('Quá hạn > 30 ngày',s.arAge.l99,{i:1,c:'var(--red)',h:''})}${row('Chưa hẹn ngày trả',s.arAge.nd,{i:1,h:'cần hẹn ngày trong CRM'})}
+     ${row('Công ty đang nợ',c.apT+c.salOpen+c.loanT,{t:1,h:''})}${row('Lương nhân viên',c.salOpen,{i:1,h:''})}${ent(s.apBy).map(([k,v])=>row(k,v,{i:1,h:''})).join('')}${row('Nợ vay',c.loanT,{i:1,h:''})}${row('trong đó đã quá hạn',s.apAge.l30+s.apAge.l99,{i:1,c:'var(--red)',h:'không gồm lương, vay'})}</tbody></table></div>
+   <div class="card"><h3>④ 7 ngày tới (${W7}): chi gì – lấy tiền đâu</h3>${verdict}
+     <table><thead><tr><th>Phải chi</th><th class="n">Số tiền</th><th>Lấy tiền từ</th></tr></thead><tbody>
+     ${s.g7.map(x=>`<tr><td>${esc(x.g)}<br><span style="color:var(--mut);font-size:12px">${esc(x.who)}${x.n>1?' · '+x.n+' khoản':''} · ${x.late?'<b style="color:var(--red)">quá hạn</b>':fD(x.d)}</span></td><td class="n">${fN(x.amt)}</td><td style="font-size:12.5px">${ent(x.src,false).map(([k,v])=>`${esc(k.split(' (')[0])} ${fN(v)}`).join(' + ')}${x.short>0?` <span class="pill r">thiếu ${fN(x.short)}</span>`:''}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Không có khoản phải chi.</td></tr>'}
+     ${row('Tổng phải chi',c.chiT,{t:1,c:'var(--red)',h:''})}</tbody></table>
+     <table style="margin-top:8px"><thead><tr><th>Tiền khách trả về</th><th class="n">Số tiền</th><th>Dùng trả</th></tr></thead><tbody>
+     ${s.i7.map(x=>`<tr><td>${esc(x.who)}<br><span style="color:var(--mut);font-size:12px">${x.late?'<b style="color:var(--amber)">nợ quá hạn – cần đòi</b>':fD(x.d)}</span></td><td class="n">${fN(x.amt)}</td><td style="font-size:12.5px">${ent(x.use,false).map(([k,v])=>`${esc(k)} ${fN(v)}`).join('; ')||'dư'}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Không có khoản khách đến hạn trả.</td></tr>'}
+     ${row('Tổng tiền về',c.thuT,{t:1,c:'var(--green)',h:''})}</tbody></table>
+     ${c.noDue.ar||c.noDue.ap?`<div style="font-size:12.5px;color:var(--mut);margin-top:6px">Chưa có hạn nên chưa tính: khách nợ ${fN(c.noDue.ar)} · công ty nợ ${fN(c.noDue.ap)}.</div>`:''}</div>
+  </div><div class="foot">File Excel: trang BÁO CÁO (mọi số là công thức) + trang DATA CHI TIẾT (gom toàn bộ đơn, sổ quỹ, chi phí, lương, công nợ, vay vào 1 bảng – lọc cột “Loại” để đối chiếu). Cập nhật lúc ${new Date().toLocaleString('vi-VN')}.</div>`;
   $('#omSel').onchange=e=>{OWN.m=e.target.value;ownLoad()}}
 
-// ----- Excel có công thức -----
+// ----- Excel: BÁO CÁO (công thức) + DATA CHI TIẾT (1 sheet) -----
 async function ownExcel(){const b=$('#dl');b.disabled=true;const old=b.textContent;b.textContent='Đang tạo file…';
   try{if(!window.ExcelJS)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
     const {data:d,error}=await sb.rpc('khg_owner_report',{p_token:TOK,p_month:OWN.m||prevMonth(),p_days:7});if(error)throw error;OWN.d=d;
-    const c=ownCalc(d),ML=mLabel(d.from),wb=new ExcelJS.Workbook();wb.creator='CRM KHG';wb.calcProperties.fullCalcOnLoad=true;
+    const c=ownCalc(d),s=ownSum(d,c),ML=mLabel(d.from),rows=ownRows(d,c);
+    const wb=new ExcelJS.Workbook();wb.creator='CRM KHG';wb.calcProperties.fullCalcOnLoad=true;
     const F={name:'Arial',size:10},FB={...F,bold:true},NUM='#,##0;[Red]-#,##0;"-"',DF='dd/mm/yyyy';
-    const mk=(name,title,sub,cols,rows)=>{const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:5}]});const nc=cols.length;
-      ws.mergeCells(1,1,1,nc);ws.getCell(1,1).value='CÔNG TY TNHH KIM HOÀNG GIA – KHG LOGISTICS';ws.getCell(1,1).font={...FB,color:{argb:XC.red}};
-      ws.mergeCells(2,1,2,nc);ws.getCell(2,1).value=title;ws.getCell(2,1).font={...FB,size:14};ws.mergeCells(3,1,3,nc);ws.getCell(3,1).value=sub;ws.getCell(3,1).font={...F,italic:true,color:{argb:XC.gray}};
-      cols.forEach((cl,i)=>{const x=ws.getCell(5,i+1);x.value=cl.h;x.font={...FB,size:9.5,color:{argb:XC.white}};x.fill=fill(XC.head);x.alignment={horizontal:'center',vertical:'middle',wrapText:true};x.border=bd();ws.getColumn(i+1).width=cl.w||14});ws.getRow(5).height=32;
-      rows.forEach((r,ri)=>{const R=6+ri;cols.forEach((cl,ci)=>{const x=ws.getCell(R,ci+1);let v=cl.f(r,R);if(cl.t==='d'){v=dt(v);x.numFmt=DF}else if(cl.t==='m'||cl.t==='n'){if(v!=null&&typeof v!=='object')v=v===''?null:Number(v);x.numFmt=cl.t==='m'?NUM:'#,##0.##'}
-        x.value=v==null?null:v;x.font=F;x.border=bd()})});
-      const last=5+rows.length;if(rows.length)ws.autoFilter={from:{row:5,column:1},to:{row:last,column:nc}};
-      const tr=last+1;ws.getCell(tr,1).value='TỔNG (theo dòng đang lọc)';ws.getCell(tr,1).font=FB;cols.forEach((cl,ci)=>{const x=ws.getCell(tr,ci+1);x.fill=fill(XC.soft);x.border=bd();if(cl.t==='m'&&rows.length){const L=colL(ci+1);x.value={formula:`SUBTOTAL(9,${L}6:${L}${last})`};x.numFmt=NUM;x.font=FB}});
-      const rg={};cols.forEach((cl,ci)=>{if(cl.k)rg[cl.k]=`'${name}'!$${colL(ci+1)}$6:$${colL(ci+1)}$${Math.max(last,6)}`});return {ws,rg,last}};
-    const colL=n=>{let s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s};
-    const yn=b=>b?'Có':'Chưa';
-    // Data sheets
-    const sKH=wb.addWorksheet('KH 7 NGÀY');// tạo trước để đứng thứ 2, ghi nội dung sau
-    const DT=mk('DT THÁNG','DATA – ĐƠN HÀNG, DOANH THU '+ML.toUpperCase(),`Đơn ${fD(d.from)} – ${fD(d.to)} (trừ đơn hủy). Chưa thu = công nợ còn lại; đơn chưa lập công nợ tính toàn bộ doanh thu là chưa thu.`,
-      [{h:'Ngày',t:'d',w:11,f:o=>o.d,k:'d'},{h:'Mã đơn',w:12,f:o=>o.code},{h:'Mã đơn KH',w:12,f:o=>o.cust_code||''},{h:'Khách hàng',w:28,f:o=>o.customer,k:'cus'},{h:'Dịch vụ',w:11,f:o=>SV[o.service]||o.service||''},{h:'Điểm lấy',w:16,f:o=>o.from||''},{h:'Điểm giao',w:16,f:o=>o.to||''},
-       {h:'Xe',w:11,f:o=>o.vehicle||''},{h:'Tài xế / Đối tác',w:18,f:o=>o.partner?('ĐT: '+o.partner):(o.driver||'')},{h:'Chuyến',t:'n',w:7,f:o=>o.trips},{h:'Doanh thu',t:'m',w:14,f:o=>o.revenue,k:'rev'},{h:'Đã thu',t:'m',w:13,f:o=>o.paid,k:'paid'},
-       {h:'Chưa thu',t:'m',w:13,f:(o,R)=>({formula:`K${R}-L${R}`}),k:'open'},{h:'Đã lập công nợ',w:9,f:o=>yn(o.billed),k:'billed'},{h:'Số HĐ',w:11,f:o=>o.inv||''},{h:'Hạn thu',t:'d',w:11,f:o=>o.due_on},{h:'Trạng thái',w:12,f:o=>OS[o.status]||o.status}],c.O);
-    const allCash=(d.cash||[]);const SQ=mk('SỔ QUỸ','DATA – SỔ QUỸ (TOÀN BỘ PHÁT SINH THU, CHI)','Tồn quỹ = tổng Thu − tổng Chi của toàn bộ sổ. Lọc theo ngày để xem từng tháng.',
-      [{h:'Ngày',t:'d',w:11,f:k=>k.d,k:'d'},{h:'Thu/Chi',w:8,f:k=>k.dir==='thu'?'Thu':'Chi',k:'dir'},{h:'Tài khoản',w:11,f:k=>ACC[k.acc]||k.acc,k:'acc'},{h:'Nhóm',w:22,f:k=>CC[k.cat]||k.cat||'',k:'cat'},{h:'Số tiền',t:'m',w:14,f:k=>k.amount,k:'amt'},
-       {h:'Đối tượng',w:22,f:k=>k.party||''},{h:'Nội dung',w:34,f:k=>k.note||''},{h:'Chứng từ',w:11,f:k=>k.doc||''},{h:'Liên kết',w:14,f:k=>k.link||''},{h:'Xe',w:11,f:k=>k.vehicle||''}],allCash);
-    const CP=mk('CHI PHÍ THÁNG','DATA – CHI PHÍ PHÁT SINH '+ML.toUpperCase(),'Gồm cả khoản ghi công nợ chưa trả tiền. Cột “Đã chi tiền” = đã có phiếu chi trong sổ quỹ.',
-      [{h:'Ngày',t:'d',w:11,f:e=>e.d,k:'d'},{h:'Khoản',w:20,f:e=>EI[e.item]||e.item||'Khác',k:'item'},{h:'Số tiền',t:'m',w:14,f:e=>e.amount,k:'amt'},{h:'Hình thức',w:12,f:e=>PM[e.pay]||e.pay||''},{h:'Đã chi tiền',w:9,f:e=>yn(e.cash),k:'cash'},
-       {h:'Xe',w:11,f:e=>e.vehicle||''},{h:'Người chi',w:18,f:e=>e.person||''},{h:'Nhà cung cấp',w:18,f:e=>e.supplier||''},{h:'Ghi chú',w:30,f:e=>e.note||''}],c.E);
-    const LU=mk('LƯƠNG','DATA – BẢNG LƯƠNG','Bảng lương '+ML+' và các kỳ trước còn chưa trả hết. Còn phải trả = Lương − Đã trả.',
-      [{h:'Kỳ lương',w:10,f:s=>s.from.slice(5,7)+'/'+s.from.slice(0,4),k:'ky'},{h:'Nhân viên',w:22,f:s=>s.person},{h:'Mã NV',w:9,f:s=>s.code||''},{h:'Chức danh',w:12,f:s=>RL[s.role]||s.role||''},{h:'Từ ngày',t:'d',w:11,f:s=>s.from},{h:'Đến ngày',t:'d',w:11,f:s=>s.to},
-       {h:'Ngày công',t:'n',w:8,f:s=>s.days},{h:'Lương',t:'m',w:14,f:s=>s.total,k:'total'},{h:'Đã trả',t:'m',w:13,f:s=>s.paid,k:'paid'},{h:'Còn phải trả',t:'m',w:14,f:(s,R)=>({formula:`MAX(0,H${R}-I${R})`}),k:'open'},{h:'Trạng thái',w:14,f:s=>SST[s.status]||s.status},{h:'Ngày chi',t:'d',w:11,f:s=>s.pay_on}],c.S);
-    const PT=mk('PHẢI THU','DATA – CÔNG NỢ PHẢI THU CÒN MỞ (TẤT CẢ CÁC THÁNG)','Còn nợ = Số tiền − Đã trả. Quá hạn tính đến ngày '+fD(d.today)+'.',
-      [{h:'Khách hàng',w:28,f:r=>r.customer},{h:'Mã đơn',w:12,f:r=>r.order||''},{h:'Số HĐ',w:11,f:r=>r.inv||''},{h:'Ngày lập',t:'d',w:11,f:r=>r.issued},{h:'Hạn thu',t:'d',w:11,f:r=>r.due,k:'due'},{h:'Số tiền',t:'m',w:14,f:r=>r.amount},{h:'Đã trả',t:'m',w:13,f:r=>r.paid},
-       {h:'Còn nợ',t:'m',w:14,f:(r,R)=>({formula:`F${R}-G${R}`}),k:'open'},{h:'Tình trạng',w:12,f:r=>!r.due?'Chưa có hạn':r.due<d.today?'Quá hạn':'Trong hạn',k:'st'},{h:'Số ngày quá hạn',t:'n',w:9,f:r=>r.late||null}],c.AR);
-    const PTR=mk('PHẢI TRẢ','DATA – CÔNG NỢ PHẢI TRẢ CÒN MỞ','Còn phải trả = Số tiền − Đã trả.',
-      [{h:'Nhóm',w:18,f:p=>PK[p.kind]||p.kind,k:'kind'},{h:'Đối tượng',w:26,f:p=>p.party||''},{h:'Mã đơn',w:12,f:p=>p.order||''},{h:'Số HĐ',w:11,f:p=>p.inv||''},{h:'Ngày phát sinh',t:'d',w:11,f:p=>p.issued},{h:'Hạn trả',t:'d',w:11,f:p=>p.due,k:'due'},{h:'Số tiền',t:'m',w:14,f:p=>p.amount},{h:'Đã trả',t:'m',w:13,f:p=>p.paid},
-       {h:'Còn phải trả',t:'m',w:14,f:(p,R)=>({formula:`G${R}-H${R}`}),k:'open'},{h:'Tình trạng',w:12,f:p=>!p.due?'Chưa có hạn':p.due<d.today?'Quá hạn':'Trong hạn',k:'st'},{h:'Xe',w:11,f:p=>p.vehicle||''},{h:'Ghi chú',w:30,f:p=>p.note||''}],c.AP);
-    const VA=mk('VAY','DATA – CÁC KHOẢN VAY ĐANG NỢ','Còn nợ = Số vay − Đã trả.',
-      [{h:'Người cho vay',w:24,f:l=>l.lender},{h:'Ngày vay',t:'d',w:11,f:l=>l.borrowed},{h:'Hạn trả',t:'d',w:11,f:l=>l.due},{h:'Số vay',t:'m',w:14,f:l=>l.amount},{h:'Đã trả',t:'m',w:13,f:l=>l.repaid},{h:'Còn nợ',t:'m',w:14,f:(l,R)=>({formula:`D${R}-E${R}`}),k:'open'},{h:'Lãi %/tháng',t:'n',w:9,f:l=>l.rate},{h:'Mục đích',w:30,f:l=>l.purpose||''}],c.L);
-    // KH 7 NGÀY
-    {const ws=sKH,cols=[['Ngày',11],['Thu / Chi',8],['Nhóm',20],['Đối tượng',26],['Nội dung',32],['Hạn gốc',11],['Tình trạng',11],['Thu vào',14],['Chi ra',14],['Số dư sau',15],['Lấy tiền từ / Dùng để trả',60]];const nc=cols.length;
-      ws.mergeCells(1,1,1,nc);ws.getCell(1,1).value='CÔNG TY TNHH KIM HOÀNG GIA – KHG LOGISTICS';ws.getCell(1,1).font={...FB,color:{argb:XC.red}};ws.mergeCells(2,1,2,nc);ws.getCell(2,1).value=`KẾ HOẠCH TIỀN 7 NGÀY TỚI (${fD(d.today)} – ${fD(d.horizon)})`;ws.getCell(2,1).font={...FB,size:14};
-      ws.mergeCells(3,1,3,nc);ws.getCell(3,1).value='Khoản quá hạn tính vào hôm nay. Mỗi khoản chi được trả từ tồn quỹ trước, rồi đến tiền khách trả về trước đó. Số dư sau = dòng trên + Thu − Chi.';ws.getCell(3,1).font={...F,italic:true,color:{argb:XC.gray}};
-      cols.forEach(([h,w],i)=>{const x=ws.getCell(5,i+1);x.value=h;x.font={...FB,size:9.5,color:{argb:XC.white}};x.fill=fill(XC.head);x.alignment={horizontal:'center',vertical:'middle',wrapText:true};x.border=bd();ws.getColumn(i+1).width=w});ws.getRow(5).height=30;ws.views=[{state:'frozen',ySplit:6}];
-      const r0=ws.getRow(6);r0.getCell(1).value=dt(d.today);r0.getCell(1).numFmt=DF;r0.getCell(2).value='Tồn quỹ';r0.getCell(3).value='Tồn quỹ hiện có';r0.getCell(4).value='Tiền mặt + ngân hàng';
-      r0.getCell(10).value={formula:`SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Thu")-SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Chi")`};r0.getCell(11).value='= Tổng Thu − Tổng Chi trên trang SỔ QUỸ';
-      for(let i=1;i<=nc;i++){const x=r0.getCell(i);x.font=FB;x.border=bd();x.fill=fill(XC.band)}r0.getCell(10).numFmt=NUM;
-      c.ev.forEach((e,i)=>{const R=7+i,row=ws.getRow(R);const v=[dt(e.d),e.k==='thu'?'Thu':'Chi',e.g,e.who,e.what,dt(e.due),e.late?'Quá hạn':'Đến hạn',e.k==='thu'?e.amt:null,e.k==='chi'?e.amt:null,{formula:`J${R-1}+H${R}-I${R}`},
-          e.k==='chi'?(e.src.map(([s,x])=>`${s}: ${fN(x)}`).join(' + ')+(e.short>0?(e.src.length?' + ':'')+'THIẾU '+fN(e.short):'')):('Dùng trả: '+(e.use.map(([s,x])=>`${s}: ${fN(x)}`).join('; ')||'chưa cần dùng'))];
-        v.forEach((x,j)=>{const cl=row.getCell(j+1);cl.value=x;cl.font=F;cl.border=bd();if(j===0||j===5)cl.numFmt=DF;if(j>=7&&j<=9)cl.numFmt=NUM;if(j===10)cl.alignment={wrapText:true,vertical:'top'}});
-        if(e.k==='thu')for(let j=1;j<=nc;j++)row.getCell(j).fill=fill('FFEFF8F2');if(e.short>0)row.getCell(11).font={...FB,color:{argb:XC.red}}});
-      const last=6+c.ev.length,tr=last+1;ws.getCell(tr,1).value='CỘNG';ws.getCell(tr,1).font=FB;[8,9].forEach(j=>{ws.getCell(tr,j).value={formula:`SUM(${colL(j)}7:${colL(j)}${Math.max(last,7)})`};ws.getCell(tr,j).numFmt=NUM;ws.getCell(tr,j).font=FB});
-      ws.getCell(tr,10).value={formula:`J${last}`};ws.getCell(tr,10).numFmt=NUM;ws.getCell(tr,10).font=FB;for(let i=1;i<=nc;i++){ws.getCell(tr,i).fill=fill(XC.soft);ws.getCell(tr,i).border=bd()}
-      if(c.ev.length)ws.autoFilter={from:{row:6,column:1},to:{row:last,column:nc}};
-      sKH.__rg={dir:`'KH 7 NGÀY'!$B$7:$B$${Math.max(last,7)}`,grp:`'KH 7 NGÀY'!$C$7:$C$${Math.max(last,7)}`,st:`'KH 7 NGÀY'!$G$7:$G$${Math.max(last,7)}`,thu:`'KH 7 NGÀY'!$H$7:$H$${Math.max(last,7)}`,chi:`'KH 7 NGÀY'!$I$7:$I$${Math.max(last,7)}`,end:`'KH 7 NGÀY'!$J$${tr}`}}
-    // BÁO CÁO (toàn bộ là công thức)
-    const ws=wb.addWorksheet('BÁO CÁO',{views:[{showGridLines:false}]});wb.worksheets.filter(w=>w!==ws).forEach((w,i)=>w.orderNo=i+1);ws.orderNo=0;wb.views=[{activeTab:0,firstSheet:0,visibility:'visible',x:0,y:0,width:12000,height:8000}];
-    ws.getColumn(1).width=4;ws.getColumn(2).width=58;ws.getColumn(3).width=20;ws.getColumn(4).width=62;
-    ws.mergeCells('B1:D1');ws.getCell('B1').value='CÔNG TY TNHH KIM HOÀNG GIA – KHG LOGISTICS';ws.getCell('B1').font={...FB,color:{argb:XC.red}};
-    ws.mergeCells('B2:D2');ws.getCell('B2').value='BÁO CÁO CHỦ TỊCH – '+ML.toUpperCase();ws.getCell('B2').font={...FB,size:16};
-    ws.getCell('B3').value='Từ ngày';ws.getCell('C3').value=dt(d.from);ws.getCell('B4').value='Đến ngày';ws.getCell('C4').value=dt(d.to);ws.getCell('B5').value='Ngày lập báo cáo (kế hoạch 7 ngày tính từ ngày này)';ws.getCell('C5').value=dt(d.today);
-    ['C3','C4','C5'].forEach(a=>{ws.getCell(a).numFmt=DF;ws.getCell(a).font=FB});ws.getCell('D3').value='Mọi số trong cột C là CÔNG THỨC lấy từ các trang data. Bấm vào ô để xem công thức; sang trang data, lọc để kiểm tra từng dòng.';ws.getCell('D3').font={...F,italic:true,color:{argb:XC.gray}};ws.getCell('D3').alignment={wrapText:true,vertical:'top'};ws.mergeCells('D3:D5');
-    let R=7;const sec=t=>{ws.mergeCells(R,2,R,4);const x=ws.getCell(R,2);x.value=t;x.font={...FB,size:11.5,color:{argb:XC.white}};x.fill=fill(XC.head);ws.getRow(R).height=20;R++};
-    const line=(l,fm,src,o={})=>{const a=ws.getCell(R,2),b2=ws.getCell(R,3),s=ws.getCell(R,4);a.value=(o.ind?'    ':'')+l;b2.value={formula:fm};b2.numFmt=o.fmt||NUM;s.value=src||'';[a,b2,s].forEach(x=>{x.border=bd();x.font=o.b?FB:F});s.font={...F,size:9,color:{argb:XC.gray}};s.alignment={wrapText:true,vertical:'middle'};if(o.b){[a,b2].forEach(x=>x.fill=fill(XC.soft))}if(o.col)b2.font={...(o.b?FB:F),color:{argb:o.col}};const r=R;R++;return 'C'+r};
-    const dIn=rg=>`${rg},">="&$C$3,${rg},"<="&$C$4`;
-    sec('1. DOANH THU '+ML.toUpperCase()+' – ĐÃ THU / CHƯA THU');
-    const cRev=line('Doanh thu tháng',`SUM(${DT.rg.rev})`,'Trang DT THÁNG – cột Doanh thu',{b:true});
-    line('Số đơn',`COUNT(${DT.rg.d})`,'Đếm đơn trên trang DT THÁNG',{fmt:'#,##0',ind:1});
-    const cPaid=line('Đã thu',`SUM(${DT.rg.paid})`,'DT THÁNG – cột Đã thu',{ind:1,col:XC.green});
-    const cOpen=line('Chưa thu',`SUM(${DT.rg.open})`,'DT THÁNG – cột Chưa thu (= Doanh thu − Đã thu)',{ind:1,col:XC.amber});
-    line('trong đó đã lập công nợ (đã đối soát)',`SUMIFS(${DT.rg.open},${DT.rg.billed},"Có")`,'Lọc cột “Đã lập công nợ” = Có',{ind:1});
-    line('trong đó chưa lập công nợ (chưa đối soát)',`SUMIFS(${DT.rg.open},${DT.rg.billed},"Chưa")`,'Lọc cột “Đã lập công nợ” = Chưa',{ind:1});
-    line('Tỷ lệ đã thu',`IF(${cRev}=0,0,${cPaid}/${cRev})`,'Đã thu / Doanh thu',{fmt:'0.0%',ind:1});
-    const cust=[...new Set(c.O.map(o=>o.customer))];if(cust.length){ws.getCell(R,2).value='Theo khách hàng (doanh thu / chưa thu):';ws.getCell(R,2).font={...FB,size:9.5};R++;
-      cust.sort((a,b)=>c.O.filter(o=>o.customer===b).reduce((s,o)=>s+ +o.revenue,0)-c.O.filter(o=>o.customer===a).reduce((s,o)=>s+ +o.revenue,0)).forEach(k=>{const q='"'+String(k).replace(/"/g,'""')+'"';
-        line(String(k).slice(0,60),`SUMIFS(${DT.rg.rev},${DT.rg.cus},${q})`,'',{ind:1});ws.getCell(R-1,4).value={formula:`"chưa thu: "&TEXT(SUMIFS(${DT.rg.open},${DT.rg.cus},${q}),"#,##0")`}})}
-    R++;sec('2. CÁC KHOẢN ĐÃ CHI '+ML.toUpperCase()+' (tiền thực chi theo sổ quỹ)');
-    const cats=[...new Set(c.outM.map(k=>CC[k.cat]||k.cat||'Chi khác'))].sort((a,b)=>(c.outBy[b]||0)-(c.outBy[a]||0));
-    cats.forEach(l=>line(l,`SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Chi",${SQ.rg.cat},"${l.replace(/"/g,'""')}",${dIn(SQ.rg.d)})`,'SỔ QUỸ: Thu/Chi = Chi, Nhóm = '+l+', ngày trong tháng',{ind:1}));
-    const cOut=line('Tổng đã chi trong tháng',`SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Chi",${dIn(SQ.rg.d)})`,'SỔ QUỸ: tất cả dòng Chi trong tháng',{b:true});
-    line('Tiền đã thu vào quỹ trong tháng',`SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Thu",${dIn(SQ.rg.d)})`,'SỔ QUỸ: tất cả dòng Thu trong tháng',{ind:1});
-    line('Chi phí phát sinh trong tháng (kể cả chưa trả tiền)',`SUM(${CP.rg.amt})`,'Trang CHI PHÍ THÁNG',{ind:1});
-    line('trong đó chưa chi tiền (ghi công nợ)',`SUMIFS(${CP.rg.amt},${CP.rg.cash},"Chưa")`,'CHI PHÍ THÁNG – cột “Đã chi tiền” = Chưa',{ind:1,col:XC.amber});
-    R++;sec('3. LƯƠNG PHẢI TRẢ');
-    const ky=d.from.slice(5,7)+'/'+d.from.slice(0,4);
-    line('Lương '+ML,`SUMIFS(${LU.rg.total},${LU.rg.ky},"${ky}")`,'LƯƠNG: Kỳ lương = '+ky);
-    line('Đã trả lương '+ML,`SUMIFS(${LU.rg.paid},${LU.rg.ky},"${ky}")`,'LƯƠNG: cột Đã trả',{ind:1});
-    const cSal=line('Tổng lương còn phải trả (mọi kỳ đã kết thúc)',`SUM(${LU.rg.open})`,'LƯƠNG: cột Còn phải trả',{b:true,col:XC.blue});
-    R++;sec(`4. KẾ HOẠCH TIỀN 7 NGÀY TỚI (${fD(d.today)} – ${fD(d.horizon)})`);
-    const KR=sKH.__rg;
-    const cFund=line('Tồn quỹ hiện có (tiền mặt + ngân hàng)',`SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Thu")-SUMIFS(${SQ.rg.amt},${SQ.rg.dir},"Chi")`,'SỔ QUỸ: tổng Thu − tổng Chi (toàn bộ)',{b:true});
-    const grps=[...new Set(c.chi.map(e=>e.g))];
-    const cChi=line('Khoản phải chi 7 ngày tới',`SUMIFS(${KR.chi},${KR.dir},"Chi")`,'Trang KH 7 NGÀY – cột Chi ra',{b:true,col:XC.red});
-    grps.forEach(g=>line(g,`SUMIFS(${KR.chi},${KR.dir},"Chi",${KR.grp},"${g}")`,'KH 7 NGÀY: Nhóm = '+g,{ind:1}));
-    const cThu=line('Khoản dự kiến thu 7 ngày tới',`SUMIFS(${KR.thu},${KR.dir},"Thu")`,'KH 7 NGÀY – cột Thu vào (công nợ khách đến hạn và quá hạn)',{b:true,col:XC.green});
-    const cThuL=line('trong đó nợ quá hạn cần đòi',`SUMIFS(${KR.thu},${KR.dir},"Thu",${KR.st},"Quá hạn")`,'KH 7 NGÀY: Thu, Tình trạng = Quá hạn',{ind:1,col:XC.amber});
-    const cNet=line('Cân đối cuối 7 ngày = Tồn quỹ + Thu − Chi',`${cFund}+${cThu}-${cChi}`,'Khớp ô “Số dư sau” cuối trang KH 7 NGÀY',{b:true});
-    line('Nếu không thu được nợ quá hạn',`${cNet}-${cThuL}`,'',{ind:1});
-    ws.getCell(R,2).value='Kết luận';ws.getCell(R,2).font=FB;ws.getCell(R,3).value={formula:`IF(${cNet}<0,"THIẾU "&TEXT(-${cNet},"#,##0")&" đ – cần đòi nợ / vay / dời lịch chi",IF(${cNet}-${cThuL}<0,"ĐỦ nếu thu được nợ quá hạn","ĐỦ TIỀN – dư "&TEXT(${cNet},"#,##0")&" đ"))`};ws.mergeCells(R,3,R,4);ws.getCell(R,3).font={...FB,color:{argb:XC.red}};R+=2;
-    sec('5. CÔNG NỢ & VAY HIỆN TẠI');
-    line('Khách còn nợ (tất cả các tháng)',`SUM(${PT.rg.open})`,'Trang PHẢI THU',{b:true});
-    line('trong đó quá hạn',`SUMIFS(${PT.rg.open},${PT.rg.st},"Quá hạn")`,'PHẢI THU: Tình trạng = Quá hạn',{ind:1,col:XC.red});
-    line('trong đó chưa có hạn thu',`SUMIFS(${PT.rg.open},${PT.rg.st},"Chưa có hạn")`,'PHẢI THU: cần cập nhật hạn trong CRM',{ind:1});
-    line('Công ty còn phải trả',`SUM(${PTR.rg.open})`,'Trang PHẢI TRẢ',{b:true});
-    line('trong đó quá hạn',`SUMIFS(${PTR.rg.open},${PTR.rg.st},"Quá hạn")`,'PHẢI TRẢ: Tình trạng = Quá hạn',{ind:1,col:XC.red});
-    line('Nợ vay',`SUM(${VA.rg.open})`,'Trang VAY',{b:true});
-    line('Lương còn phải trả',`${cSal}`,'Mục 3',{b:true});
-    R++;ws.mergeCells(R,2,R,4);ws.getCell(R,2).value=`Xuất từ CRM KHG lúc ${new Date().toLocaleString('vi-VN')}. Các trang data: KH 7 NGÀY, DT THÁNG, SỔ QUỸ, CHI PHÍ THÁNG, LƯƠNG, PHẢI THU, PHẢI TRẢ, VAY.`;ws.getCell(R,2).font={...F,italic:true,size:9,color:{argb:XC.gray}};
-    ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0};
-    const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`Bao_cao_Chu_tich_KHG_${d.from.slice(0,7)}_lap_${d.today}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+    const rep=wb.addWorksheet('BÁO CÁO',{views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    const ws=wb.addWorksheet('DATA CHI TIẾT',{views:[{state:'frozen',ySplit:5,xSplit:2}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    // DATA
+    const H=[['Loại',20],['Ngày',11],['Vào / Ra',8],['Nhóm / khoản',24],['Đối tượng',28],['Mã đơn / chứng từ',18],['Nội dung',36],['Số tiền',14],['Đã thu / đã trả',14],['Còn lại',14],['Hạn',11],['Tình trạng',13],['Số ngày đến hạn (− là quá hạn)',11],['Thuộc tháng báo cáo',9],['Trong 7 ngày tới',9],['Ngày tiền đi / về dự kiến',11],['Lấy tiền từ / dùng để trả',60]];
+    ws.mergeCells(1,1,1,H.length);ws.getCell(1,1).value='CÔNG TY TNHH KIM HOÀNG GIA – DATA CHI TIẾT HOẠT ĐỘNG';ws.getCell(1,1).font={...FB,size:13};
+    ws.mergeCells(2,1,2,H.length);ws.getCell(2,1).value=`Tháng báo cáo ${ML} (${fD(d.from)} – ${fD(d.to)}) · lập ngày ${fD(d.today)} · 7 ngày tới ${fD(d.today)} – ${fD(d.horizon)}`;ws.getCell(2,1).font={...F,italic:true};
+    ws.mergeCells(3,1,3,H.length);ws.getCell(3,1).value='Lọc cột “Loại” để xem từng nhóm: 1 Doanh thu tháng · 2 Sổ quỹ (toàn bộ tiền vào/ra) · 3 Chi phí tháng · 4 Lương · 5 Khách nợ · 6 Công ty nợ · 7 Vay. Còn lại = Số tiền − Đã thu/đã trả.';ws.getCell(3,1).font={...F,size:9,color:{argb:XC.gray}};
+    H.forEach(([h,w],i)=>{const x=ws.getCell(5,i+1);x.value=h;x.font={...FB,size:9.5,color:{argb:XC.white}};x.fill=fill(XC.head);x.alignment={horizontal:'center',vertical:'middle',wrapText:true};x.border=bd();ws.getColumn(i+1).width=w});ws.getRow(5).height=42;
+    rows.forEach((r,i)=>{const R=6+i,row=ws.getRow(R);const v=[r.a,dt(r.d),r.io,r.g,r.who,r.ref,r.what,r.amt,r.done,{formula:`IF(I${R}="","",H${R}-I${R})`},dt(r.due),r.st,r.days,r.m,r.o7,dt(r.pd),r.src||''];
+      v.forEach((x,j)=>{const cl=row.getCell(j+1);cl.value=x==null||x===''?null:x;cl.font=F;cl.border=bd();if([1,10,15].includes(j))cl.numFmt=DF;if([7,8,9].includes(j))cl.numFmt=NUM;if(j===16||j===6)cl.alignment={wrapText:true,vertical:'top'}});
+      if(r.st==='Quá hạn')row.getCell(12).font={...F,color:{argb:'FFB91C1C'},bold:true}});
+    const last=Math.max(6,5+rows.length);ws.autoFilter={from:{row:5,column:1},to:{row:last,column:H.length}};
+    const tr=last+1;ws.getCell(tr,1).value='TỔNG theo dòng đang lọc';ws.getCell(tr,1).font=FB;[8,9,10].forEach(j=>{const x=ws.getCell(tr,j);x.value={formula:`SUBTOTAL(9,${String.fromCharCode(64+j)}6:${String.fromCharCode(64+j)}${last})`};x.numFmt=NUM;x.font=FB});for(let j=1;j<=H.length;j++){ws.getCell(tr,j).fill=fill(XC.soft);ws.getCell(tr,j).border=bd()}
+    const D=k=>`'DATA CHI TIẾT'!$${k}$6:$${k}$${last}`;const A=D('A'),IO=D('C'),G=D('D'),W=D('E'),AM=D('H'),DN=D('I'),LF=D('J'),ST=D('L'),DY=D('M'),M=D('N'),O7=D('O');
+    const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+    // BÁO CÁO
+    rep.getColumn(1).width=3;rep.getColumn(2).width=46;rep.getColumn(3).width=18;rep.getColumn(4).width=58;
+    rep.mergeCells('B1:D1');rep.getCell('B1').value='CÔNG TY TNHH KIM HOÀNG GIA – KHG LOGISTICS';rep.getCell('B1').font={...FB,color:{argb:XC.red}};
+    rep.mergeCells('B2:D2');rep.getCell('B2').value='BÁO CÁO TIỀN VÀO – TIỀN RA · '+ML.toUpperCase();rep.getCell('B2').font={...FB,size:15};
+    rep.mergeCells('B3:D3');rep.getCell('B3').value=`Kỳ ${fD(d.from)} – ${fD(d.to)} · lập ngày ${fD(d.today)} · đơn vị: đồng · mọi số ở cột C là công thức lấy từ trang DATA CHI TIẾT (bấm vào ô để xem)`;rep.getCell('B3').font={...F,italic:true,size:9,color:{argb:XC.gray}};
+    let R=5;const sec=t=>{rep.mergeCells(R,2,R,4);const x=rep.getCell(R,2);x.value=t;x.font={...FB,color:{argb:XC.white}};x.fill=fill(XC.head);rep.getRow(R).height=20;R++};
+    const ln=(l,fm,note,o={})=>{const a=rep.getCell(R,2),v=rep.getCell(R,3),n=rep.getCell(R,4);a.value=(o.i?'    ':'')+l;v.value=typeof fm==='string'?{formula:fm}:fm;v.numFmt=o.fmt||NUM;n.value=note||'';
+      [a,v,n].forEach(x=>{x.border={bottom:{style:'hair',color:{argb:XC.line}}};x.font=o.b?FB:F});n.font={...F,size:9,color:{argb:XC.gray}};n.alignment={wrapText:true,vertical:'middle'};if(o.b)[a,v].forEach(x=>x.fill=fill(XC.soft));if(o.c)v.font={...(o.b?FB:F),color:{argb:o.c}};return 'C'+(R++)};
+    const sI=(...p)=>`SUMIFS(${p.join(',')})`;
+    sec('① KẾT QUẢ '+ML.toUpperCase());
+    const cRev=ln('Doanh thu',sI(AM,A,q(LT.rev)),'Loại 1 – cột Số tiền',{b:1});
+    ln('Đã thu',sI(DN,A,q(LT.rev)),'Loại 1 – cột Đã thu',{i:1,c:XC.green});ln('Còn phải thu',sI(LF,A,q(LT.rev)),'Loại 1 – cột Còn lại',{i:1,c:XC.amber});
+    const cExp=ln('Chi phí phát sinh (gồm cả khoản chưa trả tiền)',sI(AM,A,q(LT.exp)),'Loại 3',{});const cSal=ln('Lương tháng',sI(AM,A,q(LT.sal),M,'"Có"'),'Loại 4, thuộc tháng = Có',{});
+    ln('Lãi gộp ước tính',`${cRev}-${cExp}-${cSal}`,'Doanh thu − chi phí − lương',{b:1});
+    R++;sec('② TIỀN VÀO – TIỀN RA '+ML.toUpperCase()+' (sổ quỹ)');
+    ent0(s.inBy).forEach(([k])=>ln(k,sI(AM,A,q(LT.cash),IO,'"Vào"',G,q(k),M,'"Có"'),'',{i:1}));const cIn=ln('Tổng tiền vào',sI(AM,A,q(LT.cash),IO,'"Vào"',M,'"Có"'),'Loại 2, Vào, thuộc tháng',{b:1,c:XC.green});
+    ent0(s.outBy).forEach(([k])=>ln(k,sI(AM,A,q(LT.cash),IO,'"Ra"',G,q(k),M,'"Có"'),'',{i:1}));const cOut=ln('Tổng tiền ra',sI(AM,A,q(LT.cash),IO,'"Ra"',M,'"Có"'),'Loại 2, Ra, thuộc tháng',{b:1,c:'FFB91C1C'});
+    ln('Chênh lệch vào − ra',`${cIn}-${cOut}`,'',{b:1});const cFund=ln('Tiền đang có hôm nay',`${sI(AM,A,q(LT.cash),IO,'"Vào"')}-${sI(AM,A,q(LT.cash),IO,'"Ra"')}`,'Toàn bộ sổ quỹ: vào − ra',{b:1,c:XC.blue});
+    R++;sec('③ AI ĐANG NỢ AI – BAO LÂU (tính đến '+fD(d.today)+')');
+    ln('Khách nợ công ty',`SUM(${sI(LF,A,q(LT.ar))})`,`Loại 5 · nợ bình quân ${s.arDays} ngày`,{b:1});
+    ln('Trong hạn',sI(LF,A,q(LT.ar),ST,'"Trong hạn"'),'',{i:1});ln('Quá hạn ≤ 30 ngày',sI(LF,A,q(LT.ar),ST,'"Quá hạn"',DY,'">=-30"'),'',{i:1,c:XC.amber});ln('Quá hạn > 30 ngày',sI(LF,A,q(LT.ar),ST,'"Quá hạn"',DY,'"<-30"'),'',{i:1,c:'FFB91C1C'});ln('Chưa hẹn ngày trả',sI(LF,A,q(LT.ar),ST,'"Chưa hẹn ngày"'),'cần hẹn ngày trong CRM',{i:1});
+    const cOwe=R;ln('Công ty đang nợ','0','Loại 4 + 6 + 7',{b:1});
+    const parts=[ln('Lương nhân viên',sI(LF,A,q(LT.sal)),'',{i:1})];Object.keys(s.apBy).forEach(k=>parts.push(ln(k,sI(LF,A,q(LT.ap),G,q(k)),'',{i:1})));parts.push(ln('Nợ vay',sI(LF,A,q(LT.loan)),'',{i:1}));
+    rep.getCell(cOwe,3).value={formula:parts.join('+')};ln('trong đó đã quá hạn',`${sI(LF,A,q(LT.ap),ST,'"Quá hạn"')}+${sI(LF,A,q(LT.sal),ST,'"Quá hạn"')}+${sI(LF,A,q(LT.loan),ST,'"Quá hạn"')}`,'',{i:1,c:'FFB91C1C'});
+    R++;sec(`④ 7 NGÀY TỚI (${fD(d.today)} – ${fD(d.horizon)}): CHI GÌ – LẤY TIỀN ĐÂU`);
+    ln('Tiền đang có',`${cFund}`,'',{b:1});
+    const cThu=ln('+ Khách trả về theo hạn',sI(LF,A,q(LT.ar),O7,'"Có"'),'Loại 5, Trong 7 ngày tới = Có (gồm nợ quá hạn cần đòi)',{c:XC.green});
+    s.i7.forEach(x=>ln(x.who,sI(LF,A,q(LT.ar),O7,'"Có"',W,q(x.who)),(x.late?'nợ quá hạn · ':fD(x.d)+' · ')+'dùng trả: '+(Object.entries(x.use).map(([k,v])=>k+' '+fN(v)).join('; ')||'dư'),{i:1}));
+    const g7=[...new Set(s.g7.map(x=>x.g))];
+    const cChi=ln('− Phải chi',`${sI(LF,IO,'"Ra"',O7,'"Có"')}`,'Loại 4, 6, 7 có Trong 7 ngày tới = Có',{c:'FFB91C1C'});
+    g7.forEach(g=>{const X=s.g7.filter(x=>x.g===g);ln(g,sI(LF,IO,'"Ra"',O7,'"Có"',G,q(g)),X.map(x=>`${x.who}${x.late?' (quá hạn)':''}: lấy từ ${Object.entries(x.src).map(([k,v])=>k.split(' (')[0]+' '+fN(v)).join(' + ')||'—'}${x.short>0?' – THIẾU '+fN(x.short):''}`).join(' | '),{i:1})});
+    const cNet=ln('= Còn lại sau 7 ngày',`${cFund}+${cThu}-${cChi}`,'',{b:1});
+    rep.getCell(R,2).value='Kết luận';rep.getCell(R,2).font=FB;rep.mergeCells(R,3,R,4);rep.getCell(R,3).value={formula:`IF(${cNet}<0,"THIẾU "&TEXT(-${cNet},"#,##0")&" đ – cần đòi nợ / vay / dời lịch chi","ĐỦ TIỀN – dư "&TEXT(${cNet},"#,##0")&" đ")`};rep.getCell(R,3).font={...FB,color:{argb:'FFB91C1C'}};R+=2;
+    rep.mergeCells(R,2,R,4);rep.getCell(R,2).value='Kiểm tra: mở trang DATA CHI TIẾT, lọc cột “Loại” / “Nhóm” / “Trong 7 ngày tới”, xem dòng TỔNG cuối bảng – khớp với số ở trang này.';rep.getCell(R,2).font={...F,italic:true,size:9,color:{argb:XC.gray}};
+    const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`Bao_cao_tien_vao_ra_KHG_${d.from.slice(0,7)}_lap_${d.today}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   }catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.textContent=old}
-
+const ent0=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
 $('#dl').onclick=()=>MODE==='own'?ownExcel():excel();$('#rf').onclick=()=>MODE==='own'?ownLoad():load();$('#dl').textContent='⬇ Tải báo cáo Excel (có công thức)';
 if(!TOK)$('#m').innerHTML='<div class="err"><h2>Thiếu mã truy cập</h2><p>Hãy mở đúng link báo cáo được gửi từ CRM.</p></div>';else ownLoad();
 setInterval(()=>{if(document.visibilityState==='visible')(MODE==='own'?(OWN.d&&ownLoad()):(D&&load()))},10*60*1000);
