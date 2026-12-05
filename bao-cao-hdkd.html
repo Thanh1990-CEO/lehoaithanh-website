@@ -32,6 +32,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font
  <button class="btn" id="rf">↻ Cập nhật</button><button class="btn p" id="dl">⬇ Tải báo cáo Excel</button></div></header>
 <main id="m"><div class="empty">Đang tải số liệu…</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/khg-fin-xlsx.js?v=114"></script>
 <script>
 const sb=supabase.createClient('https://kbpcmifwplbtggfcnfrx.supabase.co','sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt',{auth:{persistSession:false}});
 const TOK=new URLSearchParams(location.search).get('k')||(location.hash.match(/k=([\w]+)/)||[])[1]||'';
@@ -309,7 +310,7 @@ async function ownExcel(){const b=$('#dl');b.disabled=true;const old=b.textConte
     const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`Bao_cao_tien_vao_ra_KHG_${d.from.slice(0,7)}_lap_${d.today}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   }catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.textContent=old}
 const ent0=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
-$('#dl').onclick=()=>MODE==='own'?ownExcel():excel();$('#rf').onclick=()=>MODE==='own'?ownLoad():load();$('#dl').textContent='⬇ Tải báo cáo Excel (có công thức)';
+$('#dl').onclick=async()=>{if(MODE==='own')return ownExcel();const b=$('#dl');b.disabled=true;const o=b.textContent;b.textContent='Đang tạo file…';try{const r=P.r||range(P.k);await KHGX.export({sb,token:TOK,from:r.from,to:r.to,label:r.label})}catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.textContent=o};$('#rf').onclick=()=>MODE==='own'?ownLoad():load();$('#dl').textContent='⬇ Tải báo cáo Excel (có công thức)';
 if(!TOK)$('#m').innerHTML='<div class="err"><h2>Thiếu mã truy cập</h2><p>Hãy mở đúng link báo cáo được gửi từ CRM.</p></div>';else ownLoad();
 setInterval(()=>{if(document.visibilityState==='visible')(MODE==='own'?(OWN.d&&ownLoad()):(D&&load()))},10*60*1000);
 </script></body></html>

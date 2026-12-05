@@ -49,6 +49,7 @@ td{padding:7px 6px;border-bottom:1px solid #EEF2F0;vertical-align:top}td.n,th.n{
  <button class="hb" id="rf" title="Cập nhật">↻</button><button class="hb p" id="dl">⬇ Excel<span class="xl"> chi tiết</span></button></div></header>
 <main><div class="per" id="per"></div><div id="m"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="/khg-fin-xlsx.js?v=114"></script>
 <script>
 const sb=supabase.createClient('https://kbpcmifwplbtggfcnfrx.supabase.co','sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt',{auth:{persistSession:false}});
 const TOK=new URLSearchParams(location.search).get('k')||'';
@@ -58,7 +59,7 @@ const fD=d=>{if(!d)return '';const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})/);
 const iso=d=>d.toISOString().slice(0,10);const U=s=>new Date(s+'T12:00:00Z');const add=(s,n)=>{const x=U(s);x.setUTCDate(x.getUTCDate()+n);return iso(x)};const VN=()=>iso(new Date(Date.now()+7*3600e3));
 const dd=(a,b)=>Math.round((U(b)-U(a))/864e5);const WD=['CN','T2','T3','T4','T5','T6','T7'];const p2=n=>String(n).padStart(2,'0');
 const isoWeek=s=>{const d=U(s);const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day+3);const y=d.getUTCFullYear();const f=new Date(Date.UTC(y,0,4));return {w:1+Math.round(((d-f)/864e5-3+((f.getUTCDay()+6)%7))/7),y}};
-const SV={van_chuyen:'Vận tải hàng hóa',xe_cau:'Xe tải gắn cẩu, cẩu hàng',xe_nang:'Cho thuê xe nâng',boc_xep:'Bốc xếp, rút container',tron_goi:'Logistics trọn gói',kho:'Dịch vụ kho theo đơn',phan_phoi:'Phân phối hàng hóa',ban_quay:'Bán tại quầy, kho',cho_thue_xe:'Cho thuê xe tải không tài xế',fast_driver:'Fast Driver – cung ứng tài xế'};
+const SV={van_chuyen:'Vận tải hàng hóa',xe_cau:'Xe tải gắn cẩu, cẩu hàng',xe_nang:'Cho thuê xe nâng',boc_xep:'Bốc xếp, rút container',tron_goi:'Logistics trọn gói',kho:'Dịch vụ kho theo đơn',kho_thue:'Cho thuê kho, bãi',giam_tru:'Giảm trừ doanh thu (chiết khấu, trả hàng)',phan_phoi:'Phân phối hàng hóa',ban_quay:'Bán tại quầy, kho',cho_thue_xe:'Cho thuê xe tải không tài xế',fast_driver:'Fast Driver – cung ứng tài xế'};
 const CC={thu_cuoc:'Thu cước vận chuyển',thu_thue_kho:'Thu thuê kho, bãi',thu_phan_phoi:'Thu bán hàng phân phối',thu_khac:'Thu khác',chi_xe_lien_ket:'Trả xe liên kết',chi_nhien_lieu:'Nhiên liệu',chi_luong:'Lương, ứng lương',chi_bao_hiem:'Bảo hiểm',chi_thue_kho:'Thuê kho',chi_mua_hang:'Mua hàng',chi_thue:'Thuế',chi_vay:'Trả nợ vay',chi_khac:'Chi khác',khac:'Số dư / điều chỉnh'};
 const EI={nhien_lieu:'Nhiên liệu',cau_duong:'Vé cầu đường',phi_cong:'Phí ra vào cổng',bao_tri:'Bảo trì, bảo dưỡng',sua_chua:'Sửa chữa',bao_hiem:'Bảo hiểm xe',dang_kiem:'Đăng kiểm',phi_duong_bo:'Phí đường bộ',thue_kho:'Thuê kho',dien_nuoc:'Điện nước',luong:'Lương (ghi tay)',tra_gop_xe:'Trả góp xe',xe_lien_ket:'Trả xe liên kết',mua_hang:'Mua hàng',boc_xep_thue:'Thuê bốc xếp',van_phong:'Văn phòng',thue_phi:'Thuế, phí',khac:'Khác'};
 const RL={admin:'Quản trị',dieu_phoi:'Điều phối',ke_toan:'Kế toán',kinh_doanh:'Kinh doanh',tai_xe:'Tài xế',boc_xep:'Bốc xếp',kho:'Thủ kho',quan_ly:'Quản lý',khac:'Khác'};
@@ -89,14 +90,15 @@ async function load(){$('#m').innerHTML='<div class="kp"><div class="sk"></div><
   const {data,error}=await sb.rpc('khg_ceo_public',{p_token:TOK,p_from:ST.k==='all'?null:ST.from,p_to:ST.k==='all'?null:to,p_detail:false});
   if(error){$('#m').innerHTML=`<div class="err"><h2>Không mở được báo cáo</h2><p>${esc(error.message)}</p><p style="color:var(--mut);font-size:13px">Link có thể đã được đổi. Liên hệ quản trị CRM để nhận link mới.</p></div>`;return}
   D=data;draw()}
-function calc(d){const L=d.lines||[],R=d.rev||{},FKk=(d.fleet_kind&&d.fleet_kind.kinds)||[];const rev=L.reduce((s,x)=>s+N(x.rev),0),ordRev=N(R.total);
-  const pc=FKk.reduce((s,x)=>s+N(x.partner_cost),0);const E=d.exp||{},EB=E.by||{};const opx=Object.entries(EB).filter(([k])=>!['luong','xe_lien_ket'].includes(k)).reduce((s,[,v])=>s+N(v),0);
-  const lab=N((d.labour||{}).total),gp=rev-pc-opx-lab;const dms=L.filter(x=>['phan_phoi','ban_quay'].includes(x.key)).reduce((s,x)=>s+N(x.cost),0);
-  return {L,R,rev,ordRev,pc,opx,lab,dms,gp:gp-dms,paid:N(R.collected),open:N(R.open),unb:N(R.unbilled),FKk}}
+function calc(d){const FS=d.fs||{},LN=m=>N(((FS.lines||[]).find(x=>x.ma===m)||{}).v),FR=FS.rev||{},GV=FS.gv||{},QL=FS.ql||{},RV=d.rv||{},FKk=(d.fleet_kind&&d.fleet_kind.kinds)||[];
+  const L=(d.lines||[]).filter(x=>!['cho_thue_xe','phan_phoi','ban_quay','fast_driver'].includes(x.key)).map(x=>({...x}));
+  if(N(FR.phan_phoi))L.push({key:'phan_phoi',rev:N(FR.phan_phoi),n:''});if(N(FR.kho))L.push({key:'kho_thue',rev:N(FR.kho),n:''});if(N(FR.cho_thue_xe))L.push({key:'cho_thue_xe',rev:N(FR.cho_thue_xe),n:''});
+  const disc=LN('02');if(disc)L.push({key:'giam_tru',rev:-disc,n:''});L.sort((a,b)=>b.rev-a.rev);
+  const rev=LN('10'),gp=LN('50');return {L,rev,gross:LN('01'),disc,gv:LN('11'),gp20:LN('20'),fin:LN('22'),ql:LN('24'),oth:LN('32'),pbt:gp,gp,GV,QL,ordRev:N(RV.total),paid:N(RV.paid),open:N(RV.open),unb:N(RV.unbilled),nOrd:N(RV.n),trips:N(RV.trips),FKk}}
 const bars=(list,tot,col)=>list.map(([l,v,sub])=>`<div class="hl"><span>${esc(l)}${sub?` <span style="color:var(--mut);font-size:12px">${sub}</span>`:''}</span><b>${fN(v)}</b></div><div class="bar"><i style="width:${tot?Math.max(1,v/tot*100):0}%;background:${col}"></i></div>`).join('');
 function draw(){const d=D,c=calc(d),t=d.today,A=d.ar_sched||{},CS=d.cash||{},LB=d.labour||{},SA=d.salary||{},FU=d.fund||{},AP=d.ap||{},C=d.counts||{};
   $('#plbl').innerHTML=`Đang xem: <b>${d.all?'Toàn bộ từ trước đến nay':esc(((opts(ST.k).find(x=>x.v===ST.v)||{}).l)||'Kỳ tùy chọn')}</b> · ${fD(d.from)} – ${fD(d.to)}`;
-  const nOrd=c.L.reduce((s,x)=>s+N(x.n),0),trips=c.L.reduce((s,x)=>s+N(x.trips),0);
+  const nOrd=c.nOrd,trips=c.trips;
   const K=(l,v,sub,col,extra='')=>`<div class="k" style="--c:${col}"><small>${l}</small><b>${fTr(v)}</b><span>${sub}</span>${extra}</div>`;
   const apRows=[['Lương nhân viên',N(SA.open)],['Nhà cung cấp',N((AP.ncc||{}).total)],['Xe liên kết',N((AP.xe||{}).total)],['Khác',N((AP.khac||{}).total)],['Nợ vay',N((AP.vay||{}).total)]];const apT=apRows.reduce((s,x)=>s+x[1],0);
   const tlb=[['Quá hạn',A.late,'r',A.n_late+' khoản'],['≤ 7 ngày',A.d7,'g',''],['8 – 15 ngày',A.d15,'g',''],['16 – 30 ngày',A.d30,'b',''],['31 – 60 ngày',A.d60,'b',''],['Trên 60 ngày',A.d99,'b',''],['Chưa hẹn ngày',A.nodue,'a',A.n_nodue+' khoản']];
@@ -112,8 +114,8 @@ function draw(){const d=D,c=calc(d),t=d.today,A=d.ar_sched||{},CS=d.cash||{},LB=
   const ent=o=>Object.entries(o||{}).map(([k,v])=>[k,N(v)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   $('#m').innerHTML=`
   <div class="kp">
-   ${K('Doanh thu',c.rev,`${nOrd} đơn · ${trips} chuyến`,'var(--g)')}
-   ${K('Đã thu',c.paid,`${pct(c.paid,c.ordRev)} doanh thu vận tải`,'#15803D',`<div class="bar"><i style="width:${c.ordRev?c.paid/c.ordRev*100:0}%;background:#15803D"></i><i style="width:${c.ordRev?c.open/c.ordRev*100:0}%;background:var(--a)"></i></div>`)}
+   ${K('Doanh thu thuần',c.rev,`${nOrd} đơn đã giao · ${trips} chuyến${N((d.pending||{}).n)?` · ${d.pending.n} đơn chưa giao chưa tính`:''}`,'var(--g)')}
+   ${K('Đã thu',c.paid,`${pct(c.paid,c.ordRev)} doanh thu đơn đã giao`,'#15803D',`<div class="bar"><i style="width:${c.ordRev?c.paid/c.ordRev*100:0}%;background:#15803D"></i><i style="width:${c.ordRev?c.open/c.ordRev*100:0}%;background:var(--a)"></i></div>`)}
    ${K('Chưa thu',c.open+c.unb,`đã lập công nợ ${fTr(c.open)} · chưa đối soát ${fTr(c.unb)}`,'#B45309')}
    ${K('Các khoản đã chi',CS.chi,`tiền thực chi ra · tiền vào ${fTr(CS.thu)}`,'var(--r)')}
    ${K('Lương nhân viên',LB.total,`${LB.people||0} người · ${fN(LB.days)} công · đã chi ${fTr(SA.paid)}${N(SA.open)?` · còn nợ ${fTr(SA.open)}`:''}`,'var(--b)')}
@@ -123,11 +125,13 @@ function draw(){const d=D,c=calc(d),t=d.today,A=d.ar_sched||{},CS=d.cash||{},LB=
    <div class="card w"><h3>💵 Dòng tiền phải thu dự kiến – bao nhiêu ngày nữa về bao nhiêu <small>tính từ hôm nay ${fD(t)}, toàn bộ công nợ khách</small></h3>
     <div class="tl">${tlb.map(([l,v,cl,s])=>`<div style="${cl==='r'&&N(v)?'background:#FEF2F2;border-color:#FECACA':cl==='a'&&N(v)?'background:var(--as)':''}"><small>${l}</small><b>${fTr(v)}</b><span>${s||pct(N(v),N(A.total))}</span></div>`).join('')}</div>
     <div class="ar">${(d.ar_next||[]).slice(0,15).map(x=>{const n=x.due?dd(t,x.due):null;return `<div><span class="nm">${esc(x.customer)}${x.n>1?` <span style="color:var(--mut);font-weight:400;font-size:12px">· ${x.n} khoản</span>`:''}</span><span class="am">${fN(x.amount)}</span><span class="dt">${x.due?'Ngày về '+fD(x.due):'Chưa có ngày trả'}</span><span class="st">${n==null?'<span class="pill a">chưa hẹn ngày</span>':n<0?`<span class="pill r">quá ${-n} ngày</span>`:n===0?'<span class="pill a">hôm nay</span>':`<span class="pill g">còn ${n} ngày</span>`}</span></div>`}).join('')||'<div class="empty">Khách không còn nợ.</div>'}</div></div>
-   <div class="card"><h3>📦 Doanh thu theo loại dịch vụ</h3>${c.L.length?bars(c.L.map(x=>[SV[x.key]||x.key,N(x.rev),`${x.n} ${['phan_phoi','ban_quay'].includes(x.key)?'đơn bán':x.key==='cho_thue_xe'?'hợp đồng':'đơn'}`]),c.rev,'var(--g)'):'<div class="empty">Chưa có doanh thu trong kỳ.</div>'}</div>
-   <div class="card"><h3>💼 Kết quả kinh doanh <small>ước tính, chưa gồm khấu hao, thuế</small></h3><table><tbody>
-     <tr class="t"><td>Doanh thu</td><td class="n">${fN(c.rev)}</td></tr><tr class="s"><td>− Thuê xe liên kết (trả đối tác)</td><td class="n">${fN(c.pc)}</td></tr>${c.dms?`<tr class="s"><td>− Giá vốn hàng bán</td><td class="n">${fN(c.dms)}</td></tr>`:''}
-     <tr class="s"><td>− Chi phí vận hành (dầu, cầu đường, sửa chữa…)</td><td class="n">${fN(c.opx)}</td></tr><tr class="s"><td>− Lương & công nhân viên (theo chấm công, gồm lương chuyến)</td><td class="n">${fN(c.lab)}</td></tr>
-     <tr class="t"><td>Lợi nhuận gộp</td><td class="n" style="color:${c.gp<0?'var(--red)':'#15803D'}">${fN(c.gp)}</td></tr><tr><td>Biên lợi nhuận</td><td class="n">${pct(c.gp,c.rev)}</td></tr></tbody></table></div>
+   <div class="card"><h3>📦 Doanh thu theo loại dịch vụ</h3>${c.L.length?bars(c.L.map(x=>[SV[x.key]||x.key,N(x.rev),x.n?`${x.n} đơn`:'']),c.rev,'var(--g)'):'<div class="empty">Chưa có doanh thu trong kỳ.</div>'}</div>
+   <div class="card"><h3>💼 Kết quả kinh doanh <small>cách tính giống Báo cáo tài chính B02-DNN trên CRM</small></h3><table><tbody>
+     <tr class="t"><td>Doanh thu thuần</td><td class="n">${fN(c.rev)}</td></tr>
+     <tr class="t"><td>Giá vốn</td><td class="n">${fN(c.gv)}</td></tr>${[['Thuê xe đối tác (xe liên kết)',c.GV.partner],['Thuê xác xe',c.GV.lease],['Lương tài xế',c.GV.labor],['Chi phí xe (dầu, cầu đường, sửa chữa…)',c.GV.expenses],['Khấu hao xe',c.GV.dep],['Giá vốn hàng bán',c.GV.cogs_goods]].filter(x=>N(x[1])).map(([l,v])=>`<tr class="s"><td>${l}</td><td class="n">${fN(v)}</td></tr>`).join('')}
+     <tr class="t"><td>Lợi nhuận gộp</td><td class="n">${fN(c.gp20)}</td></tr>
+     <tr class="s"><td>Chi phí quản lý (lương văn phòng, BHXH, văn phòng)</td><td class="n">${fN(c.ql)}</td></tr><tr class="s"><td>Chi phí lãi vay</td><td class="n">${fN(c.fin)}</td></tr>${c.oth?`<tr class="s"><td>Chi phí khác</td><td class="n">${fN(c.oth)}</td></tr>`:''}
+     <tr class="t"><td>Lợi nhuận trước thuế</td><td class="n" style="color:${c.pbt<0?'var(--red)':'#15803D'}">${fN(c.pbt)}</td></tr><tr><td>Biên lợi nhuận trước thuế</td><td class="n">${pct(c.pbt,c.rev)}</td></tr></tbody></table></div>
    <div class="card w"><h3>📈 Doanh thu – tiền vào – tiền ra theo ${d.grain==='day'?'ngày':d.grain==='week'?'tuần':'tháng'}</h3>${TR.length?`<div class="chart">${TR.map(x=>`<div class="c" title="${tl(x.k)}: DT ${fN(x.rev)} · vào ${fN(x.thu)} · ra ${fN(x.chi)}"><div class="bs"><i style="height:${N(x.rev)/mx*100}%;background:var(--g)"></i><i style="height:${N(x.thu)/mx*100}%;background:#34D399"></i><i style="height:${N(x.chi)/mx*100}%;background:var(--a)"></i></div><span>${tl(x.k)}</span></div>`).join('')}</div><div class="lg"><span><i style="background:var(--g)"></i>Doanh thu</span><span><i style="background:#34D399"></i>Tiền vào</span><span><i style="background:var(--a)"></i>Tiền ra</span></div>`:'<div class="empty">Chưa có số liệu.</div>'}</div>
    <div class="card"><h3>⬇⬆ Tiền vào – tiền ra theo khoản <small>sổ quỹ</small></h3><table><tbody><tr class="t"><td>Tiền vào</td><td class="n" style="color:#15803D">${fN(CS.thu)}</td></tr>${ent(CS.thu_by).map(([k,v])=>`<tr class="s"><td>${esc(CC[k]||k)}</td><td class="n">${fN(v)}</td></tr>`).join('')}
      <tr class="t"><td>Tiền ra</td><td class="n" style="color:var(--r)">${fN(CS.chi)}</td></tr>${ent(CS.chi_by).map(([k,v])=>`<tr class="s"><td>${esc(CC[k]||k)}</td><td class="n">${fN(v)}</td></tr>`).join('')}
@@ -189,7 +193,7 @@ async function excel(){const b=$('#dl');b.disabled=true;const old=b.innerHTML;b.
     sec('5. CÔNG TY ĐANG NỢ');ln('Tổng phải trả',`SUM(${P.open})`,'trang CÔNG TY NỢ (chưa gồm lương, vay)',{b:1});[...new Set((d.d_ap||[]).map(y=>PK[y.kind]||y.kind))].forEach(g=>ln(g,`SUMIFS(${P.open},${P.kind},${q(g)})`,'',{i:1}));
     const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`KHG_Bang_dieu_hanh_CEO_${d.from}_${d.to}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   }catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.innerHTML=old}
-$('#dl').onclick=excel;$('#rf').onclick=load;
+$('#dl').onclick=async()=>{if(!D)return;const b=$('#dl');b.disabled=true;const o=b.innerHTML;b.innerHTML='Đang tạo…';try{await KHGX.export({sb,token:TOK,from:D.from,to:D.to,label:D.all?'Toàn bộ từ trước đến nay':(((opts(ST.k).find(x=>x.v===ST.v)||{}).l)||'Kỳ tùy chọn')})}catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.innerHTML=o};$('#rf').onclick=load;
 if(!TOK){$('#per').style.display='none';$('#m').innerHTML='<div class="err"><h2>Thiếu mã truy cập</h2><p>Hãy mở đúng link được gửi từ CRM.</p></div>'}else{perDraw();load()}
 setInterval(()=>{if(document.visibilityState==='visible'&&D)load()},10*60*1000);
 </script></body></html>

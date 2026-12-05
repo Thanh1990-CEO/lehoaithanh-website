@@ -382,6 +382,7 @@ tr.rw:hover td{background:#FFF7F7}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/khg-presence.js?v=107"></script>
+<script src="/khg-fin-xlsx.js?v=114"></script>
 <script>
 /*KADDR-START*/
 /* KHG · Gợi ý địa chỉ nhanh dùng chung (CRM + các app)
@@ -5007,11 +5008,11 @@ async function xlsx(filename,sheets,opt={}){let EX;try{EX=await xjLib()}catch(e)
 
 // ===================== BÁO CÁO HĐKD · TẢI EXCEL DASHBOARD + DATA CHI TIẾT =====================
 function hdktDialog(){const P=PST.hdkt=PST.hdkt||{kind:'thang'};
-  modal(`<h3>⬇ Tải báo cáo HĐKD KHG LOGISTICS</h3><p class="sub">Chọn kỳ báo cáo: tuần, tháng, quý, năm hoặc từ ngày – đến ngày bất kỳ. File Excel gồm trang <b>Dashboard</b> trình Giám đốc / cổ đông (chỉ số chính, kết quả kinh doanh, biểu đồ thanh, top khách, chi phí, hiệu quả xe, công nợ, dự toán dòng tiền, lịch chi lương) và các trang <b>data chi tiết</b> liên quan để đối chiếu.</p>
-   <div class="bar" id="hdP"></div><label class="sub" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="hdD" checked> Kèm data chi tiết (đơn hàng, công nợ, chi phí, sổ quỹ, nhân công, lương, tăng ca, phải trả, tạm ứng, vay, thuê xe)</label>
+  modal(`<h3>⬇ Tải báo cáo HĐKD KHG LOGISTICS</h3><p class="sub">Chọn kỳ báo cáo: tuần, tháng, quý, năm hoặc từ ngày – đến ngày bất kỳ. File Excel gồm trang <b>BÁO CÁO</b> (chỉ số chính, tiền & công nợ, B02-DNN, chi phí theo khoản, doanh thu theo khách) – <b>mọi số là công thức</b> lấy từ các trang data trong file (DATA KQKD, SỔ QUỸ, PHẢI THU, PHẢI TRẢ, VAY), kèm cột <b>Số trên CRM</b> để đối chiếu. Cách tính giống hệt Báo cáo tài chính và Tổng quan điều hành.</p>
+   <div class="bar" id="hdP"></div>
    <div class="acts"><span class="sp"></span><button class="btn" id="hdX">Đóng</button><button class="btn p" id="hdGo">⬇ Tải file Excel</button></div>`);
   let cur=periodRange(P);periodPicker($('#hdP'),P,p=>{cur=p});$('#hdX').onclick=closeModal;
-  $('#hdGo').onclick=async()=>{const b=$('#hdGo');b.disabled=true;b.textContent='Đang tổng hợp số liệu…';try{await hdktExport(cur,$('#hdD').checked);closeModal()}catch(e){console.error(e);toast('Lỗi tạo báo cáo: '+e.message)}b.disabled=false;b.textContent='⬇ Tải file Excel'}}
+  $('#hdGo').onclick=async()=>{const b=$('#hdGo');b.disabled=true;b.textContent='Đang tổng hợp số liệu…';try{await KHGX.export({sb,token:null,from:cur.from,to:cur.to,label:cur.label,user:ME&&ME.full_name});closeModal();toast('Đã tải báo cáo HĐKD – số liệu khớp Báo cáo tài chính / Tổng quan điều hành')}catch(e){console.error(e);toast('Lỗi tạo báo cáo: '+e.message)}b.disabled=false;b.textContent='⬇ Tải file Excel'}}
 async function hdktData(p){await Promise.all(['customers','people','vehicles','partners'].map(n=>ensureRef(n).catch(()=>{})));
   const back=addDays(p.from,-120);
   const q=(t,fn)=>fn(sb.from(t).select('*')).limit(10000).then(r=>r.data||[]);
