@@ -215,7 +215,7 @@ function ownSum(d,c){const N=x=>Number(x)||0,t=d.today;const sum=(a,f)=>a.reduce
   const pc=sum(c.O,o=>o.partner_cost),costM=c.expT+pc+c.salM;
   const age=(a,f)=>({ok:sum(a.filter(x=>x.due&&x.due>=t),f),l30:sum(a.filter(x=>x.due&&x.due<t&&daysBetween0(x.due,t)<=30),f),l99:sum(a.filter(x=>x.due&&daysBetween0(x.due,t)>30),f),nd:sum(a.filter(x=>!x.due),f)});
   const apBy={};c.AP.forEach(y=>{const l=PK[y.kind]||'Khoản phải trả khác';apBy[l]=(apBy[l]||0)+N(y.open)});
-  const g7={};c.chi.forEach(e=>{const k=e.g+'|'+e.who;const x=g7[k]=g7[k]||{g:e.g,who:e.who,amt:0,n:0,d:e.d,late:false,src:{},short:0};x.amt+=e.amt;x.n++;x.late=x.late||e.late;if(e.d<x.d)x.d=e.d;e.src.forEach(([s,v])=>x.src[s]=(x.src[s]||0)+v);x.short+=e.short||0});
+  const g7={};c.chi.forEach(e=>{const k=e.g==='Lương'?'Lương|':e.g+'|'+e.who;const x=g7[k]=g7[k]||{g:e.g,who:e.g==='Lương'?'Nhân viên':e.who,amt:0,n:0,d:e.d,late:false,src:{},short:0};x.amt+=e.amt;x.n++;x.late=x.late||e.late;if(e.d<x.d)x.d=e.d;e.src.forEach(([s,v])=>x.src[s]=(x.src[s]||0)+v);x.short+=e.short||0});
   const i7={};c.thu.forEach(e=>{const x=i7[e.who]=i7[e.who]||{who:e.who,amt:0,d:e.d,late:false,use:{}};x.amt+=e.amt;x.late=x.late||e.late;if(e.d<x.d)x.d=e.d;e.use.forEach(([s,v])=>{const k=s.split(' (')[0];x.use[k]=(x.use[k]||0)+v})});
   const wdays=a=>{const o=a.filter(x=>N(x.open)>0&&x.issued);const T=sum(o,x=>x.open);return T?Math.round(o.reduce((s,x)=>s+N(x.open)*daysBetween0(x.issued,t),0)/T):0};
   return {inBy,outBy,pc,costM,gp:c.rev-costM,arAge:age(c.AR,x=>x.open),apAge:age(c.AP,x=>x.open),apBy,g7:Object.values(g7).sort((a,b)=>a.d.localeCompare(b.d)||b.amt-a.amt),i7:Object.values(i7).sort((a,b)=>a.d.localeCompare(b.d)),arDays:wdays(c.AR),apDays:wdays(c.AP)}}
@@ -284,8 +284,8 @@ async function ownExcel(){const b=$('#dl');b.disabled=true;const old=b.textConte
     sec('① KẾT QUẢ '+ML.toUpperCase());
     const cRev=ln('Doanh thu',sI(AM,A,q(LT.rev)),'Loại 1 – cột Số tiền',{b:1});
     ln('Đã thu',sI(DN,A,q(LT.rev)),'Loại 1 – cột Đã thu',{i:1,c:XC.green});ln('Còn phải thu',sI(LF,A,q(LT.rev)),'Loại 1 – cột Còn lại',{i:1,c:XC.amber});
-    const cExp=ln('Chi phí phát sinh (gồm cả khoản chưa trả tiền)',sI(AM,A,q(LT.exp)),'Loại 3',{});const cSal=ln('Lương tháng',sI(AM,A,q(LT.sal),M,'"Có"'),'Loại 4, thuộc tháng = Có',{});
-    ln('Lãi gộp ước tính',`${cRev}-${cExp}-${cSal}`,'Doanh thu − chi phí − lương',{b:1});
+    const XL=q('Thuê xe liên kết (theo đơn)');const cExp=ln('Chi phí phát sinh (gồm cả khoản chưa trả tiền)',sI(AM,A,q(LT.exp),G,'"<>Thuê xe liên kết (theo đơn)"'),'Loại 3, trừ nhóm thuê xe liên kết',{});const cPc=ln('Thuê xe liên kết (theo đơn)',sI(AM,A,q(LT.exp),G,XL),'Loại 3, nhóm Thuê xe liên kết (theo đơn)',{});const cSal=ln('Lương tháng',sI(AM,A,q(LT.sal),M,'"Có"'),'Loại 4, thuộc tháng = Có',{});
+    ln('Lãi gộp ước tính',`${cRev}-${cExp}-${cPc}-${cSal}`,'Doanh thu − chi phí − thuê xe − lương',{b:1});
     R++;sec('② TIỀN VÀO – TIỀN RA '+ML.toUpperCase()+' (sổ quỹ)');
     ent0(s.inBy).forEach(([k])=>ln(k,sI(AM,A,q(LT.cash),IO,'"Vào"',G,q(k),M,'"Có"'),'',{i:1}));const cIn=ln('Tổng tiền vào',sI(AM,A,q(LT.cash),IO,'"Vào"',M,'"Có"'),'Loại 2, Vào, thuộc tháng',{b:1,c:XC.green});
     ent0(s.outBy).forEach(([k])=>ln(k,sI(AM,A,q(LT.cash),IO,'"Ra"',G,q(k),M,'"Có"'),'',{i:1}));const cOut=ln('Tổng tiền ra',sI(AM,A,q(LT.cash),IO,'"Ra"',M,'"Có"'),'Loại 2, Ra, thuộc tháng',{b:1,c:'FFB91C1C'});
