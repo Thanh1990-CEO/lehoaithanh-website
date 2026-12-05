@@ -6632,6 +6632,157 @@ async function b13View(h){const P=PST.b13=PST.b13||{y:+today().slice(0,4)};
   const T=[['kpi','🚚 KPI tài xế & sao tháng',()=>kpiView(h)],['b13','🏆 Thưởng tháng 13',()=>b13View(h)],['fb','💬 Phản hồi khách',()=>renderList('feedback',h,{where:q=>q.is('archived_at',null)})]];
   T.forEach(([k,l,fn])=>{if(k==='b13'&&!has(['admin','ke_toan']))return;const b=document.createElement('button');b.dataset.s=k;b.textContent=l;st.appendChild(b);b.onclick=()=>{st.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));h.innerHTML='';fn()}})}}
 
+// ===================== v108 · TẢI BẢNG TỔNG HỢP LƯƠNG (Excel: tổng hợp + bảng công tháng + chấm công chi tiết + đơn hàng/chuyến) =====================
+{const _vp2=VIEWS.payroll;VIEWS.payroll=async m=>{await _vp2(m);const st=m.querySelector('#st');if(!st||m.querySelector('#prxBtn'))return;
+  const bar=document.createElement('div');bar.className='acts';bar.style.cssText='margin:0 0 8px;justify-content:flex-start';
+  bar.innerHTML='<button class="btn p" id="prxBtn">⬇ Tải bảng tổng hợp lương (Excel)</button><span class="sub" style="margin-left:8px">Tổng hợp từng nhân viên, KPI, tổng tiền phải chi · kèm chi tiết chấm công và đơn hàng, chuyến</span>';
+  st.parentNode.insertBefore(bar,st);bar.querySelector('#prxBtn').onclick=()=>prxDialog()}}
+
+function prxDialog(){const ym=today().slice(0,7);
+  const opts=[];for(let i=0;i<12;i++){const d=new Date(ym+'-01T00:00');d.setMonth(d.getMonth()-i);const v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');opts.push(`<option value="${v}">Tháng ${v.slice(5)}/${v.slice(0,4)}</option>`)}
+  const canCalc=has(['admin','ke_toan']);
+  modal(`<h3>⬇ Bảng tổng hợp lương nhân viên</h3><p class="sub">File Excel gồm 4 sheet: <b>Tổng hợp lương</b> (mỗi nhân viên 1 dòng: chức danh, thời gian làm việc, loại hợp đồng, lương cơ bản, lương chuyến, phụ cấp, chuyên cần, thưởng, phạt, bảo hiểm, tạm ứng, thực lĩnh, KPI doanh thu – số chuyến – số đơn xử lý, tổng quỹ lương phải chi) · <b>Bảng công tháng</b> (mỗi người 1 dòng, mỗi ngày 1 cột) · <b>Chấm công chi tiết</b> · <b>Đơn hàng – chuyến</b> của toàn bộ nhân viên.</p>
+    <div class="row" style="gap:8px"><div><label class="sub">Kỳ lương</label><select id="prxM"><option value="">Tùy chọn khoảng ngày…</option>${opts.join('')}</select></div>
+      <div id="prxC" class="hidden"><label class="sub">Từ ngày – đến ngày</label><div style="display:flex;gap:6px"><input type="date" id="prxF"><input type="date" id="prxT"></div></div></div>
+    ${canCalc?'<label class="sub" style="display:flex;gap:6px;align-items:center;margin:8px 0 0"><input type="checkbox" id="prxR" checked> Tính lại bảng lương nháp theo chấm công mới nhất trước khi xuất (bảng đã duyệt / đã trả giữ nguyên)</label>':''}
+    <div class="acts"><span class="sp"></span><button class="btn" id="prxX">Đóng</button><button class="btn p" id="prxGo">⬇ Tải Excel</button></div>`);
+  const sel=$('#prxM');sel.value=ym;
+  sel.onchange=()=>$('#prxC').classList.toggle('hidden',!!sel.value);
+  $('#prxX').onclick=closeModal;
+  $('#prxGo').onclick=async()=>{let f,t;if(sel.value){f=sel.value+'-01';t=monthEnd(f)}else{f=$('#prxF').value;t=$('#prxT').value}
+    if(!f||!t||f>t)return toast('Chọn kỳ lương hợp lệ');const b=$('#prxGo');b.disabled=true;const old=b.textContent;
+    try{const rc=$('#prxR');if(rc&&rc.checked&&f.slice(8)==='01'&&t===monthEnd(f)){b.textContent='Đang tính lại lương nháp…';const {error:ce}=await sb.rpc('khg_calc_salary',{p_type:'thang',p_start:f,p_end:t});if(ce)toast('Không tính lại được: '+ce.message)}
+      b.textContent='Đang lấy dữ liệu…';const {data,error}=await sb.rpc('khg_payroll_export',{p_from:f,p_to:t});if(error)throw error;
+      b.textContent='Đang tạo file…';const n=await prxExcel(data,f,t);toast(`Đã tải bảng tổng hợp lương ${n} nhân viên`);closeModal()}
+    catch(e){console.error(e);toast(e.message||String(e))}b.disabled=false;b.textContent=old}}
+
+function prxRow(p,f,t){const S=p.sal,E=p.est||{},A=p.att||{},I=p.items||{},N=x=>Number(x)||0;
+  const thuong=N(I.thuong),phuc=N(I.phu_cap),phat=N(I.phat),kt=N(I.khau_tru);
+  let r;
+  if(S){const oi=N(S.other_income),th=Math.min(thuong,Math.max(oi,0)),pc=Math.min(phuc,Math.max(oi-th,0)),ded=N(S.deduction),ph=Math.min(phat,Math.max(ded,0));
+    r={src:'Bảng lương đã tính',st:({nhap:'Nháp – chờ duyệt',da_duyet:'Đã duyệt',da_tra:'Đã trả'}[S.status]||S.status||''),cong:N(S.work_days),std:N(S.std_days)||26,
+      base:N(S.base_pay),ot:N(S.ot_pay),trip:N(S.trip_pay),allow:N(S.allowance)+pc,cc:N(S.attendance_bonus),bonus:th,other:oi-th-pc,ins:N(S.insurance_employee),phat:ph,kt:ded-ph,adv:N(S.advance),paid:N(S.paid_amount)}}
+  else{const full=f.slice(8)==='01'&&t===monthEnd(f),ins=full&&p.insurance_start&&p.insurance_start<=t?Math.round(N(p.insurance_salary)*0.105):0;
+    r={src:'Tạm tính theo chấm công (chưa tính lương)',st:'Chưa tính lương',cong:N(A.cong)||N(E.units),std:26,base:N(E.base_pay),ot:N(E.ot_pay),trip:N(E.trip_pay),allow:N(E.allow_pay)+phuc,cc:0,bonus:thuong,other:0,ins,phat,kt,adv:N(p.adv_open),paid:0}}
+  const kd=p.kpi_drv||{},kp=p.kpi_dp||{},kc=p.kpi_cr||{},dt=p.day_trips||{};
+  r.trips=N(kd.trips)+N(dt.n);r.rev=N(kd.rev);r.km=N(kd.km);r.dpN=N(kp.n);r.dpDone=N(kp.n_done);r.dpRev=N(kp.rev);r.cr=N(kc.n);
+  r.otH=N(A.ot_h);r.leave=N(A.phep);r.abs=N(A.vang);r.offWork=N(A.nghi_lam);r.pending=N(A.chua_duyet);
+  return r}
+function prxTenure(h,t){if(!h)return '';const a=new Date(h+'T00:00'),b=new Date(t+'T00:00');if(b<a)return 'Chưa bắt đầu';
+  let mo=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();let d=b.getDate()-a.getDate()+1;if(d<0){mo--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()}
+  const y=Math.floor(mo/12),mm=mo%12;return [y?y+' năm':'',mm?mm+' tháng':'',!y&&!mm?d+' ngày':''].filter(Boolean).join(' ')}
+
+async function prxExcel(D,f,t){const EX=await xjLib();const wb=new EX.Workbook();wb.creator='CRM Kim Hoàng Gia';wb.created=new Date();wb.calcProperties.fullCalcOnLoad=true;
+  const P=(D.people||[]).slice(),byId={};P.forEach(p=>byId[p.id]=p);
+  const lab=(o,k)=>(O[o]&&O[o][k])||k||'';const role=p=>[lab('role',p.role),...(p.extra_roles||[]).map(r=>lab('role',r))].filter(Boolean).join(', ');
+  const nm=id=>id&&byId[id]?byId[id].full_name:'';const code=id=>id&&byId[id]?(byId[id].emp_code||''):'';
+  const HEAD='FF1F4E78',SUB='FFDDEBF7',TOT='FFF2EBE8',GRP1='FFE2EFDA',GRP2='FFFCE4D6',GRP3='FFFFF2CC';
+  const thin={style:'thin',color:{argb:'FFBFBFBF'}},B={top:thin,left:thin,bottom:thin,right:thin};
+  const font={name:'Times New Roman',size:11};const NUM='#,##0;-#,##0;"-"',DEC='#,##0.0;-#,##0.0;"-"';
+  const L=psLabel(f,t),now=new Date();const stamp=`Xuất lúc ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')} ngày ${fmtD(today())}`;
+  const col=n=>{let s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s};
+  const title=(ws,ncol,t1,t2)=>{ws.mergeCells(1,1,1,ncol);ws.getCell(1,1).value='CÔNG TY TNHH KIM HOÀNG GIA';ws.getCell(1,1).font={...font,bold:true};
+    ws.mergeCells(2,1,2,ncol);ws.getCell(2,1).value=t1;ws.getCell(2,1).font={...font,bold:true,size:15};ws.getCell(2,1).alignment={horizontal:'center'};
+    ws.mergeCells(3,1,3,ncol);ws.getCell(3,1).value=t2;ws.getCell(3,1).font={...font,italic:true};ws.getCell(3,1).alignment={horizontal:'center'}};
+  const head=(ws,row,hs,fills)=>{hs.forEach((h,i)=>{const c=ws.getCell(row,i+1);c.value=h;c.font={...font,bold:true,color:{argb:'FFFFFFFF'},size:10};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:(fills&&fills[i])||HEAD}};
+      if(fills&&fills[i])c.font={...font,bold:true,size:10};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=B});ws.getRow(row).height=48};
+  const cellS=(c,fmt)=>{c.font=font;c.border=B;if(fmt){c.numFmt=fmt;c.alignment={horizontal:'right',vertical:'top'}}else c.alignment={vertical:'top',wrapText:true}};
+
+  // ---------- Sheet 1: Tổng hợp lương ----------
+  const H=[['STT',5],['Mã NV',9],['Họ và tên',22],['Chức danh',14],['Tình trạng',11],['Loại hợp đồng',16],['Số HĐ',12],['Ngày vào làm',11],['Thời gian làm việc',13],['Hình thức lương',14],['Mức lương cơ bản',13],
+    ['Ngày công',8],['Công chuẩn',8],['Nghỉ phép / vắng',9],['Giờ tăng ca',8],
+    ['Lương theo ngày công',13],['Lương tăng ca',12],['Lương chuyến / bốc xếp',13],['Phụ cấp',12],['Chuyên cần',11],['Thưởng',11],['Thu nhập khác',11],['TỔNG THU NHẬP',14],
+    ['BHXH, BHYT, BHTN (NLĐ)',12],['Phạt',11],['Khấu trừ khác',11],['Tạm ứng / ứng lương',12],['TỔNG KHẤU TRỪ',13],['THỰC LĨNH (phải chi)',15],
+    ['KPI · Số chuyến chạy',9],['KPI · Doanh thu chạy xe',14],['KPI · Km',9],['KPI · Đơn điều phối xử lý',10],['KPI · Đơn điều phối hoàn thành',10],['KPI · Doanh thu đơn điều phối',14],['KPI · Đơn tạo / nhập',9],
+    ['Đã trả',12],['Còn phải trả',13],['Nguồn số liệu',18],['Trạng thái bảng lương',14],['Ngân hàng – số tài khoản',22],['Ký nhận',12]];
+  const fills=H.map((_,i)=>i>=15&&i<=22?GRP1:i>=23&&i<=28?GRP2:i>=29&&i<=35?GRP3:null);
+  const ws=wb.addWorksheet('Tổng hợp lương',{views:[{state:'frozen',xSplit:3,ySplit:5}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  H.forEach(([,w],i)=>ws.getColumn(i+1).width=w);
+  title(ws,H.length,'BẢNG TỔNG HỢP LƯƠNG NHÂN VIÊN '+L,`Kỳ lương từ ${fmtD(f)} đến ${fmtD(t)} · ${stamp}`);
+  head(ws,5,H.map(x=>x[0]),fills);
+  const C={};H.forEach(([h],i)=>C[h]=col(i+1));
+  const rows=P.map(p=>({p,r:prxRow(p,f,t)})).filter(({p,r})=>p.active||r.base||r.trip||r.cong||p.sal);
+  rows.sort((a,b)=>(a.p.role||'').localeCompare(b.p.role||'')||(a.p.emp_code||'zz').localeCompare(b.p.emp_code||'zz')||(a.p.full_name||'').localeCompare(b.p.full_name||''));
+  const r0=6;
+  rows.forEach(({p,r},i)=>{const R=r0+i;const v=[i+1,p.emp_code||'',p.full_name||'',role(p),lab('emp_status',p.employment_status||'chinh_thuc'),lab('contract_type',p.contract_type)||'Chưa ghi',p.contract_no||'',
+      p.hire_date?fmtD(p.hire_date):'',prxTenure(p.hire_date,t)+(p.employment_status==='thu_viec'&&p.probation_end?' · thử việc đến '+fmtD(p.probation_end):''),lab('salary_type',p.salary_type),Number(p.base_salary)||0,
+      r.cong,r.std,r.leave+r.abs,r.otH,r.base,r.ot,r.trip,r.allow,r.cc,r.bonus,r.other,null,r.ins,r.phat,r.kt,r.adv,null,null,
+      r.trips,r.rev,r.km,r.dpN,r.dpDone,r.dpRev,r.cr,r.paid,null,r.src+(r.pending?` · còn ${r.pending} ngày công chờ duyệt`:''),r.st,[p.bank_name,p.bank_account].filter(Boolean).join(' – '),''];
+    v.forEach((x,j)=>{const c=ws.getCell(R,j+1);c.value=x;const money=(j>=10&&j<=37&&![11,12,13,14,29,31,32,33,35].includes(j));cellS(c,money?NUM:([11,12,13,14,31].includes(j)?DEC:([29,32,33,35].includes(j)?NUM:null)))});
+    ws.getCell(`${C['TỔNG THU NHẬP']}${R}`).value={formula:`SUM(${C['Lương theo ngày công']}${R}:${C['Thu nhập khác']}${R})`};
+    ws.getCell(`${C['TỔNG KHẤU TRỪ']}${R}`).value={formula:`SUM(${C['BHXH, BHYT, BHTN (NLĐ)']}${R}:${C['Tạm ứng / ứng lương']}${R})`};
+    ws.getCell(`${C['THỰC LĨNH (phải chi)']}${R}`).value={formula:`${C['TỔNG THU NHẬP']}${R}-${C['TỔNG KHẤU TRỪ']}${R}`};
+    ws.getCell(`${C['Còn phải trả']}${R}`).value={formula:`MAX(0,${C['THỰC LĨNH (phải chi)']}${R}-${C['Đã trả']}${R})`};
+    ['TỔNG THU NHẬP','TỔNG KHẤU TRỪ','THỰC LĨNH (phải chi)','Còn phải trả'].forEach(k=>{const c=ws.getCell(`${C[k]}${R}`);c.font={...font,bold:true}});
+  });
+  const rL=r0+rows.length-1,rT=rL+1;
+  ws.mergeCells(rT,1,rT,11);ws.getCell(rT,1).value=`TỔNG CỘNG (${rows.length} nhân viên)`;
+  for(let j=1;j<=H.length;j++){const c=ws.getCell(rT,j);c.border=B;c.font={...font,bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:TOT}};
+    if(j>=12&&j<=38&&rows.length){c.value={formula:`SUM(${col(j)}${r0}:${col(j)}${rL})`};c.numFmt=[12,13,14,15,32].includes(j)?DEC:NUM;c.alignment={horizontal:'right'}}}
+  ws.getCell(rT,13).value=null;
+  ws.autoFilter={from:{row:5,column:1},to:{row:Math.max(rL,5),column:H.length}};
+  // Khối tổng phải chi + theo chức danh
+  let k=rT+2;const TL=C['THỰC LĨNH (phải chi)'],TI=C['TỔNG THU NHẬP'],TK=C['TỔNG KHẤU TRỪ'],CL=C['Còn phải trả'],CD=C['Chức danh'];
+  const kv=(lbl,fm,b)=>{ws.mergeCells(k,2,k,6);const a=ws.getCell(k,2);a.value=lbl;a.font={...font,bold:!!b};a.border=B;const c=ws.getCell(k,7);c.value=fm;c.numFmt=NUM;c.font={...font,bold:!!b,size:b?13:11};c.border=B;ws.mergeCells(k,7,k,9);k++};
+  ws.mergeCells(k,2,k,9);ws.getCell(k,2).value='TỔNG HỢP SỐ TIỀN PHẢI CHI';ws.getCell(k,2).font={...font,bold:true,size:12};k++;
+  if(rows.length){kv('Tổng thu nhập',{formula:`${TI}${rT}`});kv('Tổng khấu trừ (bảo hiểm, phạt, khấu trừ, tạm ứng)',{formula:`${TK}${rT}`});kv('TỔNG THỰC LĨNH PHẢI CHI',{formula:`${TL}${rT}`},1);kv('Đã chi trong kỳ',{formula:`${C['Đã trả']}${rT}`});kv('CÒN PHẢI CHI',{formula:`${CL}${rT}`},1);
+    k++;ws.getCell(k,2).value='Theo chức danh';ws.getCell(k,2).font={...font,bold:true};k++;
+    ['Chức danh','Số người','Tổng thu nhập','Thực lĩnh'].forEach((h,i)=>{const c=ws.getCell(k,2+i*2);ws.mergeCells(k,2+i*2,k,3+i*2);c.value=h;c.font={...font,bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:SUB}};c.border=B});k++;
+    [...new Set(rows.map(x=>role(x.p)))].forEach(rn=>{const q=`"${rn.replace(/"/g,'""')}"`;
+      const cells=[rn,{formula:`COUNTIF(${CD}${r0}:${CD}${rL},${q})`},{formula:`SUMIF(${CD}${r0}:${CD}${rL},${q},${TI}${r0}:${TI}${rL})`},{formula:`SUMIF(${CD}${r0}:${CD}${rL},${q},${TL}${r0}:${TL}${rL})`}];
+      cells.forEach((v,i)=>{ws.mergeCells(k,2+i*2,k,3+i*2);const c=ws.getCell(k,2+i*2);c.value=v;c.font=font;c.border=B;if(i)c.numFmt=NUM});k++})}
+  k++;ws.mergeCells(k,2,k,12);ws.getCell(k,2).value='Ghi chú: Tổng thu nhập = lương ngày công + tăng ca + lương chuyến, bốc xếp + phụ cấp + chuyên cần + thưởng + thu nhập khác. Thực lĩnh = tổng thu nhập − bảo hiểm NLĐ (10,5%) − phạt − khấu trừ − tạm ứng. Công chuẩn 26 ngày/tháng. Nhân viên “Tạm tính” là chưa bấm Tính lương cho kỳ này.';
+  ws.getCell(k,2).font={...font,italic:true,size:10};ws.getCell(k,2).alignment={wrapText:true};ws.getRow(k).height=32;k+=2;
+  const sg=[['Người lập bảng',3],['Kế toán trưởng',10],['Giám đốc duyệt',20]];sg.forEach(([l,c])=>{ws.getCell(k,c).value=l;ws.getCell(k,c).font={...font,bold:true};ws.getCell(k+1,c).value='(Ký, ghi rõ họ tên)';ws.getCell(k+1,c).font={...font,italic:true,size:10}});
+
+  // ---------- Sheet 2: Bảng công tháng (lưới) ----------
+  const days=[];for(let d=f;d<=t;d=addDays(d,1))days.push(d);
+  const g=wb.addWorksheet('Bảng công tháng',{views:[{state:'frozen',xSplit:3,ySplit:5}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  const GH=['STT','Mã NV','Họ và tên',...days.map(d=>Number(d.slice(8))+'\n'+psWd(d)),'Công ngày thường','Ngày nghỉ / lễ đi làm','Nghỉ phép','Vắng','Giờ tăng ca'];
+  title(g,GH.length,'BẢNG CHẤM CÔNG '+L,'Ký hiệu: X = đủ công · ½ = nửa ngày · P = nghỉ phép · V = vắng · ? = chờ duyệt · ô màu xám = Chủ nhật / lễ');head(g,5,GH);
+  g.getColumn(1).width=5;g.getColumn(2).width=9;g.getColumn(3).width=22;days.forEach((_,i)=>g.getColumn(4+i).width=4.2);for(let i=0;i<5;i++)g.getColumn(4+days.length+i).width=10;
+  const am={};(D.att||[]).forEach(a=>{(am[a.person_id]=am[a.person_id]||{})[a.d]=a});
+  const sym=a=>{if(!a)return '';const ok=['tu_dong','da_duyet'].includes(a.approve);const s={co_mat:'X',nua_ngay:'½',nghi_phep:'P',vang:'V'}[a.status]||'';return ok?s:(s?s+'?':'?')};
+  rows.forEach(({p},i)=>{const R=6+i,mp=am[p.id]||{};let cw=0,cn=0,pl=0,vg=0,ot=0;
+    [i+1,p.emp_code||'',p.full_name].forEach((v,j)=>{const c=g.getCell(R,j+1);c.value=v;cellS(c)});
+    days.forEach((d,j)=>{const a=mp[d],c=g.getCell(R,4+j);c.value=sym(a);c.font=font;c.border=B;c.alignment={horizontal:'center'};const dt=a?a.day_type:null;
+      if(dt&&dt!=='thuong'||(!dt&&psWd(d)==='CN'))c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE7E6E6'}};
+      if(a&&['tu_dong','da_duyet'].includes(a.approve)){const u=a.status==='co_mat'?1:a.status==='nua_ngay'?.5:0;if((a.day_type||'thuong')==='thuong')cw+=u;else if(u)cn++;if(a.status==='nghi_phep')pl++;if(a.status==='vang')vg++;ot+=Number(a.ot)||0}});
+    [cw,cn,pl,vg,ot].forEach((v,j)=>{const c=g.getCell(R,4+days.length+j);c.value=v;cellS(c,DEC)})});
+  days.forEach((d,j)=>{if(psWd(d)==='CN')g.getCell(5,4+j).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF7F7F7F'}}});
+
+  // ---------- Sheet 3: Chấm công chi tiết ----------
+  const AH=[['STT',5],['Ngày',11],['Thứ',5],['Mã NV',9],['Họ và tên',22],['Chức danh',14],['Loại ngày',14],['Chấm công',11],['Giờ vào',8],['Giờ ra',8],['Số giờ',8],['Công',7],['Giờ tăng ca',9],['Giờ TC đêm',9],['Điểm chấm công',20],['Cách điểm (m)',9],['Nguồn',10],['Duyệt',14],['Ghi chú',30]];
+  const wa=wb.addWorksheet('Chấm công chi tiết',{views:[{state:'frozen',xSplit:5,ySplit:5}]});AH.forEach(([,w],i)=>wa.getColumn(i+1).width=w);
+  title(wa,AH.length,'CHI TIẾT CHẤM CÔNG TOÀN BỘ NHÂN VIÊN '+L,stamp);head(wa,5,AH.map(x=>x[0]));
+  const APV={tu_dong:'Tự động (đúng điểm)',da_duyet:'Đã duyệt',cho_duyet:'Chờ duyệt',tu_choi:'Từ chối'};
+  const att=(D.att||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)||(nm(a.person_id)).localeCompare(nm(b.person_id)));
+  att.forEach((a,i)=>{const R=6+i,p=byId[a.person_id]||{};const ok=['tu_dong','da_duyet'].includes(a.approve);
+    const v=[i+1,fmtD(a.d),psWd(a.d),p.emp_code||'',p.full_name||'',role(p),lab('day_type',a.day_type),lab('att_status',a.status),a.in||'',a.out||'',a.hours==null?null:Number(a.hours),ok?(a.status==='co_mat'?1:a.status==='nua_ngay'?.5:0):0,Number(a.ot)||0,Number(a.ot_night)||0,a.site||'',a.in_dist==null?null:Number(a.in_dist),a.source||'',APV[a.approve]||a.approve||'',[a.note,a.reject?'Lý do từ chối: '+a.reject:''].filter(Boolean).join(' · ')];
+    v.forEach((x,j)=>{const c=wa.getCell(R,j+1);c.value=x;cellS(c,[10,11,12,13].includes(j)?DEC:(j===15?NUM:null))});
+    if(!ok)for(let j=1;j<=AH.length;j++)wa.getCell(R,j).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}}});
+  const aT=6+att.length;wa.mergeCells(aT,1,aT,10);wa.getCell(aT,1).value=`CỘNG (${att.length} lượt chấm công)`;
+  for(let j=1;j<=AH.length;j++){const c=wa.getCell(aT,j);c.border=B;c.font={...font,bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:TOT}};if([11,12,13,14].includes(j)&&att.length){c.value={formula:`SUBTOTAL(109,${col(j)}6:${col(j)}${aT-1})`};c.numFmt=DEC}}
+  if(att.length)wa.autoFilter={from:{row:5,column:1},to:{row:aT-1,column:AH.length}};
+
+  // ---------- Sheet 4: Đơn hàng – chuyến ----------
+  const OH=[['STT',5],['Ngày',11],['Mã đơn',12],['Mã đơn KH',12],['Khách hàng',20],['Điểm lấy',20],['Điểm giao',20],['Loại xe',9],['Biển số',11],['Số chuyến',7],['Km',8],['Doanh thu đơn',13],['Lương chuyến tài xế',13],['Trong đó bốc xếp',11],['Chi phí đơn',12],['Trạng thái',13],['Tài xế',18],['Mã NV tài xế',9],['Điều phối',18],['Ghi chú',20]];
+  const wo=wb.addWorksheet('Đơn hàng – chuyến',{views:[{state:'frozen',xSplit:3,ySplit:5}]});OH.forEach(([,w],i)=>wo.getColumn(i+1).width=w);
+  title(wo,OH.length,'CHI TIẾT ĐƠN HÀNG, CHUYẾN CỦA NHÂN VIÊN '+L,'Đơn do tài xế công ty chạy hoặc do nhân viên điều phối xử lý · '+stamp);head(wo,5,OH.map(x=>x[0]));
+  const ord=D.orders||[];
+  ord.forEach((o,i)=>{const R=6+i;const stl=o.status==='ngoai_don'?'Chuyến ngoài đơn':lab('order_status',o.status);
+    const v=[i+1,fmtD(o.d),o.code||'',o.cust_code||'',o.customer||'',o.from||'',o.to||'',o.vclass?o.vclass+' T':'',o.plate||'',Number(o.trips)||1,o.km==null?null:Number(o.km),o.revenue==null?null:Number(o.revenue),o.pay==null?null:Number(o.pay),o.loading==null?null:Number(o.loading),o.exp==null?null:Number(o.exp),
+      stl,nm(o.driver_id)||(o.partner?'Xe đối tác':''),code(o.driver_id),nm(o.dispatcher_id),o.note||''];
+    v.forEach((x,j)=>{const c=wo.getCell(R,j+1);c.value=x;cellS(c,j>=9&&j<=14?(j===10?DEC:NUM):null)});
+    if(o.status==='huy')for(let j=1;j<=OH.length;j++)wo.getCell(R,j).font={...font,strike:true,color:{argb:'FF7F7F7F'}}});
+  const oT=6+ord.length;wo.mergeCells(oT,1,oT,9);wo.getCell(oT,1).value=`CỘNG (${ord.length} dòng; tổng chỉ tính các dòng đang lọc)`;
+  for(let j=1;j<=OH.length;j++){const c=wo.getCell(oT,j);c.border=B;c.font={...font,bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:TOT}};if(j>=10&&j<=15&&ord.length){c.value={formula:`SUBTOTAL(109,${col(j)}6:${col(j)}${oT-1})`};c.numFmt=j===11?DEC:NUM}}
+  if(ord.length)wo.autoFilter={from:{row:5,column:1},to:{row:oT-1,column:OH.length}};
+
+  const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=`Bang_tong_hop_luong_${f.slice(8)==='01'&&t===monthEnd(f)?f.slice(0,7):f+'_'+t}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  return rows.length}
+
 // ===================== v48 · XE & TÀI XẾ ĐỐI TÁC · TRẢ ĐỐI TÁC THEO ĐƠN · THỬ VIỆC TRÊN CHẤM CÔNG =====================
 const PCL=[['cuoc','Cước vận chuyển'],['boc_xep','Bốc xếp'],['cau_duong','Cầu đường, vé cổng'],['cho','Phí chờ, lưu xe'],['them_diem','Giao thêm điểm'],['khac','Phát sinh khác'],['khau_tru','Khấu trừ (phạt, tạm ứng, COD đối tác giữ…)']];
 Object.assign(O,{ppay_terms:{cong_no:'Công nợ',tien_mat:'Tiền mặt',chuyen_khoan_ngay:'Chuyển khoản ngay'},ppay_status:{chua_tra:'Chưa trả',da_tra:'Đã trả'}});
