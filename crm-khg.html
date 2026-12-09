@@ -1062,6 +1062,14 @@ const vnDay=ts=>{if(!ts)return '';const d=new Date(ts);return isNaN(d)?String(ts
 const OLEAD={_stt:{k:'_stt',l:'STT',t:'num',ro:true,list:true},_pickd:{k:'_pickd',l:'Ngày lấy hàng',t:'date',ro:true,list:true},_delivd:{k:'_delivd',l:'Ngày giao hàng',t:'date',ro:true,list:true}};
 function ordLead(cfg,cols){if(cfg!==E.orders)return cols;const code=cols.find(c=>c.k==='code');return [OLEAD._stt,...(code?[code]:[]),OLEAD._pickd,OLEAD._delivd,...cols.filter(c=>c!==code&&!String(c.k).startsWith('_'))]}
 function ordVirt(cfg,rows){if(cfg===E.orders)(rows||[]).forEach((r,i)=>{const d=(k,v)=>Object.defineProperty(r,k,{value:v,enumerable:false,writable:true,configurable:true});d('_stt',i+1);d('_pickd',vnDay(r.picked_at||r.scheduled_at));d('_delivd',vnDay(r.delivered_at))});return rows}
+// v122: mặc định sắp xếp ngày mới nhất → cũ nhất; bấm tiêu đề cột để sắp xếp theo cột đó
+function listSort(cfg,rows,sort){if(!rows)return rows;const isO=cfg===E.orders;if(isO)ordVirt(cfg,rows);
+  if(sort&&sort.k){const f=fields(cfg).find(x=>x.k===sort.k)||OLEAD[sort.k]||{};const g=r=>{let v=r[sort.k];if(f.t==='fk')v=(REF[f.ref]||{})[v]||'';else if(f.t==='sel')v=((O[f.o]||{})[v])||v;return v==null?'':v};
+    const num=['money','num'].includes(f.t);rows.sort((a,b)=>{const x=g(a),y=g(b);if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;return (num?Number(x)-Number(y):String(x).localeCompare(String(y),'vi',{numeric:true}))*sort.d})}
+  else if(isO||cfg.dateKey){const dk=cfg.dateKey;const key=r=>isO?(r._delivd||r._pickd||vnDay(r.created_at)):String(r[dk]||'');
+    rows.sort((a,b)=>key(b).localeCompare(key(a))||String(b.code||'').localeCompare(String(a.code||''),'vi',{numeric:true})||String(b.created_at||'').localeCompare(String(a.created_at||'')))}
+  if(isO)ordVirt(cfg,rows);return rows}
+const sortMark=(st,k)=>st.sort&&st.sort.k===k?(st.sort.d>0?' ▲':' ▼'):'';
 function rowsForExport(cfg,data,extra){
   ordVirt(cfg,data);const fs=ordLead(cfg,fields(cfg));
   return data.map(r=>{const o={};fs.forEach(f=>o[f.l]=plain(f,r[f.k],r,cfg));if(extra)Object.assign(o,extra(r));return o});
@@ -1105,6 +1113,7 @@ async function renderList(name,host,opts={}){
     <span style="flex:1"></span>${opts.extraBtns||''}${cfg.noNew||opts.noNew||RO?'':'<button class="btn" data-ximp title="Nhập Excel theo mẫu hoặc AI đọc bảng kê">⬆ Nhập Excel</button>'}<details class="dd"><summary class="btn">⬇ Xuất / mẫu ▾</summary><div class="ddm"><button class="btn" data-xls>⬇ Xuất Excel</button><button class="btn" data-doc>⬇ Xuất Word</button><button class="btn" data-pdf>⬇ Xuất PDF</button>${cfg.noNew||opts.noNew||RO?'':'<button class="btn" data-xtpl>⬇ File Excel mẫu nhập liệu</button>'}</div></details>${cfg.noNew||opts.noNew||RO?'':'<button class="btn p" data-new>+ Thêm</button>'}</div>
     <div class="tw"><div class="empty">Đang tải…</div></div><div style="font-size:12px;color:var(--muted);margin-top:6px" data-cnt></div>`;
   const tw=host.querySelector('.tw');let rows=[];
+  tw.addEventListener('click',e=>{const th=e.target.closest('th[data-sk]');if(!th)return;const k=th.dataset.sk;st.sort=st.sort&&st.sort.k===k?{k,d:-st.sort.d}:{k,d:k==='_stt'?1:-1};load()});
   const query=(limit)=>{
     let q=sb.from(cfg.table).select('*').order(cfg.order[0],{ascending:cfg.order[1],nullsFirst:false}).limit(limit);
     for(const [k,v] of Object.entries(st.flt)) if(v!==''&&v!=null) q=q.eq(k,v);
@@ -1118,11 +1127,11 @@ async function renderList(name,host,opts={}){
   const load=async()=>{
     const {data,error}=await query(1000);
     if(error){tw.innerHTML=`<div class="empty">Lỗi: ${esc(error.message)}</div>`;return}
-    rows=data||[];
-    const cols=ordLead(cfg,fields(cfg).filter(x=>x.list));ordVirt(cfg,rows);
+    rows=listSort(cfg,data||[],st.sort);
+    const cols=ordLead(cfg,fields(cfg).filter(x=>x.list));
     if(!host.querySelector('[data-cnt]'))return;host.querySelector('[data-cnt]').textContent=rows.length+' dòng'+(opts.sumKey?` · Tổng ${((fields(cfg).find(f=>f.k===opts.sumKey))||{l:''}).l.toLowerCase()}: ${fmtM(sum(rows,r=>r[opts.sumKey]))}`:'')+(rows.length>=1000?' (hiện 1.000 dòng đầu, Excel xuất đến 10.000)':'');
     if(!rows.length){tw.innerHTML='<div class="empty">Chưa có dữ liệu.</div>';return}
-    tw.innerHTML=`<table><thead><tr>${canSel?'<th class="ck"><input type="checkbox" data-all title="Chọn tất cả"></th>':''}${cols.map(c=>`<th class="${['money','num'].includes(c.t)?'n':''}" title="${esc(c.l)}">${esc(shortL(c.l))}</th>`).join('')}<th></th></tr></thead><tbody>${
+    tw.innerHTML=`<table><thead><tr>${canSel?'<th class="ck"><input type="checkbox" data-all title="Chọn tất cả"></th>':''}${cols.map(c=>`<th class="${['money','num'].includes(c.t)?'n':''}" title="${esc(c.l)} – bấm để sắp xếp" data-sk="${c.k}" style="cursor:pointer">${esc(shortL(c.l))}${sortMark(st,c.k)}</th>`).join('')}<th></th></tr></thead><tbody>${
       rows.map(r=>`<tr class="rw ${docRowCls(r)}" data-id="${r.id}">${canSel?`<td class="ck"><input type="checkbox" data-sel="${r.id}"></td>`:''}${cols.map(c=>`<td class="${['money','num'].includes(c.t)?'n':''} t-${c.t} k-${c.k}">${cell(c,r[c.k],r,cfg)}</td>`).join('')}<td class="ra">${opts.rowActions?opts.rowActions(r):''}${RO?'':`<button class="ib" data-ed="${r.id}" title="Sửa">✎</button>`}<button class="ib" data-ln="${r.id}" title="Sao chép link gửi người khác">🔗</button>${cfg.files?`<button class="ib" data-files="${r.id}" title="Chứng từ">📎</button>`:''}${RO||opts.noArchive?'':`<button class="ib" data-ar="${r.id}" title="Xoá dòng này (hỏi lý do, ghi nhật ký)">🗑</button>`}</td></tr>`).join('')}</tbody></table>`;
     const open=r=>(opts.onOpen||((r,after)=>openForm(name,r,after)))(r,load);
     tw.querySelectorAll('tr.rw').forEach(tr=>tr.addEventListener('click',e=>{if(e.target.closest('[data-act],[data-files],input,.ib,a,button'))return;open(rows.find(r=>r.id===tr.dataset.id))}));
@@ -1526,7 +1535,7 @@ async function viewDocs(m){docCss();dxCss();await Promise.all(['people','custome
   const qPass=r=>{const t=$('#dq').value.trim().toLowerCase();return !t||[r._code,r.cust_order_code,r._party,r._what,r._who,r._plate,r.doc_note,r.pickup,r.dropoff].join(' ').toLowerCase().includes(t)};
   const filtered=(skip)=>{const cols=COLS();let L=rows.filter(Fk[DOCS.f][1]).filter(qPass).filter(r=>colPass(r,cols,skip));
     if(DOCS.sort){const c=cols.find(x=>x.k===DOCS.sort.k);if(c){const g=c.s||c.v,d=DOCS.sort.d;L=[...L].sort((a,b)=>{const x=g(a),y=g(b);return (typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'vi',{numeric:true}))*d})}}
-    else L=[...L].sort((a,b)=>(docLate(b)-docLate(a))||String(b._day).localeCompare(String(a._day)));return L};
+    else L=[...L].sort((a,b)=>String(b._day||'').localeCompare(String(a._day||''))||String(b._code||'').localeCompare(String(a._code||''),'vi',{numeric:true}));return L};
   // ---------- vẽ ----------
   const draw=()=>{const cols=COLS();const base=rows.filter(qPass).filter(r=>colPass(r,cols));
     const keys=Object.keys(Fk).filter(k=>!(DOCS.t==='orders'&&k==='khong_can')&&!(DOCS.t==='expenses'&&k==='da_tra_khach'));
@@ -1646,13 +1655,14 @@ async function dataGrid(host,name,opt={}){
     <span style="flex:1"></span>${(opt.actions||[]).map((a,i)=>`<button class="btn ${a.always?'':'p'}" data-dga="${i}" ${a.always?'':'disabled'}>${esc(a.label)}</button>`).join('')}<button class="btn" data-bulk disabled>✎ Sửa hàng loạt</button><button class="btn" data-arch disabled style="color:var(--red)">🗑 Xoá dòng đã chọn</button><button class="btn" data-xls>⬇ Excel</button>${cfg.noNew||RO?'':'<button class="btn p" data-new>+ Thêm</button>'}</div>
     <div class="dgw"><div class="empty">Đang tải…</div></div><p class="sub" data-cnt style="margin-top:6px"></p>`;
   const W=host.querySelector('.dgw');let rows=[];
+  W.addEventListener('click',e=>{const th=e.target.closest('th[data-sk]');if(!th)return;const k=th.dataset.sk;st.sort=st.sort&&st.sort.k===k?{k,d:-st.sort.d}:{k,d:k==='_stt'?1:-1};draw()});
   const load=async()=>{let q=sb.from(cfg.table).select('*').order(cfg.order?cfg.order[0]:'created_at',{ascending:cfg.order?cfg.order[1]:false,nullsFirst:false}).limit(3000);
     for(const [k,v] of Object.entries(st.eq))q=v===null?q.is(k,null):Array.isArray(v)?q.in(k,v):q.eq(k,v);
     if(dk&&st.from)q=q.gte(dk,isTs?tsFrom(st.from):st.from);if(dk&&st.to)q=isTs?q.lt(dk,tsTo(st.to)):q.lte(dk,st.to);if(opt.where)q=opt.where(q);
     const {data,error}=await q;if(error){W.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}rows=data||[];st.sel.clear();draw()};
   const vis=()=>{const t=st.q.trim().toLowerCase();return t?rows.filter(r=>fs.some(f=>String(plain(f,r[f.k],r,cfg)??'').toLowerCase().includes(t))):rows};
-  const draw=()=>{const R=vis();ordVirt(cfg,R);const sums=fs.filter(f=>f.t==='money');
-    W.innerHTML=R.length?`<table class="dg"><thead><tr><th class="ck"><input type="checkbox" data-all></th>${fs.map(f=>`<th title="${esc(f.l)}">${esc(shortL(f.l))}${dgCanEdit(f)?'':' 🔒'}</th>`).join('')}<th class="ac"></th></tr></thead><tbody>${R.map(r=>row(r)).join('')}</tbody>
+  const draw=()=>{const R=listSort(cfg,vis().slice(),st.sort);const sums=fs.filter(f=>f.t==='money');
+    W.innerHTML=R.length?`<table class="dg"><thead><tr><th class="ck"><input type="checkbox" data-all></th>${fs.map(f=>`<th title="${esc(f.l)} – bấm để sắp xếp" data-sk="${f.k}" style="cursor:pointer">${esc(shortL(f.l))}${dgCanEdit(f)?'':' 🔒'}${sortMark(st,f.k)}</th>`).join('')}<th class="ac"></th></tr></thead><tbody>${R.map(r=>row(r)).join('')}</tbody>
       ${sums.length?`<tfoot><tr><td class="ck"></td>${fs.map(f=>`<td class="${f.t==='money'?'n':''}">${f.t==='money'?fmtN(sum(R,r=>r[f.k])):''}</td>`).join('')}<td class="ac"></td></tr></tfoot>`:''}</table>`:'<div class="empty">Không có dữ liệu trong phạm vi này.</div>';
     host.querySelector('[data-cnt]').textContent=`${R.length} dòng${R.length<rows.length?' (lọc từ '+rows.length+')':''}${rows.length>=3000?' · hiện 3.000 dòng đầu, thu hẹp ngày để xem hết':''} · Bấm vào ô để sửa trực tiếp (Enter lưu, Esc hủy). Ô 🔒 là số tự tính.`;bind()};
   const row=r=>`<tr data-id="${r.id}" class="${st.sel.has(r.id)?'sel':''} ${docRowCls(r)}"><td class="ck"><input type="checkbox" data-s="${r.id}" ${st.sel.has(r.id)?'checked':''}></td>${fs.map(f=>`<td class="${dgCanEdit(f)?'ed':'ro'} ${['money','num'].includes(f.t)?'n':''}" data-k="${f.k}" title="${esc(String(plain(f,r[f.k],r,cfg)??''))}">${cell(f,r[f.k],r,cfg)}</td>`).join('')}<td class="ac"><button class="ib" data-open="${r.id}" title="Mở biểu mẫu đầy đủ">✎</button>${RO?'':`<button class="ib" data-ar="${r.id}" title="Xoá dòng này (hỏi lý do, ghi nhật ký)">🗑</button>`}</td></tr>`;
@@ -6823,7 +6833,7 @@ async function arBoard(h){const st=DG.arb=DG.arb||{s:'open',q:'',c:''};const sel
     const cs=[...new Map(L.map(x=>[x.customer_id||x.customer,x.customer])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1])));$('#arC').innerHTML='<option value="">Tất cả khách</option>'+cs.map(([k,v])=>`<option value="${esc(k)}" ${st.c===k?'selected':''}>${esc(v)}</option>`).join('');draw()};
   const pick=()=>{const t=today(),q=st.q.toLowerCase();return L.filter(x=>{const lf=Number(x.left)>0;if(st.c&&(x.customer_id||x.customer)!==st.c)return false;
       if(q&&![x.customer,x.code,x.cust_code,x.inv,x.note,x.plate].some(v=>String(v||'').toLowerCase().includes(q)))return false;
-      return st.s==='all'||(st.s==='open'&&lf)||(st.s==='paid'&&!lf)||(st.s==='late'&&lf&&x.due&&x.due<t)||(st.s==='soon'&&lf&&x.due&&x.due>=t&&x.due<=addDays(t,7))||(st.s==='nodue'&&lf&&!x.due)})};
+      return st.s==='all'||(st.s==='open'&&lf)||(st.s==='paid'&&!lf)||(st.s==='late'&&lf&&x.due&&x.due<t)||(st.s==='soon'&&lf&&x.due&&x.due>=t&&x.due<=addDays(t,7))||(st.s==='nodue'&&lf&&!x.due)}).sort((a,b)=>String(b.delivd||b.pickd||b.issued||'').localeCompare(String(a.delivd||a.pickd||a.issued||''))||String(b.code||'').localeCompare(String(a.code||''),'vi',{numeric:true}))};
   const draw=()=>{const t=today(),O=L.filter(x=>Number(x.left)>0),R=pick();const S=(a,f)=>a.reduce((s,x)=>s+Number(f(x)||0),0);
     $('#arK').innerHTML=`<div class="kpis"><div class="kpi hot"><div class="l">Còn phải thu</div><div class="v">${fmtTr(S(O,x=>x.left))}</div><div class="h">${O.length} khoản</div></div><div class="kpi"><div class="l">Quá hạn</div><div class="v" style="color:#B91C1C">${fmtTr(S(O.filter(x=>x.due&&x.due<t),x=>x.left))}</div><div class="h">${O.filter(x=>x.due&&x.due<t).length} khoản</div></div>
       <div class="kpi"><div class="l">Đến hạn 7 ngày</div><div class="v">${fmtTr(S(O.filter(x=>x.due&&x.due>=t&&x.due<=addDays(t,7)),x=>x.left))}</div><div class="h">cần nhắc khách</div></div><div class="kpi"><div class="l">Chưa hẹn ngày</div><div class="v" style="color:#B45309">${fmtTr(S(O.filter(x=>!x.due),x=>x.left))}</div><div class="h">${O.filter(x=>!x.due).length} khoản – bấm “Hẹn ngày”</div></div>
