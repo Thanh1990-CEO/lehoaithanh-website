@@ -67,71 +67,80 @@
 @media(max-width:860px){.fl-ln .g4{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-g2{grid-template-columns:minmax(0,1fr)}.fl-pos{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-pos .op{display:none}.fl-pos .res{grid-column:1/-1}.fl-fct{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.fl-tcv{grid-template-columns:minmax(0,1fr)}.fl-ln .g4{grid-template-columns:minmax(0,1fr)}.fl-sr{grid-template-columns:minmax(0,1fr)}.fl-sr .vv{text-align:left;white-space:normal}.fl h2.fl-t{flex-wrap:wrap}.fl-hero{padding:16px;border-radius:18px}.fl-hero .big{font-size:30px}.fl-tb{font-size:12px}.fl-tb td,.fl-tb th{padding:7px 6px}}`;
 
-  const CSS2=`.fd{--ink:#0B1F1A;--mut:#64748B;--line:#E5ECEA;color:var(--ink);margin:6px 0 18px;font-variant-numeric:tabular-nums}.fd *{box-sizing:border-box}
-.fd .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(16,40,34,.04),0 10px 28px -18px rgba(16,40,34,.25)}
-.fd .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}.fd .hd h2{margin:0;font-size:17px}.fd .hd span{font-size:12px;color:var(--mut)}
-.fd .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.fd .kp>div{border-radius:14px;padding:11px 12px;background:#F7FAF9;border:1px solid var(--line);min-width:0}
-.fd .kp small{display:block;font-size:11.5px;color:var(--mut);font-weight:600}.fd .kp b{display:block;font-size:20px;margin:3px 0 2px;white-space:nowrap}.fd .kp i{font-style:normal;font-size:11.5px;color:var(--mut);display:block;line-height:1.4}
-.fd .kp .cash{background:#0F172A;border-color:#0F172A;color:#fff}.fd .kp .cash small,.fd .kp .cash i{color:#CBD5E1}
-.fd .g{color:#047857}.fd .r{color:#BE123C}.fd .v{color:#6D28D9}
-.fd .sec{margin-top:16px}.fd .sec h3{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.fd .sec h3 em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
-.fd .bars{display:grid;gap:8px}.fd .br{display:grid;grid-template-columns:64px minmax(0,1fr) 104px;gap:8px;align-items:center;font-size:12.5px}.fd .br .tk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#EEF2F1}.fd .br .tk span{height:100%}.fd .br b{text-align:right;white-space:nowrap}
-.fd .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mut);margin-top:6px}.fd .lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.fd .eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}.fd .eq span{background:#F7FAF9;border:1px solid var(--line);border-radius:10px;padding:5px 9px;white-space:nowrap}.fd .eq .res{background:#0F172A;color:#fff;border-color:#0F172A;font-weight:800}
-.fd table{width:100%;border-collapse:collapse;font-size:12.5px}.fd th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-.fd td{padding:7px 6px;border-bottom:1px solid #F0F4F3;white-space:nowrap}.fd td.n,.fd th.n{text-align:right}.fd td.w{white-space:normal;min-width:120px}.fd tfoot td{font-weight:800;background:#F7FAF9;border:0}
+  const CSS2=`.fd{--ink:#0F172A;--mut:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--g:#059669;--r:#E11D48;--b:#4F46E5;--a:#D97706;color:var(--ink);margin:6px 0 18px;font-variant-numeric:tabular-nums}.fd *{box-sizing:border-box}
+.fd .top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap;margin:4px 2px 10px}.fd .top h2{margin:0;font-size:18px;letter-spacing:-.01em}.fd .top span{font-size:12px;color:var(--mut)}
+.fd .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:12px}.fd .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 30px -20px rgba(15,23,42,.35);min-width:0}
+.fd .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}.fd .lbl em{font-style:normal;font-weight:600;text-transform:none;letter-spacing:0}
+.fd .hero{background:linear-gradient(155deg,#0F172A,#1E293B 70%,#273449);color:#fff;border:0}.fd .hero .lbl{color:#94A3B8}.fd .big{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.05}.fd .big i{font-style:normal;font-size:16px;color:#94A3B8;margin-left:4px}
+.fd .stk{margin-top:14px}.fd .stk .t{font-size:12px;color:#CBD5E1;margin-bottom:5px;font-weight:600}.fd .bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08)}.fd .bar span{height:100%}.fd .bar span+span{border-left:2px solid #1E293B}
+.fd .leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:8px}.fd .leg div{font-size:12px;color:#CBD5E1;display:flex;gap:6px;align-items:baseline;min-width:0}.fd .leg i{width:9px;height:9px;border-radius:3px;flex:none;transform:translateY(1px)}.fd .leg b{color:#fff;margin-left:auto;white-space:nowrap}.fd .leg .neg b{color:#FDA4AF}
+.fd .hn{font-size:11.5px;color:#94A3B8;margin-top:10px;line-height:1.5}
+.fd .tc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fd .tc .v{font-size:22px;font-weight:800;margin:2px 0 10px;white-space:nowrap}.fd .tc .in .v{color:var(--g)}.fd .tc .out .v{color:var(--r)}
+.fd .rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:12.5px;margin-bottom:7px}.fd .rw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fd .rw b{text-align:right;white-space:nowrap}.fd .rw small{grid-column:1/-1;height:5px;border-radius:3px;background:#EEF2F7;overflow:hidden;display:block}.fd .rw small i{display:block;height:100%}
+.fd .tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:1px}.fd .tag.tk{background:#D1FAE5;color:#065F46}.fd .tag.tv{background:#E0E7FF;color:#3730A3}
+.fd .wf{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:end;height:150px;position:relative;margin-top:20px}.fd .wf .c{position:relative;height:100%}.fd .wf .c span{position:absolute;left:12%;right:12%;border-radius:5px}.fd .wf .c em{position:absolute;left:0;right:0;font-style:normal;font-size:11.5px;font-weight:800;text-align:center;white-space:nowrap}
+.fd .wf .zero{position:absolute;left:0;right:0;border-top:1px dashed #94A3B8}.fd .wfl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:6px}.fd .wfl div{font-size:11px;color:var(--mut);text-align:center;line-height:1.3}
+.fd .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.fd .k3>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}.fd .k3 small{display:block;font-size:11px;color:var(--mut);font-weight:600}.fd .k3 b{font-size:16px;white-space:nowrap}
+.fd .r{color:var(--r)}.fd .g{color:var(--g)}.fd .mt{margin-top:12px}
+.fd table{width:100%;border-collapse:collapse;font-size:12.5px}.fd th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}.fd td{padding:7px 6px;border-bottom:1px solid #F1F5F9;white-space:nowrap}.fd td.n,.fd th.n{text-align:right}.fd td.w{white-space:normal;min-width:120px}.fd tfoot td{font-weight:800;background:var(--bg);border:0}
 .fd .tw{overflow-x:auto;margin:0 -4px;padding:0 4px}.fd .bd{display:inline-block;white-space:nowrap;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:#EEF2FF;color:#4338CA}.fd .bd.late{background:#FEE2E2;color:#B91C1C}.fd .bd.card{background:#FFE4E6;color:#BE123C}
-.fd .fc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}.fd .fc>div{text-align:center;font-size:11px;color:var(--mut)}.fd .fc .col{height:70px;display:flex;align-items:flex-end;justify-content:center}.fd .fc .col span{width:70%;max-width:34px;border-radius:6px 6px 2px 2px;background:#F59E0B}.fd .fc .col span.ap{background:#E11D48}
-.fd .fc b{display:block;font-size:11.5px;margin-top:3px;white-space:nowrap}.fd .note{font-size:11.5px;color:var(--mut);line-height:1.55;margin:8px 2px 0}
-.fd details.fold{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:11px 13px;background:#FBFCFC}.fd details.fold>summary{cursor:pointer;list-style:none;font-weight:700;font-size:14px;display:block}.fd details.fold>summary::-webkit-details-marker{display:none}.fd details.fold>summary::before{content:'▸ ';color:#0A5C4C}.fd details.fold[open]>summary::before{content:'▾ '}.fd details.fold>summary em{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--mut);margin:3px 0 0 18px}.fd details.fold .sec{margin-top:10px}.fd details.fold .sec>h3{justify-content:flex-end}
-.fd details:not(.fold){margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.fd details:not(.fold)>summary{cursor:pointer;font-weight:700;font-size:13px;color:#0A5C4C;list-style:none}.fd details:not(.fold)>summary::before{content:'▸ '}.fd details:not(.fold)[open]>summary::before{content:'▾ '}.fd details .sub{margin-top:10px}
-@media(max-width:760px){.fd .kp{grid-template-columns:repeat(2,minmax(0,1fr))}.fd .kp b{font-size:17px}.fd .br{grid-template-columns:52px minmax(0,1fr) 92px}.fd .card{padding:13px;border-radius:16px}}`;
+.fd .fc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}.fd .fc>div{text-align:center;font-size:11px;color:var(--mut)}.fd .fc .col{height:70px;display:flex;align-items:flex-end;justify-content:center}.fd .fc .col span{width:70%;max-width:34px;border-radius:6px 6px 2px 2px;background:#F59E0B}.fd .fc .col span.ap{background:#E11D48}.fd .fc b{display:block;font-size:11.5px;margin-top:3px;white-space:nowrap}
+.fd .note{font-size:11.5px;color:var(--mut);line-height:1.55;margin:8px 2px 0}
+.fd details.fold{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}.fd details.fold>summary{cursor:pointer;list-style:none;font-weight:700;font-size:14px}.fd details.fold>summary::-webkit-details-marker{display:none}.fd details.fold>summary::before{content:'▸ ';color:#0A5C4C}.fd details.fold[open]>summary::before{content:'▾ '}.fd details.fold>summary em{display:block;font-style:normal;font-weight:500;font-size:12px;color:var(--mut);margin:3px 0 0 16px}.fd details.fold>.in{margin-top:10px}
+@media(max-width:820px){.fd .grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.fd .tc{grid-template-columns:minmax(0,1fr)}.fd .big{font-size:30px}.fd .card{padding:14px;border-radius:16px}.fd .k3{gap:6px}.fd .k3>div{padding:8px}.fd .k3 b{font-size:13px}.fd .k3 small{font-size:10.5px}.fd .leg{grid-template-columns:minmax(0,1fr)}.fd .lbl{flex-wrap:wrap}.fd .wf{height:170px;margin-top:22px}.fd .wf .c em{font-size:10px}}`;
 
-  function html(f){if(!f)return '';const {T,fc,loans,plan,src}=calc(f),t=f.today,d5=s=>fD(s).slice(0,5);
+  function html(f){if(!f)return '';const {T,fc,plan,src}=calc(f),t=f.today,d5=s=>fD(s).slice(0,5);
     const SRCL=Object.fromEntries((f.sources||[]).map(x=>[x.code,x.label]));
-    // Thu – chi theo nguồn (thanh xếp chồng)
-    const ins=src.filter(s=>N(s.in_p)>0).map(s=>[s.code,N(s.in_p)]);const outs=src.filter(s=>N(s.out_p)>0).map(s=>[s.code,N(s.out_p)]);
-    const mx=Math.max(1,T.pIn,T.pOut);const bar=(arr)=>arr.map(([c,v])=>`<span style="width:${v/mx*100}%;background:${SC[c]||'#94A3B8'}" title="${esc(SRCL[c]||c)} ${fN(v)}"></span>`).join('');
-    const lgd=[...new Set([...ins,...outs].map(x=>x[0]))].map(c=>`<span><i style="background:${SC[c]||'#94A3B8'}"></i>${esc((SRCL[c]||c).replace(/ \(.*\)$/,''))}</span>`).join('');
-    // khoản vay – bảng gọn
-    const top=u=>{const e=Object.entries(u||{}).sort((a,b)=>N(b[1])-N(a[1]));return e.length?e.slice(0,2).map(([k,v])=>`${esc((CAT[k]||k).split(',')[0])} ${fTr(v)}`).join(' · '):''};
-    const lrows=plan.map(l=>{const late=l.due&&l.due<=t;return `<tr><td>${l.rank}</td><td>${d5(l.borrowed)}</td><td>${l.form==='the_tin_dung'?'<span class="bd card">Thẻ tín dụng</span>':'<span class="bd">Tiền mặt</span>'}</td><td class="n">${fN(l.amount)}</td><td class="w">${top(l.uses)||esc(l.purpose||'')}</td>
-      <td>${l.due?`<span class="${late?'bd late':''}">${d5(l.due)}</span>`:'–'}</td><td>${l.eta?d5(l.eta):'<span class="r">chưa rõ</span>'}</td><td class="n"><b>${fN(l.left)}</b></td></tr>`}).join('');
-    const lenders=[...new Set(plan.map(l=>l.lender))].join(', ');
-    const custSrc=plan.reduce((s,l)=>s+l.src.filter(x=>x.lb.startsWith('Tiền khách')).reduce((a,x)=>a+x.amt,0),0),cashSrc=plan.reduce((s,l)=>s+l.src.filter(x=>!x.lb.startsWith('Tiền khách')).reduce((a,x)=>a+x.amt,0),0),gap=plan.reduce((s,l)=>s+l.gap,0);
-    const lateAR=((f.ar&&f.ar.list)||[]).filter(a=>a.due&&a.due<t);
-    // dự chi 7 ngày – cột
-    const fmx=Math.max(1,...fc.map(x=>x.out));const fcH=fc.map(x=>`<div><div class="col"><span class="${N(x.ap)+N(x.sal)+N(x.loan)>0?'ap':''}" style="height:${Math.max(4,x.out/fmx*100)}%" title="Chi ${fN(x.out)}"></span></div>${wd(x.d)} ${d5(x.d).slice(0,2)}<b class="${x.bal<0?'r':'g'}">${fTr(x.bal)}</b></div>`).join('');
+    // 1) tiền đang có: nằm ở đâu – từ nguồn nào
+    const ACCL={ngan_hang:'Tài khoản ngân hàng',tien_mat:'Tiền mặt (GĐ giữ)'},ACCC={ngan_hang:'#38BDF8',tien_mat:'#FBBF24'};
+    const acc=(f.acc||[]).map(a=>({k:a.acc,l:ACCL[a.acc]||a.acc,v:N(a.bal),c:ACCC[a.acc]||'#94A3B8'}));
+    const SRCC={tien_khach_hang:'#34D399',tien_vay:'#818CF8',von_chu_so_huu:'#38BDF8',giam_doc_ung:'#FBBF24',khac:'#94A3B8',chua_ro:'#FDA4AF'},SRCN={tien_khach_hang:'Còn lại từ tiền khách trả',tien_vay:'Còn lại từ tiền vay',von_chu_so_huu:'Vốn công ty',chua_ro:'Chi chưa rõ nguồn',khac:'Nguồn khác'};
+    const comp=src.filter(s=>s.code!=='the_tin_dung').map(s=>({k:s.code,v:N(s.in_all)-N(s.out_all)})).filter(x=>Math.abs(x.v)>=1);
+    const segs=(arr)=>{const pos=arr.filter(x=>x.v>0),tot=Math.max(1,pos.reduce((a,x)=>a+x.v,0));return pos.map(x=>`<span style="width:${x.v/tot*100}%;background:${x.c}"></span>`).join('')};
+    const accH=`<div class="stk"><div class="t">📍 Tiền đang nằm ở đâu</div><div class="bar">${segs(acc)}</div><div class="leg">${acc.map(a=>`<div class="${a.v<0?'neg':''}"><i style="background:${a.c}"></i>${esc(a.l)}<b>${fN(a.v)}</b></div>`).join('')}</div></div>`;
+    const cmp=comp.map(x=>({...x,c:SRCC[x.k]||'#94A3B8',l:SRCN[x.k]||SRCL[x.k]||x.k}));
+    const srcH=`<div class="stk"><div class="t">🧭 Số tiền này đến từ đâu</div><div class="bar">${segs(cmp)}</div><div class="leg">${cmp.map(a=>`<div class="${a.v<0?'neg':''}"><i style="background:${a.c}"></i>${esc(a.l)}<b>${fN(a.v)}</b></div>`).join('')}</div></div>`;
+    const neg=acc.find(a=>a.v<0);
+    // 2) thu từ ai – chi cho gì (kỳ đang xem)
+    const ip=(f.in_party||[]).filter(x=>N(x.p)>0).sort((a,b)=>N(b.p)-N(a.p));const ipMax=Math.max(1,...ip.map(x=>N(x.p)));
+    const inH=ip.slice(0,5).map(x=>`<div class="rw"><span>${esc(short(x.who))}<span class="tag ${x.fs==='tien_vay'?'tv':'tk'}">${x.fs==='tien_vay'?'vay':x.fs==='tien_khach_hang'?'khách':'khác'}</span></span><b>${fN(x.p)}</b><small><i style="width:${N(x.p)/ipMax*100}%;background:${x.fs==='tien_vay'?'#818CF8':'#34D399'}"></i></small></div>`).join('')||'<div class="note">Chưa có tiền vào trong kỳ.</div>';
+    const oc={};(f.out_cat_p||[]).forEach(x=>{oc[x.cat]=(oc[x.cat]||0)+N(x.amt)});const ocl=Object.entries(oc).sort((a,b)=>b[1]-a[1]);const ocMax=Math.max(1,...ocl.map(x=>x[1]));
+    const outH=ocl.slice(0,5).map(([k,v])=>`<div class="rw"><span>${esc(CAT[k]||k)}</span><b>${fN(v)}</b><small><i style="width:${v/ocMax*100}%;background:#FB7185"></i></small></div>`).join('')||'<div class="note">Chưa có khoản chi trong kỳ.</div>';
+    // 3) thác nước năng lực tài chính
+    const steps=[['Tiền đang có',T.cash,'#0F172A'],['Khách còn nợ',T.ar,'#10B981'],['Phải trả NCC, xe',-T.ap,'#F43F5E'],['Nợ vay',-T.loan,'#8B5CF6']];if(T.sal)steps.push(['Lương còn nợ',-T.sal,'#F59E0B']);
+    let run=0;const bars=steps.map(([l,v,c],i)=>{const a=i===0?0:run,b=i===0?v:run+v;run=b;return {l,v,c,lo:Math.min(a,b),hi:Math.max(a,b)}});bars.push({l:'Năng lực ròng',v:run,c:run<0?'#BE123C':'#047857',lo:Math.min(0,run),hi:Math.max(0,run),tot:1});
+    const mn=Math.min(0,...bars.map(b=>b.lo)),mxv=Math.max(1,...bars.map(b=>b.hi)),rg=mxv-mn,pct=x=>(x-mn)/rg*100;
+    const wf=`<div class="wf" style="--n:${bars.length}"><div class="zero" style="bottom:${pct(0)}%"></div>${bars.map(b=>`<div class="c"><span style="bottom:${pct(b.lo)}%;height:${Math.max(1.5,pct(b.hi)-pct(b.lo))}%;background:${b.c}"></span><em style="bottom:calc(${pct(b.hi)}% + 2px);color:${b.v<0&&!b.tot?'#BE123C':b.c}">${b.v>0&&!b.tot&&bars[0]!==b?'+':''}${fTr(b.v)}</em></div>`).join('')}</div><div class="wfl" style="--n:${bars.length}">${bars.map(b=>`<div>${esc(b.l)}</div>`).join('')}</div>`;
+    // 4) bảng vay & dự chi (thu gọn)
+    const top=u=>{const e=Object.entries(u||{}).sort((a,b)=>N(b[1])-N(a[1]));return e.slice(0,2).map(([k,v])=>`${esc((CAT[k]||k).split(',')[0])} ${fTr(v)}`).join(' · ')};
+    const lrows=plan.map(l=>{const late=l.due&&l.due<=t;return `<tr><td>${l.rank}</td><td>${d5(l.borrowed)}</td><td>${l.form==='the_tin_dung'?'<span class="bd card">Thẻ</span>':'<span class="bd">Tiền mặt</span>'}</td><td class="n">${fN(l.amount)}</td><td class="w">${top(l.uses)||esc(l.purpose||'')}</td><td>${l.due?`<span class="${late?'bd late':''}">${d5(l.due)}</span>`:'–'}</td><td>${l.eta?d5(l.eta):'<span class="r">chưa rõ</span>'}</td><td class="n"><b>${fN(l.left)}</b></td></tr>`}).join('');
+    const custSrc=plan.reduce((s,l)=>s+l.src.filter(x=>x.lb.startsWith('Tiền khách')).reduce((a,x)=>a+x.amt,0),0),gap=plan.reduce((s,l)=>s+l.gap,0),lateAR=((f.ar&&f.ar.list)||[]).filter(a=>a.due&&a.due<t);
+    const fmx=Math.max(1,...fc.map(x=>x.out));const fcH=fc.map(x=>`<div><div class="col"><span class="${N(x.ap)+N(x.sal)+N(x.loan)>0?'ap':''}" style="height:${Math.max(4,x.out/fmx*100)}%"></span></div>${wd(x.d)} ${d5(x.d).slice(0,2)}<b class="${x.bal<0?'r':'g'}">${fTr(x.bal)}</b></div>`).join('');
     const od=f.overdue_now||{};
     const card=(f.card||[]).map(c=>`<tr><td>${d5(c.d)}</td><td>${esc(c.plate||'')}</td><td>${esc(short(c.driver||''))}</td><td class="n">${fN(c.amount)}</td></tr>`).join('');
     const sal=(f.sal_paid||[]).map(x=>`<tr><td>${esc(x.who)}</td><td>${d5(x.on)}</td><td class="n">${fN(x.paid)}</td><td class="w">${esc(x.src||'')}</td></tr>`).join('');
-    const ocp=(f.out_cat_p||[]).slice().sort((a,b)=>N(b.amt)-N(a.amt)).map(x=>`<tr><td class="w">${esc(SRCL[x.fs]||x.fs)}</td><td class="w">${esc(CAT[x.cat]||x.cat)}</td><td class="n">${fN(x.amt)}</td></tr>`).join('');
     const pend=(f.pending||[]).map(x=>`<tr><td>${d5(x.d)}</td><td>${esc(ITEM[x.what]||CAT[x.what]||x.what)}</td><td class="n">${fN(x.amount)}</td></tr>`).join('');
-    return `<div class="fd"><style>${CSS2}</style><section class="card">
-      <div class="hd"><h2>💵 Thu – chi – vay & tồn quỹ</h2><span>${fD(f.from)} → ${fD(f.to)} · số dư đến ${fD(t)}</span></div>
-      <div class="kp"><div class="cash"><small>Tiền đang có</small><b>${fN(T.cash)}</b><i>${(f.acc||[]).map(a=>`${a.acc==='tien_mat'?'TM':'NH'} ${fN(a.bal)}`).join(' · ')}</i></div>
-        <div><small>Tiền thu vào</small><b class="g">${fN(T.pIn)}</b><i>khách ${fTr(T.pCust)} · vay ${fTr(T.pLoanCash)}</i></div>
-        <div><small>Tiền chi ra</small><b class="r">${fN(T.pOut)}</b><i>gồm quẹt thẻ ${fTr(T.pCard)}${T.pend?` · chưa rõ nguồn ${fTr(T.pend)}`:''}</i></div>
-        <div><small>Nợ vay còn lại</small><b class="v">${fN(T.loan)}</b><i>${T.loanLate?`<span class="r">đến hạn ${fTr(T.loanLate)}</span>`:'chưa đến hạn'} · ${plan.length} khoản</i></div></div>
+    return `<div class="fd"><style>${CSS2}</style>
+    <div class="top"><h2>💵 Tiền của công ty</h2><span>Thu chi ${fD(f.from)} → ${fD(f.to)} · số dư đến ${fD(t)}</span></div>
+    <div class="grid">
+      <section class="card hero"><div class="lbl"><span>Tiền đang có</span><em>${fD(t)}</em></div><div class="big">${fN(T.cash)}<i>đ</i></div>${accH}${srcH}
+        ${neg?`<div class="hn">Tiền mặt âm vì có khoản chi tiền mặt được trả bằng tiền khách chuyển vào tài khoản ngân hàng – cộng hai quỹ vẫn đúng tổng tiền đang có.</div>`:''}</section>
+      <section class="card"><div class="lbl"><span>Thu – chi trong kỳ</span><em>${fD(f.from).slice(0,5)} → ${fD(f.to).slice(0,5)}</em></div>
+        <div class="tc"><div class="in"><div class="lbl"><span>⬇ Tiền vào từ</span></div><div class="v">${fN(T.pIn)}</div>${inH}</div>
+          <div class="out"><div class="lbl"><span>⬆ Tiền chi cho</span></div><div class="v">${fN(T.pOut)}</div>${outH}${T.pCard?`<div class="note">Trong đó quẹt thẻ tín dụng mượn ${fN(T.pCard)} (không trừ tiền quỹ, tính vào nợ vay).</div>`:''}</div></div></section>
+    </div>
+    <section class="card mt"><div class="lbl"><span>Năng lực tài chính</span><em>nếu thu hết khách nợ và trả hết nợ hôm nay</em></div>${wf}
+      <div class="k3"><div><small>Nợ vay còn lại</small><b>${fN(T.loan)}</b>${T.loanLate?`<div class="r" style="font-size:11.5px">đến hạn ${fTr(T.loanLate)}</div>`:''}</div><div><small>Phải trả quá hạn</small><b class="${N(od.ap)?'r':''}">${fN(od.ap)}</b></div><div><small>Khách quá hạn</small><b class="${N(od.ar)?'r':''}">${fN(od.ar)}</b></div></div></section>
 
-      <div class="sec"><h3>Tiền vào – tiền ra theo nguồn</h3><div class="bars"><div class="br"><span>Thu vào</span><div class="tk">${bar(ins)}</div><b class="g">${fN(T.pIn)}</b></div><div class="br"><span>Chi ra</span><div class="tk">${bar(outs)}</div><b class="r">${fN(T.pOut)}</b></div></div><div class="lg">${lgd}</div></div>
-
-      <div class="sec"><h3>Năng lực tài chính</h3><div class="eq"><span>Tiền có ${fTr(T.cash)}</span>+<span>Khách nợ ${fTr(T.ar)}</span>−<span>Phải trả ${fTr(T.ap)}</span>−<span>Nợ vay ${fTr(T.loan)}</span>${T.sal?`−<span>Lương nợ ${fTr(T.sal)}</span>`:''}=<span class="res ${T.net<0?'r':''}" style="${T.net<0?'background:#BE123C;border-color:#BE123C':''}">${fTr(T.net)}</span></div></div>
-
-      <details class="fold"><summary>🏦 Tồn quỹ & tiền vay <em>còn nợ ${fTr(T.loan)} · ${plan.length} khoản${T.loanLate?` · <b class="r">đến hạn ${fTr(T.loanLate)}</b>`:''}</em></summary><div class="sec"><h3><em>${esc(lenders)} · đã vay ${fTr(T.loanAmt)} · đã dùng ${fTr(T.loanUsed)} · chưa dùng ${fN(T.loanIdle)}</em></h3>
-        <div class="tw"><table><thead><tr><th>Trả thứ</th><th>Ngày vay</th><th>Hình thức</th><th class="n">Số vay</th><th>Dùng cho</th><th>Hạn trả</th><th>Dự kiến trả</th><th class="n">Còn nợ</th></tr></thead><tbody>${lrows||'<tr><td colspan="8">Không có khoản vay.</td></tr>'}</tbody>
-        <tfoot><tr><td colspan="3">Tổng</td><td class="n">${fN(T.loanAmt)}</td><td colspan="3"></td><td class="n">${fN(T.loan)}</td></tr></tfoot></table></div>
-        <p class="note">Nguồn trả dự kiến: ${cashSrc?`tiền đang có ${fTr(cashSrc)} · `:''}tiền khách đang nợ ${fTr(custSrc)}${gap?` · <b class="r">còn thiếu ${fTr(gap)}</b>`:''}.${lateAR.length?` Ưu tiên đòi ngay khách quá hạn: ${lateAR.slice(0,3).map(a=>esc(short(a.who))+' '+fTr(a.open)).join(', ')}.`:''} Trả theo thứ tự: khoản đến hạn trước, hạn sớm, lãi cao.</p></div></details>
-
-      <details class="fold"><summary>📅 Dự chi 7 ngày tới <em>chi ${fTr(T.fcOut)} · còn <b class="${T.fcEnd<0?'r':'g'}">${fTr(T.fcEnd)}</b></em></summary><div class="sec"><h3><em>chi ${fTr(T.fcOut)} · tiền về ${fTr(T.fcIn)} · cuối kỳ <b class="${T.fcEnd<0?'r':'g'}">${fTr(T.fcEnd)}</b></em></h3><div class="fc">${fcH}</div>
-        <p class="note">Cột cam = chi vận hành (TB ${f.basis_days} ngày), đỏ = có công nợ/lương/trả vay đến hạn; số dưới = tiền còn lại. Đã quá hạn chưa trả: NCC/xe liên kết ${fTr(od.ap)}${N(od.loan)?`, nợ vay ${fTr(od.loan)}`:''}.</p></div></details>
-
-      <details><summary>Chi tiết: quẹt thẻ, lương đã chi, nguồn chi theo khoản${pend?', khoản chưa rõ nguồn':''}</summary><div class="sub">
-        ${card?`<div class="sec"><h3>Quẹt thẻ tín dụng mượn <em>${fN(T.card)}</em></h3><div class="tw"><table><thead><tr><th>Ngày</th><th>Xe</th><th>Tài xế</th><th class="n">Số tiền</th></tr></thead><tbody>${card}</tbody></table></div></div>`:''}
-        ${sal?`<div class="sec"><h3>Lương đã chi & nguồn tiền</h3><div class="tw"><table><thead><tr><th>Nhân viên</th><th>Ngày</th><th class="n">Số tiền</th><th>Nguồn</th></tr></thead><tbody>${sal}</tbody></table></div></div>`:''}
-        <div class="sec"><h3>Nguồn chi theo khoản</h3><div class="tw"><table><thead><tr><th>Nguồn</th><th>Chi cho</th><th class="n">Số tiền</th></tr></thead><tbody>${ocp}</tbody></table></div></div>
-        ${pend?`<div class="sec"><h3>Chưa rõ nguồn chi <em>${fN(T.pend)}</em></h3><div class="tw"><table><tbody>${pend}</tbody></table></div></div>`:''}
-      </div></details></section></div>`}
+    <details class="fold"><summary>🏦 Tồn quỹ & tiền vay <em>${esc([...new Set(plan.map(l=>l.lender))].join(', '))} · còn nợ ${fTr(T.loan)} · ${plan.length} khoản${T.loanLate?` · <b class="r">đến hạn ${fTr(T.loanLate)}</b>`:''}</em></summary><div class="in">
+      <div class="tw"><table><thead><tr><th>Trả thứ</th><th>Ngày vay</th><th>Hình thức</th><th class="n">Số vay</th><th>Dùng cho</th><th>Hạn trả</th><th>Dự kiến trả</th><th class="n">Còn nợ</th></tr></thead><tbody>${lrows||'<tr><td colspan="8">Không có khoản vay.</td></tr>'}</tbody><tfoot><tr><td colspan="3">Tổng</td><td class="n">${fN(T.loanAmt)}</td><td colspan="3"></td><td class="n">${fN(T.loan)}</td></tr></tfoot></table></div>
+      <p class="note">Nguồn trả dự kiến: tiền khách đang nợ ${fTr(custSrc)}${gap?` · <b class="r">còn thiếu ${fTr(gap)}</b>`:''}.${lateAR.length?` Đòi ngay khách quá hạn: ${lateAR.slice(0,3).map(a=>esc(short(a.who))+' '+fTr(a.open)).join(', ')}.`:''} Trả theo thứ tự: khoản đến hạn trước, hạn sớm, lãi cao.</p></div></details>
+    <details class="fold"><summary>📅 Dự chi 7 ngày tới <em>chi ${fTr(T.fcOut)} · tiền khách về ${fTr(T.fcIn)} · còn <b class="${T.fcEnd<0?'r':'g'}">${fTr(T.fcEnd)}</b></em></summary><div class="in"><div class="fc">${fcH}</div>
+      <p class="note">Cột cam = chi vận hành (TB ${f.basis_days} ngày), đỏ = có công nợ/lương/trả vay đến hạn; số dưới = tiền còn lại. Chưa tính khoản đã quá hạn: NCC/xe liên kết ${fTr(od.ap)}${N(od.loan)?`, nợ vay ${fTr(od.loan)}`:''}.</p></div></details>
+    <details class="fold"><summary>🧾 Chi tiết: quẹt thẻ, lương đã chi${pend?', khoản chưa rõ nguồn':''} <em>bấm để xem</em></summary><div class="in">
+      ${card?`<div class="lbl"><span>Quẹt thẻ tín dụng mượn</span><em>${fN(T.card)}</em></div><div class="tw"><table><thead><tr><th>Ngày</th><th>Xe</th><th>Tài xế</th><th class="n">Số tiền</th></tr></thead><tbody>${card}</tbody></table></div>`:''}
+      ${sal?`<div class="lbl mt"><span>Lương đã chi & nguồn tiền</span></div><div class="tw"><table><thead><tr><th>Nhân viên</th><th>Ngày</th><th class="n">Số tiền</th><th>Nguồn</th></tr></thead><tbody>${sal}</tbody></table></div>`:''}
+      ${pend?`<div class="lbl mt"><span>Chưa rõ nguồn chi</span><em>${fN(T.pend)}</em></div><div class="tw"><table><tbody>${pend}</tbody></table></div>`:''}</div></details></div>`}
 
   function bind(){}
 
