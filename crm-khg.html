@@ -5403,7 +5403,7 @@ function apply(t){const S=load(t._k2);const H=hdr(t);const L=H.map(lbl);
   // cột ngày đủ rộng để hiện đủ dd/mm/yyyy
   H2.forEach(th=>{if(/^ngày/.test(nrm(lbl(th)))&&th.style.display!=='none'&&th.offsetWidth&&th.offsetWidth<100)th.style.width='100px'});
   // ghim cột trái
-  let left=0;const P=new Set(pins);const maxW=((t.closest('.tw,.dgw')||{}).clientWidth||innerWidth)*0.6;let full=false;H2.forEach((th,i)=>{let p=(P.has(lbl(th))||(P.size>0&&th.classList.contains('ck')))&&!hid.has(lbl(th));if(p&&(full||left+th.offsetWidth>maxW)){p=false;full=true}rowsOf(t).forEach(r=>{const c=r.cells[i];if(!c)return;c.classList.toggle('xgpin',p);c.classList.remove('xgpin-last');c.style.left=p?left+'px':''});if(p)left+=th.offsetWidth});
+  let left=0;const P=new Set(pins);if(!S.pins)H2.forEach(th=>{if(P.has(lbl(th))&&th.offsetWidth>180)th.style.width='180px'});const maxW=((t.closest('.tw,.dgw')||{}).clientWidth||innerWidth)*0.7;let full=false;H2.forEach((th,i)=>{let p=(P.has(lbl(th))||(P.size>0&&th.classList.contains('ck')))&&!hid.has(lbl(th));if(p&&(full||left+th.offsetWidth>maxW)){p=false;full=true}rowsOf(t).forEach(r=>{const c=r.cells[i];if(!c)return;c.classList.toggle('xgpin',p);c.classList.remove('xgpin-last');c.style.left=p?left+'px':''});if(p)left+=th.offsetWidth});
   const lastP=H2.map((th,i)=>rowsOf(t)[0]?.cells[i]?.classList.contains('xgpin')?i:-1).filter(i=>i>=0).pop();if(lastP!=null)rowsOf(t).forEach(r=>r.cells[lastP]&&r.cells[lastP].classList.add('xgpin-last'));
   // ghim hàng lên đầu
   const tb=t.tBodies[0];if(tb){const rp=S.rows||[];const map=new Map([...tb.rows].map(r=>[rid(r),r]));[...rp].reverse().forEach(id=>{const r=map.get(id);if(r){tb.insertBefore(r,tb.firstChild);r.classList.add('xg-rpin')}})}
