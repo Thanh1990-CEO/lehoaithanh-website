@@ -190,6 +190,7 @@ details.more{margin-top:18px}details.more>summary{cursor:pointer;list-style:none
     row('','   – Đã thu trừ lương phải trả (âm = thiếu)',`C${c7+1}-C${c7+2}`,T.diff7,'');row('','   → Chủ công ty chi cho CEO để trả lương',`MAX(0,C${c7+2}-C${c7+1})`,T.owner,m.payOn?'Ngày chi lương: '+fD(m.payOn):'',1,{color:'FFC00000'});
     r++;rep.getCell(r,2).value='Đối chiếu – lợi nhuận trước thuế trên CRM (B02):';rep.getCell(r,2).font={...F,italic:true,size:9};rep.getCell(r,3).value=m.crm;rep.getCell(r,3).numFmt=NUM;rep.getCell(r,3).font={...F,size:9,color:{argb:'FF0000FF'}};r++;
     rep.getCell(r,2).value='Chênh lệch so với CRM (0 là khớp):';rep.getCell(r,2).font={...F,italic:true,size:9};rep.getCell(r,3).value={formula:`${cLN}-C${r-1}`,result:T.profit-m.crm};rep.getCell(r,3).numFmt=NUM;
+    if(window.KHGFLOW&&m.flow)try{KHGFLOW.sheets(wb,m.flow,{F,FB,NUM,DF,HF,TF,B,dt})}catch(e){console.error(e)}
     const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`KHG_Bao_cao_${m.from}_${m.to}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return buf}
   window.KHGOWN={model,html,bind,excel};
 })();

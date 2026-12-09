@@ -49,7 +49,7 @@ td{padding:7px 6px;border-bottom:1px solid #EEF2F0;vertical-align:top}td.n,th.n{
  <button class="hb" id="rf" title="Cập nhật">↻</button><button class="hb p" id="dl">⬇ Excel<span class="xl"> chi tiết</span></button></div></header>
 <main><div class="per" id="per"></div><div id="m"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-owner.js?v=119"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-owner.js?v=126"></script><script src="/khg-flow.js?v=126"></script>
 <script>
 const sb=supabase.createClient('https://kbpcmifwplbtggfcnfrx.supabase.co','sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt',{auth:{persistSession:false}});
 const TOK=new URLSearchParams(location.search).get('k')||'';
@@ -84,12 +84,12 @@ function perDraw(){const K=[['all','Tất cả'],['ngay','Ngày'],['tuan','Tuầ
   const g=$('#fGo');if(g)g.onclick=()=>{const a=$('#f1').value,b=$('#f2').value;if(!a||!b||a>b)return alert('Chọn khoảng ngày hợp lệ');ST.from=a;ST.to=b;ST.v=null;load()};
   const on=$('#per .chips .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
 // ---------- Tải số liệu ----------
-let D=null,OM=null;
+let D=null,OM=null,FL=null;
 async function load(){$('#m').innerHTML='<div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
   const to=ST.to&&ST.to>VN()&&ST.k!=='tuy'?VN():ST.to;
   const pf=ST.k==='all'?null:ST.from,pt=ST.k==='all'?null:to;
-  const [{data,error},ow]=await Promise.all([sb.rpc('khg_ceo_public',{p_token:TOK,p_from:pf,p_to:pt,p_detail:false}),sb.rpc('khg_owner_simple',{p_token:TOK,p_from:pf,p_to:pt})]);
-  OM=null;try{if(ow&&!ow.error&&ow.data)OM=KHGOWN.model(ow.data)}catch(e){console.error(e)}
+  const [{data,error},ow,fl]=await Promise.all([sb.rpc('khg_ceo_public',{p_token:TOK,p_from:pf,p_to:pt,p_detail:false}),sb.rpc('khg_owner_simple',{p_token:TOK,p_from:pf,p_to:pt}),sb.rpc('khg_owner_flow',{p_token:TOK,p_from:pf,p_to:pt})]);
+  OM=null;FL=(fl&&!fl.error&&fl.data)||null;if(fl&&fl.error)console.error(fl.error);try{if(ow&&!ow.error&&ow.data){OM=KHGOWN.model(ow.data);OM.flow=FL}}catch(e){console.error(e)}
   if(error){$('#m').innerHTML=`<div class="err"><h2>Không mở được báo cáo</h2><p>${esc(error.message)}</p><p style="color:var(--mut);font-size:13px">Link có thể đã được đổi. Liên hệ quản trị CRM để nhận link mới.</p></div>`;return}
   D=data;draw()}
 function calc(d){const FS=d.fs||{},LN=m=>N(((FS.lines||[]).find(x=>x.ma===m)||{}).v),FR=FS.rev||{},GV=FS.gv||{},QL=FS.ql||{},RV=d.rv||{},FKk=(d.fleet_kind&&d.fleet_kind.kinds)||[];
@@ -114,7 +114,7 @@ function draw(){const d=D,c=calc(d),t=d.today,A=d.ar_sched||{},CS=d.cash||{},LB=
   if(N(C.partner_nocost))al('a',`${C.partner_nocost} đơn xe liên kết chưa nhập giá trả nhà xe – lãi đang tính cao hơn thực tế.`);if(!AL.length)al('g','Không có cảnh báo lớn.');
   const TR=d.trend||[];const mx=Math.max(1,...TR.map(x=>Math.max(N(x.rev),N(x.thu),N(x.chi))));const tl=k=>d.grain==='day'?fD(k).slice(0,5):d.grain==='week'?'T'+isoWeek(k).w:'T'+(+k.slice(5,7))+'/'+k.slice(2,4);
   const ent=o=>Object.entries(o||{}).map(([k,v])=>[k,N(v)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-  $('#m').innerHTML=(OM?KHGOWN.html(OM):'')+`<details class="more"${OM?'':' open'}><summary>📊 Xem thêm: dòng tiền, công nợ, hiệu quả xe, khách hàng…</summary>
+  $('#m').innerHTML=(OM?KHGOWN.html(OM):'')+(FL&&window.KHGFLOW?KHGFLOW.html(FL):'')+`<details class="more"${OM?'':' open'}><summary>📊 Xem thêm: dòng tiền, công nợ, hiệu quả xe, khách hàng…</summary>
   <div class="kp">
    ${K('Doanh thu thuần',c.rev,`${nOrd} đơn đã giao · ${trips} chuyến${N((d.pending||{}).n)?` · ${d.pending.n} đơn chưa giao chưa tính`:''}`,'var(--g)')}
    ${K('Đã thu',c.paid,`${pct(c.paid,c.ordRev)} doanh thu đơn đã giao`,'#15803D',`<div class="bar"><i style="width:${c.ordRev?c.paid/c.ordRev*100:0}%;background:#15803D"></i><i style="width:${c.ordRev?c.open/c.ordRev*100:0}%;background:var(--a)"></i></div>`)}
@@ -149,7 +149,7 @@ function draw(){const d=D,c=calc(d),t=d.today,A=d.ar_sched||{},CS=d.cash||{},LB=
      <div class="note">Cần chi = công nợ đến hạn + lương + trả vay + định mức dầu, đi đường theo số xe chạy. Tiền về = khách trả đúng hạn.</div></div>
    <div class="card"><h3>⚠ Cần chú ý</h3>${AL.join('')}</div>
    <div class="card w"><h3>🏢 Quy mô hoạt động</h3><div class="mini"><div><b>${fN(C.customers)}</b><span>khách hàng · ${fN(C.new_customers)} mới trong kỳ</span></div><div><b>${fN(C.staff)}</b><span>nhân sự đang làm</span></div><div><b>${fN(C.vehicles)}</b><span>xe trong hệ thống</span></div><div><b>${fN(C.partners)}</b><span>đối tác xe liên kết</span></div></div></div>
-  </div></details><div class="foot">Số liệu lấy trực tiếp từ CRM KHG lúc ${new Date().toLocaleString('vi-VN')}. Bấm “⬇ Excel” để tải file báo cáo (sheet BÁO CÁO + Doanh thu, Đã thu, Chưa thu, Chi phí, Lương) của kỳ đang xem. Link chỉ dành cho Ban lãnh đạo.</div>`;if(OM)KHGOWN.bind($('#m'))}
+  </div></details><div class="foot">Số liệu lấy trực tiếp từ CRM KHG lúc ${new Date().toLocaleString('vi-VN')}. Bấm “⬇ Excel” để tải file báo cáo (sheet BÁO CÁO + Doanh thu, Đã thu, Chưa thu, Chi phí, Lương, Dòng tiền, Nguồn tiền, Khoản vay, Quẹt thẻ, Dự chi 7 ngày) của kỳ đang xem. Link chỉ dành cho Ban lãnh đạo.</div>`;if(OM)KHGOWN.bind($('#m'))}
 // ---------- Excel chi tiết ----------
 async function excel(){const b=$('#dl');b.disabled=true;const old=b.innerHTML;b.textContent='Đang tạo…';
   try{if(!window.ExcelJS)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});

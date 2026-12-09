@@ -382,7 +382,7 @@ tr.rw:hover td{background:#FFF7F7}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/khg-presence.js?v=107"></script>
-<script src="/khg-fin-xlsx.js?v=115"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=126"></script>
 <script>
 /*KADDR-START*/
 /* KHG · Gợi ý địa chỉ nhanh dùng chung (CRM + các app)
@@ -5537,11 +5537,11 @@ async function leaseView(h){await ensureRef('vehicles');const vn=today();const a
   await renderList('vleases',$('#lsList'),{sumKey:'monthly_price'})}
 // ---------- Thanh toán lương: đã trả / trả % / hẹn ngày ----------
 E.salary.f.push({h:'Thanh toán lương'},{k:'pay_due_date',l:'Hạn cuối thanh toán',t:'date',list:true,hint:'Mặc định: tháng +10 ngày, tuần +3 ngày sau kỳ'},{k:'pay_plan_date',l:'Hẹn ngày chi',t:'date',list:true},{k:'paid_amount',l:'Đã trả',t:'money',ro:true,list:true},{k:'paid_on',l:'Ngày trả gần nhất',t:'date',ro:true},{k:'pay_note',l:'Ghi chú chi lương',t:'text'});
-async function salPay(id,mode,done){const {data:r}=await sb.from('khg_salary').select('*').eq('id',id).single();if(!r)return;await ensureRef('people');const nm=REF.people[r.person_id]||'';const left=Math.max(0,Number(r.total)-Number(r.paid_amount||0));
+async function salPay(id,mode,done){const {data:r}=await sb.from('khg_salary').select('*').eq('id',id).single();if(!r)return;await v126Loans();await ensureRef('people');const nm=REF.people[r.person_id]||'';const left=Math.max(0,Number(r.total)-Number(r.paid_amount||0));
   if(mode==='hen')return quickForm('Hẹn ngày chi lương · '+nm,[{k:'plan',l:'Hẹn ngày chi',t:'date',req:true},{k:'due',l:'Hạn cuối thanh toán',t:'date'},{k:'note',l:'Ghi chú',t:'text'}],async v=>{const {error}=await sb.rpc('khg_salary_plan',{p_ids:[id],p_plan:v.plan,p_due:v.due||null,p_note:v.note||null});if(error){toast(error.message);return false}toast('Đã hẹn ngày chi – hiện trên dự toán CEO');done&&done()},{plan:r.pay_plan_date||r.pay_due_date||today(),due:r.pay_due_date});
   const part=mode==='part';
-  quickForm((part?'Thanh toán một phần lương · ':'Đã thanh toán lương · ')+nm+` · thực lĩnh ${fmtN(r.total)} · đã trả ${fmtN(r.paid_amount||0)} · còn ${fmtN(left)}`,[...(part?[{k:'pct',l:'Trả bao nhiêu %',t:'num',hint:'Gõ % hoặc gõ thẳng số tiền'}]:[]),{k:'amount',l:'Số tiền chi lần này',t:'money',req:true},{k:'account',l:'Chi từ',t:'sel',o:'account',req:true},{k:'date',l:'Ngày chi lương',t:'date',req:true},...(part?[{k:'plan',l:'Hẹn ngày trả phần còn lại',t:'date'},{k:'due',l:'Hạn cuối trả hết',t:'date'}]:[]),{k:'note',l:'Ghi chú',t:'text'}],
-    async v=>{const amt=moneyParse(v.amount);if(!amt)return toast('Nhập số tiền'),false;const {data:rem,error}=await sb.rpc('khg_pay_salary_part',{p_id:id,p_amount:amt,p_account:v.account,p_date:v.date,p_note:v.note||null});if(error){toast(error.message);return false}
+  quickForm((part?'Thanh toán một phần lương · ':'Đã thanh toán lương · ')+nm+` · thực lĩnh ${fmtN(r.total)} · đã trả ${fmtN(r.paid_amount||0)} · còn ${fmtN(left)}`,[...(part?[{k:'pct',l:'Trả bao nhiêu %',t:'num',hint:'Gõ % hoặc gõ thẳng số tiền'}]:[]),{k:'amount',l:'Số tiền chi lần này',t:'money',req:true},{k:'account',l:'Chi từ quỹ',t:'sel',o:'account',req:true},{k:'fund',l:'Tiền trả lương lấy từ đâu? (bắt buộc)',t:'sel',o:'fund_pay',req:true},{k:'fund_ref',l:'Diễn giải nguồn (mã đơn khách đã thu, người ứng…)',t:'text'},{k:'loan',l:'Khoản vay dùng để trả (nếu lấy từ tiền vay)',t:'sel',o:'_loans'},{k:'date',l:'Ngày chi lương',t:'date',req:true},...(part?[{k:'plan',l:'Hẹn ngày trả phần còn lại',t:'date'},{k:'due',l:'Hạn cuối trả hết',t:'date'}]:[]),{k:'note',l:'Ghi chú',t:'text'}],
+    async v=>{const amt=moneyParse(v.amount);if(!amt)return toast('Nhập số tiền'),false;if(['tien_vay','the_tin_dung'].includes(v.fund)&&!v.loan)return toast('Chọn khoản vay dùng để trả lương'),false;const {data:rem,error}=await sb.rpc('khg_pay_salary_part',{p_id:id,p_amount:amt,p_account:v.account,p_date:v.date,p_note:v.note||null,p_fund:v.fund,p_fund_ref:v.fund_ref||null,p_loan:v.loan||null});if(error){toast(error.message);return false}
       if(part&&(v.plan||v.due)&&rem>0)await sb.rpc('khg_salary_plan',{p_ids:[id],p_plan:v.plan||r.pay_plan_date||r.pay_due_date,p_due:v.due||null,p_note:null});
       toast(rem>0?`Đã chi ${fmtN(amt)} · còn ${fmtN(rem)} chưa trả`:'Đã thanh toán đủ lương, ghi sổ quỹ');done&&done()},
     {pct:part?50:'',amount:part?Math.round(left/2):left,account:'ngan_hang',date:today(),due:r.pay_due_date});
@@ -8693,6 +8693,43 @@ ICONS.presence=IC('<circle cx="12" cy="11" r="3"/><path d="M12 21s-7-6.2-7-11a7 
 $('#logout').onclick=async()=>{try{KHGP.stop()}catch(e){}await sb.auth.signOut().catch(()=>{});location.hash='';location.reload()};
 (async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)start(data.session);else $('#login').classList.remove('hidden')})();
 })();
+</script>
+<script>
+// ===================== v126 · NGUỒN CHI (TIỀN TỪ ĐÂU) · HÌNH THỨC VAY · DÒNG TIỀN & NGUỒN VỐN =====================
+Object.assign(O,{fund_source:{von_chu_so_huu:'Tiền công ty (vốn chủ sở hữu)',tien_khach_hang:'Tiền khách hàng thanh toán',tien_vay:'Tiền vay (tiền mặt / chuyển khoản)',the_tin_dung:'Thẻ tín dụng (mượn / vay)',giam_doc_ung:'Giám đốc / cá nhân ứng trước',tai_xe_ung:'Tài xế / nhân viên tự ứng',tam_ung:'Từ tiền tạm ứng đã cấp',cong_no_ncc:'Chưa trả – ghi công nợ NCC',khac:'Nguồn khác',chua_ro:'⚠ Chưa xác định – cần bổ sung'},
+  loan_form:{tien_mat:'Vay tiền mặt (giao tay / nộp vào TK người nhận)',chuyen_khoan:'Vay chuyển khoản vào TK công ty',the_tin_dung:'Mượn thẻ tín dụng để quẹt',chi_ho:'Người cho vay trả hộ thẳng cho NCC',mua_chiu:'Mua chịu / ghi nợ tại NCC',thue_tra_cham:'Thuê xe / tài sản trả chậm',gd_ung_von:'Giám đốc / thành viên ứng vốn',vay_ngan_hang:'Vay ngân hàng / tổ chức tín dụng',khach_ung_truoc:'Khách hàng ứng trước / đặt cọc'},_loans:{}});
+O.fund_pay=Object.fromEntries(Object.entries(O.fund_source).filter(([k])=>!['chua_ro','cong_no_ncc','tam_ung'].includes(k)));
+O.pay_method=Object.assign({},O.pay_method,{the:'Quẹt thẻ'});
+async function v126Loans(){try{const {data}=await sb.from('khg_loans').select('id,lender,loan_form,amount,borrowed_on,repaid,status').is('archived_at',null).eq('status','dang_vay').order('borrowed_on');
+  O._loans=Object.fromEntries((data||[]).map(l=>[l.id,`${l.lender} · ${O.loan_form[l.loan_form]||l.loan_form} · ${fmtD(l.borrowed_on)} · ${fmtN(l.amount)}`]))}catch(e){}}
+(function(){const ins=(cfg,key,...flds)=>{if(!cfg||cfg.f.some(x=>x.k===flds[0].k))return;const i=cfg.f.findIndex(x=>x.k===key);cfg.f.splice(i<0?cfg.f.length:i+1,0,...flds)};
+  const FO=Object.keys(O.fund_source).filter(k=>k!=='chua_ro');
+  ins(E.expenses,'payment_method',{k:'fund_source',l:'Nguồn chi – tiền lấy từ đâu? (bắt buộc)',t:'sel',o:'fund_source',list:true,chips:true,only:FO,hint:'Tiền vay / thẻ tín dụng → chọn khoản vay ở ô “Khoản vay / thẻ đã dùng”. Tiền khách → ghi mã đơn ở ô Diễn giải nguồn.'},{k:'fund_ref',l:'Diễn giải nguồn (mã đơn khách, tên người ứng, số thẻ…)',t:'text'});
+  const lf=E.expenses.f.find(x=>x.k==='loan_id');if(lf){lf.l='Khoản vay / thẻ tín dụng đã dùng';lf.hint='Bắt buộc khi nguồn chi là Tiền vay hoặc Thẻ tín dụng'}
+  E.expenses.filters.push(['fund_source','fund_source']);
+  const of=E.expenses.onForm;E.expenses.onForm=(frm,row)=>{if(of)try{of(frm,row)}catch(e){console.warn(e)}
+    const rs=[...frm.querySelectorAll('input[name="fund_source"]')];rs.forEach(r=>r.required=true);
+    const lt=frm.querySelector('[name="loan_id__t"]'),fr=frm.querySelector('[name="fund_ref"]');
+    const sync=()=>{const v=(rs.find(r=>r.checked)||{}).value||'';if(lt)lt.required=['tien_vay','the_tin_dung'].includes(v);if(fr)fr.placeholder=v==='tien_khach_hang'?'VD: KHG-081226-0091 · Lalamove':v==='giam_doc_ung'||v==='tai_xe_ung'?'Tên người đã ứng tiền':v==='the_tin_dung'?'Thẻ của ai (VD: thẻ A Huy Toàn Mỹ)':''};
+    rs.forEach(r=>r.addEventListener('change',sync));sync();
+    if(row&&row.fund_source==='chua_ro'){const b=document.createElement('div');b.className='sub';b.style.cssText='background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:8px 10px;margin:6px 0;color:#92400E';b.innerHTML='⚠ Khoản chi này <b>chưa xác định nguồn tiền</b>. Chọn đúng “Nguồn chi” rồi Lưu.';const h=frm.querySelector('[name="fund_ref"]');(h&&h.closest('.fld,label,div')||frm).before(b)}};
+  ins(E.cash,'account',{k:'fund_source',l:'Nguồn tiền (thu từ đâu / chi bằng tiền nào)',t:'sel',o:'fund_source',list:true,req:true},{k:'fund_ref',l:'Diễn giải nguồn',t:'text'},{k:'loan_id',l:'Khoản vay liên quan',t:'fk',ref:'loans'});
+  E.cash.filters.push(['fund_source','fund_source']);
+  ins(E.advances,'account',{k:'fund_source',l:'Tiền tạm ứng lấy từ đâu?',t:'sel',o:'fund_source',list:true,req:true},{k:'fund_ref',l:'Diễn giải nguồn',t:'text'});
+  ins(E.loans,'amount',{k:'loan_form',l:'Hình thức vay',t:'sel',o:'loan_form',list:true,req:true,def:'tien_mat',hint:'Thẻ tín dụng: số tiền vay tự cộng từ các lần quẹt (chi phí chọn nguồn Thẻ tín dụng + khoản vay này)'},{k:'received_to',l:'Tiền nhận vào đâu / quẹt ở đâu',t:'text',list:true,hint:'VD: TK cá nhân Lê Hoài Thanh (giữ hộ công ty)'},{k:'card_info',l:'Thông tin thẻ (4 số cuối, ngân hàng)',t:'text'},{k:'credit_limit',l:'Hạn mức được dùng',t:'money'});
+  E.loans.title='Tiền vay & nguồn vốn';E.loans.filters.push(['loan_form','loan_form']);
+  const am=E.loans.f.find(x=>x.k==='amount');if(am){am.hint='Thẻ tín dụng: để 0 – hệ thống tự cộng các lần quẹt';am.req=false;am.def=0}
+})();
+// Báo cáo: Dòng tiền & nguồn vốn
+{const i=RSUB.findIndex(x=>x[0]==='fin');if(!RSUB.some(x=>x[0]==='cashflow'))RSUB.splice(i>=0?i+1:RSUB.length,0,['cashflow','💵 Dòng tiền & nguồn vốn',['admin','ke_toan','quan_ly']])}
+VIEWS.cashflow=async m=>{m.innerHTML='<div class="empty">Đang tải dòng tiền…</div>';
+  const {data,error}=await sb.rpc('khg_owner_flow',{p_token:null,p_from:null,p_to:null});
+  if(error){m.innerHTML=`<div class="empty">Lỗi: ${esc(error.message)}</div>`;return}
+  m.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn" id="cfCh">⚠ Khoản chi chưa rõ nguồn</button><button class="btn" id="cfLo">🏦 Sổ vay</button><button class="btn" id="cfQu">📒 Sổ quỹ</button><span style="flex:1"></span><button class="btn" id="cfRf">⟳ Tải lại</button></div>`+(window.KHGFLOW?KHGFLOW.html(data):'<div class="empty">Thiếu khg-flow.js</div>');
+  $('#cfRf').onclick=()=>VIEWS.cashflow(m);
+  $('#cfLo').onclick=()=>{const h=document.createElement('div');modal('<h3>Tiền vay & nguồn vốn</h3><div id="cfLoL"></div>',true);renderList('loans',$('#cfLoL'),{sumKey:'amount'})};
+  $('#cfQu').onclick=()=>go('cash');
+  $('#cfCh').onclick=()=>{modal('<h3>Khoản chi chưa xác định nguồn tiền</h3><p class="sub">Bấm từng dòng để chọn “Nguồn chi”.</p><div id="cfChL"></div>',true);dataGrid($('#cfChL'),'expenses',{allDates:true,inModal:true,eq:{fund_source:'chua_ro'}})}};
 </script>
 <script>
 // ===== KInstall: cài app lên màn hình chính (Android, iPhone, máy tính) =====
