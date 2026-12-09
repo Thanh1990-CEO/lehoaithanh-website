@@ -5366,7 +5366,7 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan)}).observe(document
 const st=document.createElement('style');st.textContent=`
 .tw:has(table.xg),.dgw:has(table.xg){max-height:78vh!important;overflow:auto!important}
 table.xg thead th{z-index:4;background:var(--th,#F8F5F4)}table.xg th[draggable=true]{cursor:grab}table.xg th.xg-over{box-shadow:inset 3px 0 0 #C8102E}table.xg th.xg-src{opacity:.45}
-table.xg .xgpin{position:sticky;z-index:2;background:var(--card,#fff)}table.xg thead .xgpin{z-index:5;background:var(--th,#F8F5F4)}table.xg .xgpin-last{box-shadow:3px 0 4px -2px rgba(0,0,0,.18)}
+table.xg .xgpin{position:sticky;z-index:2;background:var(--card,#fff)}table.xg thead .xgpin{z-index:5;background:var(--th,#F8F5F4)}table.xg .xgpin-last{box-shadow:3px 0 4px -2px rgba(0,0,0,.18)}table.xg tbody tr.sel>td.xgpin{background:#FDECEC}
 table.xg tbody tr.xg-rpin>td{background:#FFF8E1}table.xg tbody tr.xg-rpin>td:first-child{box-shadow:inset 3px 0 0 #F59E0B}
 table.xg tbody tr.xg-rover>td{box-shadow:inset 0 3px 0 #C8102E}table.xg tbody tr.xg-rsrc{opacity:.4}
 table.xg tbody td:first-child{position:relative}table.xg tbody td.xgpin,table.xg thead th.xgpin{position:sticky}table.xg tbody tr:hover>td:first-child::before{content:'⠿';position:absolute;left:1px;top:50%;transform:translateY(-50%);color:#B0A4A2;font-size:12px;cursor:grab}
@@ -5383,9 +5383,12 @@ function menu(x,y,items){document.querySelectorAll('.xgmenu').forEach(m=>m.remov
   items.forEach(([l,f])=>{if(!l){const hr=document.createElement('div');hr.style.cssText='height:1px;background:#EEE;margin:3px 0';m.appendChild(hr);return}const b=document.createElement('button');b.innerHTML=l;b.onclick=()=>{m.remove();f()};m.appendChild(b)});
   document.body.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-8)+'px';m.style.top=Math.min(y,innerHeight-r.height-8)+'px';
   setTimeout(()=>document.addEventListener('mousedown',function h(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',h)}}),0);return m}
+// v125: bảng có Mã đơn + Ngày lấy hàng → mặc định ghim STT · Mã đơn · Ngày lấy hàng · Ngày giao hàng (người dùng bỏ ghim thì nhớ theo lựa chọn)
+const nrm=x=>String(x||'').replace(/[\s▾▴▲▼↓↑⇅⬍]+$/,'').trim().toLowerCase();const DPIN=['stt','mã đơn','ngày lấy hàng','ngày giao hàng'];
+function defPins(L){const N=L.map(nrm);if(!N.includes('mã đơn')||!N.some(x=>x.startsWith('ngày lấy')))return [];return DPIN.map(d=>L[N.findIndex(x=>x===d||(d!=='stt'&&x.startsWith(d)))]).filter(Boolean)}
 function apply(t){const S=load(t._k2);const H=hdr(t);const L=H.map(lbl);
   // thứ tự cột
-  let want=(S.order||[]).filter(x=>L.includes(x));const pins=(S.pins||[]).filter(x=>L.includes(x));
+  let want=(S.order||[]).filter(x=>L.includes(x));const pins=(S.pins?S.pins:defPins(L)).filter(x=>L.includes(x));
   if(want.length||pins.length){const rest=L.filter(x=>!want.includes(x));// cột mới giữ vị trí tương đối
     let order=want.length?[...want]:[...L];rest.forEach(x=>{if(!order.includes(x)){const i=L.indexOf(x);order.splice(Math.min(i,order.length),0,x)}});
     const ck=L.filter((x,i)=>H[i].classList.contains('ck'));order=[...ck,...pins.filter(p=>!ck.includes(p)),...order.filter(x=>!ck.includes(x)&&!pins.includes(x))];
@@ -5393,17 +5396,17 @@ function apply(t){const S=load(t._k2);const H=hdr(t);const L=H.map(lbl);
   // ẩn cột
   const hid=new Set(S.hidden||[]);const H2=hdr(t);H2.forEach((th,i)=>{const h=hid.has(lbl(th));rowsOf(t).forEach(r=>{const c=r.cells[i];if(c)c.style.display=h?'none':''})});
   // ghim cột trái
-  let left=0;const P=new Set(pins);H2.forEach((th,i)=>{const p=P.has(lbl(th))&&!hid.has(lbl(th));rowsOf(t).forEach(r=>{const c=r.cells[i];if(!c)return;c.classList.toggle('xgpin',p);c.classList.remove('xgpin-last');c.style.left=p?left+'px':''});if(p)left+=th.offsetWidth});
+  let left=0;const P=new Set(pins);H2.forEach((th,i)=>{const p=(P.has(lbl(th))||(P.size>0&&th.classList.contains('ck')))&&!hid.has(lbl(th));rowsOf(t).forEach(r=>{const c=r.cells[i];if(!c)return;c.classList.toggle('xgpin',p);c.classList.remove('xgpin-last');c.style.left=p?left+'px':''});if(p)left+=th.offsetWidth});
   const lastP=H2.map((th,i)=>P.has(lbl(th))&&!hid.has(lbl(th))?i:-1).filter(i=>i>=0).pop();if(lastP!=null)rowsOf(t).forEach(r=>r.cells[lastP]&&r.cells[lastP].classList.add('xgpin-last'));
   // ghim hàng lên đầu
   const tb=t.tBodies[0];if(tb){const rp=S.rows||[];const map=new Map([...tb.rows].map(r=>[rid(r),r]));[...rp].reverse().forEach(id=>{const r=map.get(id);if(r){tb.insertBefore(r,tb.firstChild);r.classList.add('xg-rpin')}})}
   t.style.width=hdr(t).filter(th=>th.style.display!=='none').reduce((s,h)=>s+h.offsetWidth,0)+'px'}
 function setS(t,f){const S=load(t._k2);f(S);save(t._k2,S);apply(t)}
-function colsPanel(t,btn){const H=hdr(t);const S=load(t._k2);const hid=new Set(S.hidden||[]),pins=new Set(S.pins||[]);const r=btn.getBoundingClientRect();
+function colsPanel(t,btn){const H=hdr(t);const S=load(t._k2);const hid=new Set(S.hidden||[]),pins=new Set(S.pins||defPins(H.map(lbl)));const r=btn.getBoundingClientRect();
   const m=menu(r.left,r.bottom+4,[]);m.innerHTML=`<div style="padding:6px 8px;font-weight:700">Cột hiển thị <span style="font-weight:400;color:#8A7F7D">· 📌 ghim bên trái · kéo tiêu đề cột để đổi chỗ</span></div><div class="xgcols">${H.filter(th=>!th.classList.contains('ck')&&lbl(th)).map(th=>`<label><input type="checkbox" data-c="${encodeURIComponent(lbl(th))}" ${hid.has(lbl(th))?'':'checked'}> ${lbl(th)}<span class="pn ${pins.has(lbl(th))?'on':''}" data-p="${encodeURIComponent(lbl(th))}" title="Ghim cột bên trái">📌</span></label>`).join('')}</div>
    <div style="display:flex;gap:6px;padding:6px"><button data-all style="flex:1;text-align:center;border:1px solid #E3D9D7">Hiện tất cả</button><button data-rs style="flex:1;text-align:center;border:1px solid #E3D9D7">⟲ Về mặc định</button></div>`;
   m.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>setS(t,S2=>{const x=decodeURIComponent(c.dataset.c);const s=new Set(S2.hidden||[]);c.checked?s.delete(x):s.add(x);S2.hidden=[...s]}));
-  m.querySelectorAll('[data-p]').forEach(p=>p.onclick=e=>{e.preventDefault();const x=decodeURIComponent(p.dataset.p);p.classList.toggle('on');setS(t,S2=>{const s=S2.pins||[];S2.pins=s.includes(x)?s.filter(y=>y!==x):[...s,x]})});
+  m.querySelectorAll('[data-p]').forEach(p=>p.onclick=e=>{e.preventDefault();const x=decodeURIComponent(p.dataset.p);p.classList.toggle('on');setS(t,S2=>{const s=S2.pins||defPins(hdr(t).map(lbl));S2.pins=s.includes(x)?s.filter(y=>y!==x):[...s,x]})});
   m.querySelector('[data-all]').onclick=()=>{setS(t,S2=>{S2.hidden=[]});m.remove()};
   m.querySelector('[data-rs]').onclick=()=>{try{localStorage.removeItem(t._k2)}catch(e){}m.remove();toast&&toast('Đã về mặc định – mở lại mục này (hoặc F5) để thấy thứ tự cột gốc')}}
 window.XG2=function(t,k){if(t._xg2)return;t._xg2=1;t._k2='xgv:'+k;const H=hdr(t);H.forEach(lbl);apply(t);
@@ -5413,8 +5416,8 @@ window.XG2=function(t,k){if(t._xg2)return;t._xg2=1;t._k2='xgv:'+k;const H=hdr(t)
     th.addEventListener('dragend',()=>{th.classList.remove('xg-src');hdr(t).forEach(h=>h.classList.remove('xg-over'));src=-1});
     th.addEventListener('dragover',e=>{if(src<0)return;e.preventDefault();hdr(t).forEach(h=>h.classList.remove('xg-over'));th.classList.add('xg-over')});
     th.addEventListener('drop',e=>{if(src<0)return;e.preventDefault();const to=hdr(t).indexOf(th);moveCol(t,src,to);setS(t,S=>{S.order=hdr(t).map(lbl)})});
-    th.addEventListener('contextmenu',e=>{e.preventDefault();const x=lbl(th);const S=load(t._k2);const pinned=(S.pins||[]).includes(x);
-      menu(e.clientX,e.clientY,[[pinned?'📌 Bỏ ghim cột':'📌 Ghim cột bên trái (luôn thấy khi cuộn ngang)',()=>setS(t,S2=>{const s=S2.pins||[];S2.pins=pinned?s.filter(y=>y!==x):[...s,x]})],
+    th.addEventListener('contextmenu',e=>{e.preventDefault();const x=lbl(th);const S=load(t._k2);const pinned=(S.pins||defPins(hdr(t).map(lbl))).includes(x);
+      menu(e.clientX,e.clientY,[[pinned?'📌 Bỏ ghim cột':'📌 Ghim cột bên trái (luôn thấy khi cuộn ngang)',()=>setS(t,S2=>{const s=S2.pins||defPins(hdr(t).map(lbl));S2.pins=pinned?s.filter(y=>y!==x):[...s,x]})],
         ['⇤ Đưa cột lên đầu',()=>{moveCol(t,hdr(t).indexOf(th),hdr(t).findIndex(h=>!h.classList.contains('ck')));setS(t,S2=>{S2.order=hdr(t).map(lbl)})}],
         ['⇥ Đưa cột xuống cuối',()=>{moveCol(t,hdr(t).indexOf(th),hdr(t).length-1);setS(t,S2=>{S2.order=hdr(t).map(lbl)})}],
         ['👁 Ẩn cột này',()=>setS(t,S2=>{S2.hidden=[...new Set([...(S2.hidden||[]),x])]})],null,['☰ Chọn cột hiển thị…',()=>colsPanel(t,th)]])})});
