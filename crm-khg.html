@@ -382,7 +382,7 @@ tr.rw:hover td{background:#FFF7F7}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/khg-presence.js?v=107"></script>
-<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=126c"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=127"></script>
 <script>
 /*KADDR-START*/
 /* KHG · Gợi ý địa chỉ nhanh dùng chung (CRM + các app)
@@ -1216,7 +1216,7 @@ const bar2=(a,b,ca,cb)=>{const t=Math.max(1,a+b);return `<div style="display:fle
 
 // ---- v46: gộp các khoản vay cùng một người cho vay
 const lnKey=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/\s+/g,' ').trim();
-function loanGroups(L){const M=new Map();L.forEach(l=>{const k=lnKey(l.lender);if(!M.has(k))M.set(k,[]);M.get(k).push(l)});return [...M.values()].map(g=>g.sort((a,b)=>String(a.borrowed_on||'').localeCompare(String(b.borrowed_on||''))))}
+function loanGroups(L){const M=new Map();L.forEach(l=>{const k=lnKey(l.lender);if(!M.has(k))M.set(k,[]);M.get(k).push(l)});return [...M.values()].map(g=>g.sort((a,b)=>String(b.borrowed_on||'').localeCompare(String(a.borrowed_on||''))))}
 function loanGroupHTML(G,today){const N=x=>Number(x)||0;const amt=G.reduce((s,l)=>s+N(l.amount),0),sp=G.reduce((s,l)=>s+N(l.spent),0),rp=G.reduce((s,l)=>s+N(l.repaid),0),debt=G.reduce((s,l)=>s+N(l.debt),0);const left=Math.max(0,amt-sp);
   const act=G.filter(l=>l.status==='dang_vay');const dues=act.map(l=>l.due_on).filter(Boolean).sort();const late=dues.length&&dues[0]<today;const can=has(['admin','ke_toan']);
   const rows=G.map(l=>{const over=N(l.spent)-N(l.amount);const lt=l.status==='dang_vay'&&l.due_on&&l.due_on<today;
@@ -2364,7 +2364,7 @@ function ringAlarm(o){
   if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
 }
 async function openOrder(o,after){
-  const {data:ev}=await sb.from('khg_order_events').select('*').eq('order_id',o.id).order('created_at');
+  const {data:ev}=await sb.from('khg_order_events').select('*').eq('order_id',o.id).order('created_at',{ascending:false});
   await ensureRef('people');
   const tl=`<h3 style="margin-top:16px">Hành trình chuyến</h3>${(ev||[]).length?`<ul class="tl">${ev.map(e=>`<li>${pill('trip',e.status)} ${esc(REF.people[e.person_id]||'')} · ${fmtDT(e.created_at)}${e.note?' · '+esc(e.note):''}${e.lat?` · <a href="https://maps.google.com/?q=${e.lat},${e.lng}" target="_blank" rel="noopener">vị trí</a>`:''}</li>`).join('')}</ul>`:'<p class="sub">Tài xế chưa cập nhật.</p>'}
    <div class="bar"><button class="btn p s" id="ooAssign">${o.driver_id?'Đổi tài xế':'Giao tài xế'}</button>${o.route_url?`<a class="btn s" href="${esc(o.route_url)}" target="_blank" rel="noopener">Bản đồ lộ trình</a>`:''}${o.track_token?`<button class="btn s" id="ooTrack">Link theo dõi cho khách</button>`:''}</div>
@@ -2547,7 +2547,7 @@ async function toDataURL(path){try{const u=await signed(path);const b=await (awa
 async function profilesHTML(list,forWord){
   await Promise.all(['vehicles'].map(ensureRef));
   const ids=list.map(p=>p.id);
-  const {data:files}=await sb.from('khg_files').select('*').eq('entity_type','person').in('entity_id',ids).order('created_at');
+  const {data:files}=await sb.from('khg_files').select('*').eq('entity_type','person').in('entity_id',ids).order('created_at',{ascending:false});
   const parts=[];
   for(const p of list){
     const fs=(files||[]).filter(f=>f.entity_id===p.id);
@@ -3135,7 +3135,7 @@ const VIEWS={
    <div class="kpis" id="bk"></div><div class="card"><div class="chat" id="bc"><div class="empty">Đang tải…</div></div></div>`;
    let rows=[];
    const load=async()=>{
-     let q=sb.from('khg_bot_log').select('*').gte('created_at',tsFrom(st.from)).lt('created_at',tsTo(st.to)).order('created_at',{ascending:true}).limit(2000);
+     let q=sb.from('khg_bot_log').select('*').gte('created_at',tsFrom(st.from)).lt('created_at',tsTo(st.to)).order('created_at',{ascending:false}).limit(2000);
      if(st.person)q=q.eq('person_id',st.person);if(st.intent)q=q.eq('intent',st.intent);if(st.q)q=q.ilike('text','%'+st.q+'%');
      const {data,error}=await q;if(error){$('#bc').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}rows=data||[];
      const vin=rows.filter(r=>r.direction==='vao');const by=k=>vin.filter(r=>r.intent===k).length;
@@ -3300,7 +3300,7 @@ async function viewWallet(m){
         async v=>{const {error}=await sb.from('khg_wallet_tx').insert({...v,status:'da_xac_nhan',created_by:ME.id,confirmed_by:ME.id,confirmed_at:new Date().toISOString()});if(error){toast(error.message);return false}toast('Đã ghi sổ ví');sw('sum')},{kind:'ky_quy_nop',method:'chuyen_khoan'});
       return}
     if(n==='pend'){
-      const {data}=await sb.from('khg_wallet_tx').select('*').eq('status','cho_xac_nhan').order('created_at');
+      const {data}=await sb.from('khg_wallet_tx').select('*').eq('status','cho_xac_nhan').order('created_at',{ascending:false});
       const list=data||[];const urls=await Promise.all(list.map(w=>w.proof_path?signed(w.proof_path):''));
       h.innerHTML=list.length?`<div class="bar"><b>${list.length} khoản chờ xác nhận · ${fmtM(sum(list,w=>w.amount))}</b><span style="flex:1"></span>${canFin?'<button class="btn" id="pall">Chọn tất cả</button><button class="btn p" id="pok">✓ Xác nhận đã chọn</button>':''}</div>
        <div class="tw"><table><thead><tr><th class="ck"></th><th>Lúc</th><th>Tài xế</th><th>Loại</th><th class="n">Số tiền</th><th>Hình thức</th><th>Nội dung CK</th><th>Biên lai</th><th>Ghi chú</th><th></th></tr></thead><tbody>${list.map((w,i)=>`<tr><td class="ck"><input type="checkbox" data-p="${w.id}"></td><td>${fmtDT(w.created_at)}</td><td>${esc(REF.people[w.person_id]||'')}</td><td>${pill('w_kind',w.kind)}</td><td class="n"><b>${fmtN(w.amount)}</b></td><td>${pill('w_method',w.method)}</td><td>${esc(w.ref_code||'')}</td>
@@ -3658,7 +3658,7 @@ VIEWS.partners=async m=>{
 
 // ---- Fast Driver ----
 async function openCands(job,after){
-  const [{data:apps},{data:drs}]=await Promise.all([sb.from('khg_driver_job_apps').select('*').eq('job_id',job.id).order('created_at'),sb.from('khg_fd_drivers').select('id,code,full_name,phone,license_class,license_until,certs,province,areas,years_exp,rating,jobs_done,status').in('status',['da_duyet','cho_tap_huan'])]);
+  const [{data:apps},{data:drs}]=await Promise.all([sb.from('khg_driver_job_apps').select('*').eq('job_id',job.id).order('created_at',{ascending:false}),sb.from('khg_fd_drivers').select('id,code,full_name,phone,license_class,license_until,certs,province,areas,years_exp,rating,jobs_done,status').in('status',['da_duyet','cho_tap_huan'])]);
   const byId=Object.fromEntries((drs||[]).map(d=>[d.id,d]));
   const missing=(apps||[]).filter(a=>!byId[a.driver_id]).map(a=>a.driver_id);
   if(missing.length){const {data:more}=await sb.from('khg_fd_drivers').select('id,code,full_name,phone,license_class,license_until,certs,province,areas,years_exp,rating,jobs_done,status').in('id',missing);(more||[]).forEach(d=>byId[d.id]=d)}
@@ -3677,7 +3677,7 @@ async function openCands(job,after){
   $$('#modal-box [data-add]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('khg_driver_job_apps').insert({job_id:job.id,driver_id:b.dataset.add,status:'duoc_chon',staff_note:'KHG chọn trực tiếp'});if(error)return toast(error.message);toast('Đã chọn tài xế');openCands(job,after);after&&after()});
 }
 async function openRegs(t){
-  const {data:regs}=await sb.from('khg_fd_training_regs').select('*').eq('training_id',t.id).order('created_at');await ensureRef('fd_drivers');
+  const {data:regs}=await sb.from('khg_fd_training_regs').select('*').eq('training_id',t.id).order('created_at',{ascending:false});await ensureRef('fd_drivers');
   modal(`<h3>Học viên · ${esc(t.title)}</h3><div class="sub">${t.starts_at?fmtDT(t.starts_at):''} · ${esc(t.location||'')} · ${(regs||[]).length}${t.capacity?'/'+t.capacity:''} người</div>
    <div class="tw"><table><thead><tr><th>Tài xế</th><th>Kết quả</th><th>Điểm</th><th></th></tr></thead><tbody>${(regs||[]).map(r=>`<tr><td>${esc(REF.fd_drivers[r.driver_id]||'')}</td><td><select data-rs="${r.id}">${Object.entries(O.reg_status).map(([k,l])=>`<option value="${k}" ${r.status===k?'selected':''}>${l}</option>`).join('')}</select></td><td><input type="number" step="0.5" style="width:80px" data-sc="${r.id}" value="${r.score??''}"></td><td><button class="btn s" data-sv="${r.id}">Lưu</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Chưa có học viên.</td></tr>'}</tbody></table></div>
    <p class="sub">Chọn “Đạt” → tài xế tự chuyển sang <b>Sẵn sàng nhận việc</b>.</p><div class="acts"><span class="sp"></span><button class="btn" id="rgC">Đóng</button></div>`,true);
@@ -6780,7 +6780,7 @@ async function prxExcel(D,f,t){const EX=await xjLib();const wb=new EX.Workbook()
   const wa=wb.addWorksheet('Chấm công chi tiết',{views:[{state:'frozen',xSplit:5,ySplit:5}]});AH.forEach(([,w],i)=>wa.getColumn(i+1).width=w);
   title(wa,AH.length,'CHI TIẾT CHẤM CÔNG TOÀN BỘ NHÂN VIÊN '+L,stamp);head(wa,5,AH.map(x=>x[0]));
   const APV={tu_dong:'Tự động (đúng điểm)',da_duyet:'Đã duyệt',cho_duyet:'Chờ duyệt',tu_choi:'Từ chối'};
-  const att=(D.att||[]).slice().sort((a,b)=>a.d.localeCompare(b.d)||(nm(a.person_id)).localeCompare(nm(b.person_id)));
+  const att=(D.att||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)||(nm(a.person_id)).localeCompare(nm(b.person_id)));
   att.forEach((a,i)=>{const R=6+i,p=byId[a.person_id]||{};const ok=['tu_dong','da_duyet'].includes(a.approve);
     const v=[i+1,fmtD(a.d),psWd(a.d),p.emp_code||'',p.full_name||'',role(p),lab('day_type',a.day_type),lab('att_status',a.status),a.in||'',a.out||'',a.hours==null?null:Number(a.hours),ok?(a.status==='co_mat'?1:a.status==='nua_ngay'?.5:0):0,Number(a.ot)||0,Number(a.ot_night)||0,a.site||'',a.in_dist==null?null:Number(a.in_dist),a.source||'',APV[a.approve]||a.approve||'',[a.note,a.reject?'Lý do từ chối: '+a.reject:''].filter(Boolean).join(' · ')];
     v.forEach((x,j)=>{const c=wa.getCell(R,j+1);c.value=x;cellS(c,[10,11,12,13].includes(j)?DEC:(j===15?NUM:null))});
@@ -8712,6 +8712,7 @@ async function v126Loans(){try{const {data}=await sb.from('khg_loans').select('i
   E.cash.filters.push(['fund_source','fund_source']);
   ins(E.advances,'account',{k:'fund_source',l:'Tiền tạm ứng lấy từ đâu?',t:'sel',o:'fund_source',list:true,req:true},{k:'fund_ref',l:'Diễn giải nguồn',t:'text'});
   ins(E.loans,'amount',{k:'loan_form',l:'Hình thức vay',t:'sel',o:'loan_form',list:true,req:true,def:'tien_mat',hint:'Thẻ tín dụng: số tiền vay tự cộng từ các lần quẹt (chi phí chọn nguồn Thẻ tín dụng + khoản vay này)'},{k:'received_to',l:'Tiền nhận vào đâu / quẹt ở đâu',t:'text',list:true,hint:'VD: TK cá nhân Lê Hoài Thanh (giữ hộ công ty)'},{k:'card_info',l:'Thông tin thẻ (4 số cuối, ngân hàng)',t:'text'},{k:'credit_limit',l:'Hạn mức được dùng',t:'money'});
+  ins(E.loans,'due_on',{k:'repay_plan_date',l:'Ngày dự kiến trả',t:'date',list:true},{k:'repay_priority',l:'Thứ tự ưu tiên trả (1 = trả trước nhất)',t:'num',list:true,hint:'Để trống: hệ thống tự xếp theo hạn trả, lãi suất'},{k:'repay_source',l:'Nguồn tiền dự kiến để trả',t:'sel',o:'fund_source'},{k:'repay_note',l:'Kế hoạch trả (VD: tiền Mebi đơn KHG-… hạn 15/12)',t:'text'});
   E.loans.title='Tiền vay & nguồn vốn';E.loans.filters.push(['loan_form','loan_form']);
   const am=E.loans.f.find(x=>x.k==='amount');if(am){am.hint='Thẻ tín dụng: để 0 – hệ thống tự cộng các lần quẹt';am.req=false;am.def=0}
 })();

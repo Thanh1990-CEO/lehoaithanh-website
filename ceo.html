@@ -49,7 +49,7 @@ td{padding:7px 6px;border-bottom:1px solid #EEF2F0;vertical-align:top}td.n,th.n{
  <button class="hb" id="rf" title="Cập nhật">↻</button><button class="hb p" id="dl">⬇ Excel<span class="xl"> chi tiết</span></button></div></header>
 <main><div class="per" id="per"></div><div id="m"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-owner.js?v=126"></script><script src="/khg-flow.js?v=126c"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-owner.js?v=126"></script><script src="/khg-flow.js?v=127"></script>
 <script>
 const sb=supabase.createClient('https://kbpcmifwplbtggfcnfrx.supabase.co','sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt',{auth:{persistSession:false}});
 const TOK=new URLSearchParams(location.search).get('k')||'';
@@ -114,7 +114,7 @@ function draw(){const d=D,c=calc(d),t=d.today,A=d.ar_sched||{},CS=d.cash||{},LB=
   if(N(C.partner_nocost))al('a',`${C.partner_nocost} đơn xe liên kết chưa nhập giá trả nhà xe – lãi đang tính cao hơn thực tế.`);if(!AL.length)al('g','Không có cảnh báo lớn.');
   const TR=d.trend||[];const mx=Math.max(1,...TR.map(x=>Math.max(N(x.rev),N(x.thu),N(x.chi))));const tl=k=>d.grain==='day'?fD(k).slice(0,5):d.grain==='week'?'T'+isoWeek(k).w:'T'+(+k.slice(5,7))+'/'+k.slice(2,4);
   const ent=o=>Object.entries(o||{}).map(([k,v])=>[k,N(v)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-  $('#m').innerHTML=(OM?KHGOWN.html(OM):'')+(FL&&window.KHGFLOW?KHGFLOW.html(FL):'')+`<details class="more"${OM?'':' open'}><summary>📊 Xem thêm: dòng tiền, công nợ, hiệu quả xe, khách hàng…</summary>
+  $('#m').innerHTML=(FL&&window.KHGFLOW?KHGFLOW.html(FL):'')+(OM?'<h2 style="font-size:17px;margin:26px 2px 10px">📈 Kết quả kinh doanh (doanh thu – chi phí – lợi nhuận)</h2>'+KHGOWN.html(OM):'')+`<details class="more"${OM?'':' open'}><summary>📊 Xem thêm: dòng tiền, công nợ, hiệu quả xe, khách hàng…</summary>
   <div class="kp">
    ${K('Doanh thu thuần',c.rev,`${nOrd} đơn đã giao · ${trips} chuyến${N((d.pending||{}).n)?` · ${d.pending.n} đơn chưa giao chưa tính`:''}`,'var(--g)')}
    ${K('Đã thu',c.paid,`${pct(c.paid,c.ordRev)} doanh thu đơn đã giao`,'#15803D',`<div class="bar"><i style="width:${c.ordRev?c.paid/c.ordRev*100:0}%;background:#15803D"></i><i style="width:${c.ordRev?c.open/c.ordRev*100:0}%;background:var(--a)"></i></div>`)}
