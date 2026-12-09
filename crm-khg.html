@@ -8690,11 +8690,6 @@ ICONS.presence=IC('<circle cx="12" cy="11" r="3"/><path d="M12 21s-7-6.2-7-11a7 
   const b=host.querySelector('#pdNew');if(b)b.onclick=async()=>{b.disabled=true;const {data:pid,error}=await sb.rpc('khg_pdrv_person',{p_drv:row.id});if(error){b.disabled=false;return toast(error.message)}
     row.person_id=pid;const x=await kh({action:'account',person_id:pid,login:'phone',must_change:true});if(x.error){b.disabled=false;toast(x.error,6000);return show(pid)}toast('Đã tạo tài khoản con cho '+row.full_name);delete REF.people;show(pid)}}}
 
-$('#logout').onclick=async()=>{try{KHGP.stop()}catch(e){}await sb.auth.signOut().catch(()=>{});location.hash='';location.reload()};
-(async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)start(data.session);else $('#login').classList.remove('hidden')})();
-})();
-</script>
-<script>
 // ===================== v126 · NGUỒN CHI (TIỀN TỪ ĐÂU) · HÌNH THỨC VAY · DÒNG TIỀN & NGUỒN VỐN =====================
 Object.assign(O,{fund_source:{von_chu_so_huu:'Tiền công ty (vốn chủ sở hữu)',tien_khach_hang:'Tiền khách hàng thanh toán',tien_vay:'Tiền vay (tiền mặt / chuyển khoản)',the_tin_dung:'Thẻ tín dụng (mượn / vay)',giam_doc_ung:'Giám đốc / cá nhân ứng trước',tai_xe_ung:'Tài xế / nhân viên tự ứng',tam_ung:'Từ tiền tạm ứng đã cấp',cong_no_ncc:'Chưa trả – ghi công nợ NCC',khac:'Nguồn khác',chua_ro:'⚠ Chưa xác định – cần bổ sung'},
   loan_form:{tien_mat:'Vay tiền mặt (giao tay / nộp vào TK người nhận)',chuyen_khoan:'Vay chuyển khoản vào TK công ty',the_tin_dung:'Mượn thẻ tín dụng để quẹt',chi_ho:'Người cho vay trả hộ thẳng cho NCC',mua_chiu:'Mua chịu / ghi nợ tại NCC',thue_tra_cham:'Thuê xe / tài sản trả chậm',gd_ung_von:'Giám đốc / thành viên ứng vốn',vay_ngan_hang:'Vay ngân hàng / tổ chức tín dụng',khach_ung_truoc:'Khách hàng ứng trước / đặt cọc'},_loans:{}});
@@ -8730,7 +8725,13 @@ VIEWS.cashflow=async m=>{m.innerHTML='<div class="empty">Đang tải dòng tiề
   $('#cfLo').onclick=()=>{const h=document.createElement('div');modal('<h3>Tiền vay & nguồn vốn</h3><div id="cfLoL"></div>',true);renderList('loans',$('#cfLoL'),{sumKey:'amount'})};
   $('#cfQu').onclick=()=>go('cash');
   $('#cfCh').onclick=()=>{modal('<h3>Khoản chi chưa xác định nguồn tiền</h3><p class="sub">Bấm từng dòng để chọn “Nguồn chi”.</p><div id="cfChL"></div>',true);dataGrid($('#cfChL'),'expenses',{allDates:true,inModal:true,eq:{fund_source:'chua_ro'}})}};
+
+$('#logout').onclick=async()=>{try{KHGP.stop()}catch(e){}await sb.auth.signOut().catch(()=>{});location.hash='';location.reload()};
+(async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)start(data.session);else $('#login').classList.remove('hidden')})();
+})();
+
 </script>
+
 <script>
 // ===== KInstall: cài app lên màn hình chính (Android, iPhone, máy tính) =====
 (function(){
