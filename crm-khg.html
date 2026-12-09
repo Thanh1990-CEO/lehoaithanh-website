@@ -5383,6 +5383,7 @@ function menu(x,y,items){document.querySelectorAll('.xgmenu').forEach(m=>m.remov
   items.forEach(([l,f])=>{if(!l){const hr=document.createElement('div');hr.style.cssText='height:1px;background:#EEE;margin:3px 0';m.appendChild(hr);return}const b=document.createElement('button');b.innerHTML=l;b.onclick=()=>{m.remove();f()};m.appendChild(b)});
   document.body.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-8)+'px';m.style.top=Math.min(y,innerHeight-r.height-8)+'px';
   setTimeout(()=>document.addEventListener('mousedown',function h(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',h)}}),0);return m}
+// v125b: phần ghim tối đa 60% bề ngang khung bảng (điện thoại chỉ ghim được ô chọn + STT/Mã đơn)
 // v125: bảng có Mã đơn + Ngày lấy hàng → mặc định ghim STT · Mã đơn · Ngày lấy hàng · Ngày giao hàng (người dùng bỏ ghim thì nhớ theo lựa chọn)
 const nrm=x=>String(x||'').replace(/[\s▾▴▲▼↓↑⇅⬍]+$/,'').trim().toLowerCase();const DPIN=['stt','mã đơn','ngày lấy hàng','ngày giao hàng'];
 function defPins(L){const N=L.map(nrm);if(!N.includes('mã đơn')||!N.some(x=>x.startsWith('ngày lấy')))return [];return DPIN.map(d=>L[N.findIndex(x=>x===d||(d!=='stt'&&x.startsWith(d)))]).filter(Boolean)}
@@ -5396,8 +5397,8 @@ function apply(t){const S=load(t._k2);const H=hdr(t);const L=H.map(lbl);
   // ẩn cột
   const hid=new Set(S.hidden||[]);const H2=hdr(t);H2.forEach((th,i)=>{const h=hid.has(lbl(th));rowsOf(t).forEach(r=>{const c=r.cells[i];if(c)c.style.display=h?'none':''})});
   // ghim cột trái
-  let left=0;const P=new Set(pins);H2.forEach((th,i)=>{const p=(P.has(lbl(th))||(P.size>0&&th.classList.contains('ck')))&&!hid.has(lbl(th));rowsOf(t).forEach(r=>{const c=r.cells[i];if(!c)return;c.classList.toggle('xgpin',p);c.classList.remove('xgpin-last');c.style.left=p?left+'px':''});if(p)left+=th.offsetWidth});
-  const lastP=H2.map((th,i)=>P.has(lbl(th))&&!hid.has(lbl(th))?i:-1).filter(i=>i>=0).pop();if(lastP!=null)rowsOf(t).forEach(r=>r.cells[lastP]&&r.cells[lastP].classList.add('xgpin-last'));
+  let left=0;const P=new Set(pins);const maxW=((t.closest('.tw,.dgw')||{}).clientWidth||innerWidth)*0.6;let full=false;H2.forEach((th,i)=>{let p=(P.has(lbl(th))||(P.size>0&&th.classList.contains('ck')))&&!hid.has(lbl(th));if(p&&(full||left+th.offsetWidth>maxW)){p=false;full=true}rowsOf(t).forEach(r=>{const c=r.cells[i];if(!c)return;c.classList.toggle('xgpin',p);c.classList.remove('xgpin-last');c.style.left=p?left+'px':''});if(p)left+=th.offsetWidth});
+  const lastP=H2.map((th,i)=>rowsOf(t)[0]?.cells[i]?.classList.contains('xgpin')?i:-1).filter(i=>i>=0).pop();if(lastP!=null)rowsOf(t).forEach(r=>r.cells[lastP]&&r.cells[lastP].classList.add('xgpin-last'));
   // ghim hàng lên đầu
   const tb=t.tBodies[0];if(tb){const rp=S.rows||[];const map=new Map([...tb.rows].map(r=>[rid(r),r]));[...rp].reverse().forEach(id=>{const r=map.get(id);if(r){tb.insertBefore(r,tb.firstChild);r.classList.add('xg-rpin')}})}
   t.style.width=hdr(t).filter(th=>th.style.display!=='none').reduce((s,h)=>s+h.offsetWidth,0)+'px'}
