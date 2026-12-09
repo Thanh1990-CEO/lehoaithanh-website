@@ -1057,8 +1057,13 @@ async function xlsxPlain(filename,sheets){
   }
   XLSX.writeFile(wb,filename.replace(/\s+/g,'_')+'_'+today()+'.xlsx');
 }
+// v120: danh sách đơn – STT, Mã đơn, Ngày lấy hàng, Ngày giao hàng đứng đầu (kế toán đối soát)
+const vnDay=ts=>{if(!ts)return '';const d=new Date(ts);return isNaN(d)?String(ts).slice(0,10):new Date(d.getTime()+252e5).toISOString().slice(0,10)};
+const OLEAD={_stt:{k:'_stt',l:'STT',t:'num',ro:true,list:true},_pickd:{k:'_pickd',l:'Ngày lấy hàng',t:'date',ro:true,list:true},_delivd:{k:'_delivd',l:'Ngày giao hàng',t:'date',ro:true,list:true}};
+function ordLead(cfg,cols){if(cfg!==E.orders)return cols;const code=cols.find(c=>c.k==='code');return [OLEAD._stt,...(code?[code]:[]),OLEAD._pickd,OLEAD._delivd,...cols.filter(c=>c!==code&&!String(c.k).startsWith('_'))]}
+function ordVirt(cfg,rows){if(cfg===E.orders)(rows||[]).forEach((r,i)=>{const d=(k,v)=>Object.defineProperty(r,k,{value:v,enumerable:false,writable:true,configurable:true});d('_stt',i+1);d('_pickd',vnDay(r.picked_at||r.scheduled_at));d('_delivd',vnDay(r.delivered_at))});return rows}
 function rowsForExport(cfg,data,extra){
-  const fs=fields(cfg);
+  ordVirt(cfg,data);const fs=ordLead(cfg,fields(cfg));
   return data.map(r=>{const o={};fs.forEach(f=>o[f.l]=plain(f,r[f.k],r,cfg));if(extra)Object.assign(o,extra(r));return o});
 }
 
@@ -1114,7 +1119,7 @@ async function renderList(name,host,opts={}){
     const {data,error}=await query(1000);
     if(error){tw.innerHTML=`<div class="empty">Lỗi: ${esc(error.message)}</div>`;return}
     rows=data||[];
-    const cols=fields(cfg).filter(x=>x.list);
+    const cols=ordLead(cfg,fields(cfg).filter(x=>x.list));ordVirt(cfg,rows);
     if(!host.querySelector('[data-cnt]'))return;host.querySelector('[data-cnt]').textContent=rows.length+' dòng'+(opts.sumKey?` · Tổng ${((fields(cfg).find(f=>f.k===opts.sumKey))||{l:''}).l.toLowerCase()}: ${fmtM(sum(rows,r=>r[opts.sumKey]))}`:'')+(rows.length>=1000?' (hiện 1.000 dòng đầu, Excel xuất đến 10.000)':'');
     if(!rows.length){tw.innerHTML='<div class="empty">Chưa có dữ liệu.</div>';return}
     tw.innerHTML=`<table><thead><tr>${canSel?'<th class="ck"><input type="checkbox" data-all title="Chọn tất cả"></th>':''}${cols.map(c=>`<th class="${['money','num'].includes(c.t)?'n':''}" title="${esc(c.l)}">${esc(shortL(c.l))}</th>`).join('')}<th></th></tr></thead><tbody>${
@@ -1482,7 +1487,7 @@ async function viewDocs(m){docCss();dxCss();await Promise.all(['people','custome
   const tbl=r=>r._k==='o'?'khg_orders':'khg_expenses';
   const norm=(r,k)=>{r._k=k;if(k==='o'){r._code=r.code||'';r._day=String(orderDay(r)||'').slice(0,10);r._party=C()[r.customer_id]||r.customer_text||'';r._what=[r.pickup,r.dropoff].filter(Boolean).join(' → ');r._who=nm(r,'driver_id');r._plate=V()[r.vehicle_id]||r.plate_text||'';r._money=Number(r.revenue||0)}
     else{r._code=r.doc_no||'';r._day=String(r.spent_on||'').slice(0,10);r._party=r.supplier||'';r._what=[(O.exp_item||{})[r.item]||r.item||'',(O.invoice_type||{})[r.invoice_type]||''].filter(Boolean).join(' · ');r._who=nm(r,'person_id');r._plate=V()[r.vehicle_id]||'';r._money=Number(r.amount||0)}return r};
-  const OSEL='id,code,cust_order_code,customer_id,customer_text,pickup,dropoff,driver_id,vehicle_id,plate_text,fk_text,revenue,status,delivered_at,scheduled_at,created_at,pod_file_ids,doc_status,doc_due,doc_done_at,doc_submitter,doc_collector,doc_receiver,doc_note,doc_late_mark';
+  const OSEL='id,code,cust_order_code,customer_id,customer_text,pickup,dropoff,driver_id,vehicle_id,plate_text,fk_text,revenue,status,delivered_at,scheduled_at,picked_at,created_at,pod_file_ids,doc_status,doc_due,doc_done_at,doc_submitter,doc_collector,doc_receiver,doc_note,doc_late_mark';
   const ESEL='id,spent_on,item,amount,supplier,doc_no,invoice_type,person_id,vehicle_id,fk_text,doc_status,doc_due,doc_done_at,doc_submitter,doc_collector,doc_receiver,doc_note,doc_late_mark,created_at';
   const load=async()=>{m.querySelectorAll('#dt button').forEach(b=>b.classList.toggle('on',b.dataset.t===DOCS.t));if(String(DOCS.t).startsWith('edit')){$('#dk').innerHTML='';return docEditGrid(m)}
     $('#db').innerHTML='<div class="empty">Đang tải…</div>';
@@ -1494,7 +1499,8 @@ async function viewDocs(m){docCss();dxCss();await Promise.all(['people','custome
   const COLS=()=>{const all=DOCS.t==='all',isO=DOCS.t==='orders';const c=[];
     if(all)c.push({k:'kind',l:'Loại',v:r=>r._k==='o'?'Đơn hàng':'Chi phí',h:r=>`<span class="pill ${r._k==='o'?'kind-o':'kind-e'}">${r._k==='o'?'Đơn hàng':'Chi phí'}</span>`});
     c.push({k:'code',l:all?'Mã đơn / Số HĐ':isO?'Mã đơn':'Số hóa đơn',v:r=>r._code,h:r=>r._k==='o'?`<a href="#" data-op>${esc(r._code)}</a>`:esc(r._code)},
-      {k:'day',l:all?'Ngày giao / chi':isO?'Ngày giao':'Ngày chi',v:r=>r._day?fmtD(r._day):'',s:r=>r._day,t:'d'},
+      {k:'pick',l:all?'Ngày lấy hàng':isO?'Ngày lấy hàng':'',v:r=>r._k==='o'?fmtD(vnDay(r.picked_at||r.scheduled_at)):'',s:r=>r._k==='o'?vnDay(r.picked_at||r.scheduled_at):'',t:'d'},
+      {k:'day',l:all?'Ngày giao hàng / ngày chi':isO?'Ngày giao hàng':'Ngày chi',v:r=>r._day?fmtD(r._day):'',s:r=>r._day,t:'d'},
       {k:'party',l:all?'Khách hàng / NCC':isO?'Khách hàng':'Cây xăng / NCC',v:r=>r._party},
       {k:'what',l:all?'Tuyến / khoản chi':isO?'Tuyến':'Khoản chi · loại HĐ',v:r=>r._what},
       {k:'who',l:all?'Tài xế / người chi':isO?'Tài xế':'Người chi',v:r=>r._who},
@@ -1507,7 +1513,8 @@ async function viewDocs(m){docCss();dxCss();await Promise.all(['people','custome
       {k:'done',l:'Ngày hoàn tất',v:r=>r.doc_done_at?fmtD(r.doc_done_at):'',s:r=>String(r.doc_done_at||'').slice(0,10),t:'d'},
       {k:'sub',l:'Người nộp',v:r=>nm(r,'doc_submitter')},{k:'col',l:'Người thu',v:r=>nm(r,'doc_collector')},{k:'rec',l:'Người nhận cuối',v:r=>nm(r,'doc_receiver')},
       {k:'note',l:'Ghi chú',v:r=>r.doc_note||''},{k:'act',l:'',nf:1,h:r=>RO?'':`<button class="btn s" data-dm title="Sao chép lời nhắc nộp chứng từ">📋</button> <button class="ib" data-de title="Sửa đầy đủ">✎</button>`});
-    const mv=['quick','st'];const head=c.filter(x=>x.k==='kind'||x.k==='code');return [...head,...mv.map(k=>c.find(x=>x.k===k)),...c.filter(x=>!head.includes(x)&&!mv.includes(x.k))]};
+    const stt={k:'stt',l:'STT',nf:1,v:r=>String(r._i||''),h:r=>String(r._i||'')};const cc=c.filter(x=>isO||all||x.k!=='pick');
+    const head=['kind','code','pick','day'].map(k=>cc.find(x=>x.k===k)).filter(Boolean);const mv=['quick','st'];return [stt,...head,...mv.map(k=>cc.find(x=>x.k===k)),...cc.filter(x=>!head.includes(x)&&!mv.includes(x.k))]};
   const segHTML=r=>{const e=docEff(r);const opts=['chua_thu','tre_han','da_thu','that_lac',r._k==='o'?'da_tra_khach':'khong_can'];
     return `<span class="dseg">${opts.map(s=>`<button type="button" class="${s}${e===s?' on':''}" data-ds="${s}" title="${DSL[s]}">${{chua_thu:'Chưa thu',tre_han:'Trễ hạn',da_thu:'✓ Đã thu',that_lac:'⚠ Thất lạc',da_tra_khach:'↩ Trả khách',khong_can:'Không cần'}[s]}</button>`).join('')}</span>`};
   const blank=x=>x===''||x==null?'(trống)':x;
@@ -1525,7 +1532,7 @@ async function viewDocs(m){docCss();dxCss();await Promise.all(['people','custome
     const keys=Object.keys(Fk).filter(k=>!(DOCS.t==='orders'&&k==='khong_can')&&!(DOCS.t==='expenses'&&k==='da_tra_khach'));
     $('#dk').innerHTML=keys.map(k=>{const [l,fn]=Fk[k];const L=base.filter(fn);return `<div class="kpi ${DOCS.f===k?'on':''} ${(k==='tre_han'||k==='that_lac')&&L.length?'hot':''}" data-f="${k}"><div class="l">${l}</div><div class="v">${L.length}</div><div class="h">${fmtTr(sum(L,r=>r._money))}</div></div>`}).join('');
     m.querySelectorAll('#dk [data-f]').forEach(x=>x.onclick=()=>{DOCS.f=x.dataset.f;DOCS.lim=400;draw()});
-    const L=filtered();const show=L.slice(0,DOCS.lim);const selN=DOCS.sel.size;const allOn=L.length&&L.every(r=>DOCS.sel.has(r.id));
+    const L=filtered();const show=L.slice(0,DOCS.lim);L.forEach((r,i)=>r._i=i+1);const selN=DOCS.sel.size;const allOn=L.length&&L.every(r=>DOCS.sel.has(r.id));
     const nXf=Object.keys(DOCS.xf).length;$('#dclr').style.display=nXf||DOCS.sort?'':'none';$('#dclr').textContent='✕ Bỏ lọc ('+(nXf+(DOCS.sort?1:0))+')';
     const bulk=selN&&!RO?`<div class="dbulk"><b>Đã chọn ${selN} dòng</b> · ${fmtN(sum(rows.filter(r=>DOCS.sel.has(r.id)),r=>r._money))} đ<span style="flex:1"></span>Đánh dấu:
       <button class="btn s" data-bs="chua_thu">Chưa thu</button><button class="btn s" data-bs="tre_han" style="color:#DC2626">⏰ Trễ hạn</button><button class="btn s g" data-bs="da_thu">✓ Đã thu</button><button class="btn s" data-bs="that_lac" style="color:#7F1D1D">⚠ Thất lạc</button>${DOCS.t!=='expenses'?'<button class="btn s" data-bs="da_tra_khach">↩ Trả khách</button>':''}${DOCS.t!=='orders'?'<button class="btn s" data-bs="khong_can">Không cần</button>':''}<button class="btn s" data-bx>Bỏ chọn</button></div>`:'';
@@ -1612,7 +1619,7 @@ async function viewDocs(m){docCss();dxCss();await Promise.all(['people','custome
 // ===================== DATA CHI TIẾT · SỬA TRỰC TIẾP TỪNG Ô (v18) =====================
 const DG={};
 const dgMods=()=>Object.entries(E).filter(([n,c])=>c&&c.table&&Array.isArray(c.f)).map(([n,c])=>[n,c.title]).sort((a,b)=>a[1].localeCompare(b[1],'vi'));
-const dgCanEdit=f=>!RO&&!LOCK.includes(f.k)&&f.t!=='lines'&&(!f.ro||isAdmin());
+const dgCanEdit=f=>!RO&&!String(f.k).startsWith('_')&&!LOCK.includes(f.k)&&f.t!=='lines'&&(!f.ro||isAdmin());
 function dgCss(){if(document.getElementById('dgCss'))return;const s=document.createElement('style');s.id='dgCss';s.textContent=`
 .dgw{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:12px;background:#fff}
 table.dg{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
@@ -1629,7 +1636,7 @@ table.dg tfoot td{position:sticky;bottom:0;background:#F9FAFB;font-weight:700;bo
 .dged .form .hint,.dged .form .hd{display:none}.dged .form input,.dged .form select{height:32px}.dged .form .mw,.dged .form .fkst{font-size:11px!important}
 .dgbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.dgbar .chip{background:#EEF2F7;border-radius:99px;padding:3px 10px;font-size:12.5px}`;document.head.appendChild(s)}
 async function dataGrid(host,name,opt={}){
-  dgCss();const cfg=E[name];await ensureRefs(cfg);const fs=opt.cols?opt.cols.map(k=>fields(cfg).find(f=>f.k===k)).filter(Boolean):fields(cfg).filter(f=>f.t!=='lines');const st={q:'',from:opt.from||'',to:opt.to||'',eq:{...(opt.eq||{})},sel:new Set()};
+  dgCss();const cfg=E[name];await ensureRefs(cfg);const fs=ordLead(cfg,opt.cols?opt.cols.map(k=>fields(cfg).find(f=>f.k===k)).filter(Boolean):fields(cfg).filter(f=>f.t!=='lines'));const st={q:'',from:opt.from||'',to:opt.to||'',eq:{...(opt.eq||{})},sel:new Set()};
   const dk=cfg.dateKey,isTs=(fields(cfg).find(f=>f.k===dk)||{}).t==='dt';
   if(dk&&!st.from&&!st.to&&!opt.allDates){const p=periodRange({kind:'thang'});st.from=p.from;st.to=p.to}
   host.innerHTML=`<div class="dgbar">${opt.picker?`<select data-mod>${dgMods().map(([n,t])=>`<option value="${n}" ${n===name?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}
@@ -1644,7 +1651,7 @@ async function dataGrid(host,name,opt={}){
     if(dk&&st.from)q=q.gte(dk,isTs?tsFrom(st.from):st.from);if(dk&&st.to)q=isTs?q.lt(dk,tsTo(st.to)):q.lte(dk,st.to);if(opt.where)q=opt.where(q);
     const {data,error}=await q;if(error){W.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}rows=data||[];st.sel.clear();draw()};
   const vis=()=>{const t=st.q.trim().toLowerCase();return t?rows.filter(r=>fs.some(f=>String(plain(f,r[f.k],r,cfg)??'').toLowerCase().includes(t))):rows};
-  const draw=()=>{const R=vis();const sums=fs.filter(f=>f.t==='money');
+  const draw=()=>{const R=vis();ordVirt(cfg,R);const sums=fs.filter(f=>f.t==='money');
     W.innerHTML=R.length?`<table class="dg"><thead><tr><th class="ck"><input type="checkbox" data-all></th>${fs.map(f=>`<th title="${esc(f.l)}">${esc(shortL(f.l))}${dgCanEdit(f)?'':' 🔒'}</th>`).join('')}<th class="ac"></th></tr></thead><tbody>${R.map(r=>row(r)).join('')}</tbody>
       ${sums.length?`<tfoot><tr><td class="ck"></td>${fs.map(f=>`<td class="${f.t==='money'?'n':''}">${f.t==='money'?fmtN(sum(R,r=>r[f.k])):''}</td>`).join('')}<td class="ac"></td></tr></tfoot>`:''}</table>`:'<div class="empty">Không có dữ liệu trong phạm vi này.</div>';
     host.querySelector('[data-cnt]').textContent=`${R.length} dòng${R.length<rows.length?' (lọc từ '+rows.length+')':''}${rows.length>=3000?' · hiện 3.000 dòng đầu, thu hẹp ngày để xem hết':''} · Bấm vào ô để sửa trực tiếp (Enter lưu, Esc hủy). Ô 🔒 là số tự tính.`;bind()};
