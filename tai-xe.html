@@ -604,7 +604,7 @@ V.don=async m=>{
   fresh.forEach(x=>seen[x.id]=x.updated_at);try{localStorage.setItem('khg_seen',JSON.stringify(seen))}catch(e){}
 };
 async function events(o){
-  const {data}=await sb.from('khg_order_events').select('*').eq('order_id',o.id).order('created_at');
+  const {data}=await sb.from('khg_order_events').select('*').eq('order_id',o.id).order('created_at',{ascending:false});
   sheet(`<h2>Hành trình ${esc(o.code)}</h2>${(data||[]).map(e=>`<div class="li"><span class="pill ${PILL[e.status]||''}">${TRIP[e.status]||e.status}</span> ${fmtDT(e.created_at)}${e.note?`<div class="small">${esc(e.note)}</div>`:''}</div>`).join('')||'<div class="empty">Chưa có.</div>'}<button class="big o" id="sx" style="margin-top:12px">Đóng</button>`);$('#sx').onclick=closeSheet;
 }
 

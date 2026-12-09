@@ -4,7 +4,7 @@
 (function(){
   const N=x=>Number(x)||0,R=x=>Math.round(N(x));
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const fN=n=>R(n).toLocaleString('vi-VN');
+  const fN=n=>R(n).toLocaleString('vi-VN');const fTr=n=>{const v=N(n),a=Math.abs(v);return a>=1e6?(v/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+'tr':a>=1e3?Math.round(v/1e3).toLocaleString('vi-VN')+'k':fN(v)};
   const fD=d=>{const m=String(d||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
   const U=s=>new Date(String(s).slice(0,10)+'T12:00:00Z'),dd=(a,b)=>Math.round((U(b)-U(a))/864e5);
   const WD=['CN','T2','T3','T4','T5','T6','T7'],wd=s=>WD[U(s).getUTCDay()];
@@ -67,73 +67,70 @@
 @media(max-width:860px){.fl-ln .g4{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-g2{grid-template-columns:minmax(0,1fr)}.fl-pos{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-pos .op{display:none}.fl-pos .res{grid-column:1/-1}.fl-fct{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.fl-tcv{grid-template-columns:minmax(0,1fr)}.fl-ln .g4{grid-template-columns:minmax(0,1fr)}.fl-sr{grid-template-columns:minmax(0,1fr)}.fl-sr .vv{text-align:left;white-space:normal}.fl h2.fl-t{flex-wrap:wrap}.fl-hero{padding:16px;border-radius:18px}.fl-hero .big{font-size:30px}.fl-tb{font-size:12px}.fl-tb td,.fl-tb th{padding:7px 6px}}`;
 
-  function html(f){if(!f)return '';const {T,fc,loans,lenders,src,plan}=calc(f),t=f.today;
-    const accs=(f.acc||[]).map(a=>`<span class="${N(a.bal)<0?'neg':''}">${esc(ACC[a.acc]||a.acc)}<b class="num">${fN(a.bal)}</b></span>`).join('');
-    const tmNeg=(f.acc||[]).find(a=>a.acc==='tien_mat'&&N(a.bal)<0);
-    const maxS=Math.max(1,...src.map(s=>Math.max(N(s.in_all),N(s.out_all))));
-    const srcH=src.map(s=>{const c=SC[s.code]||'#64748B',left=N(s.in_all)-N(s.out_all);return `<div class="fl-sr"><div class="nm"><i style="background:${c}"></i><span>${esc(s.label)}</span></div>
-      <div class="vv">${N(s.in_all)?`vào <b class="num">${fN(s.in_all)}</b> · `:''}chi <b class="num">${fN(s.out_all)}</b>${N(s.in_all)?` · còn <b class="num" style="color:${left<0?'#BE123C':'#047857'}">${fN(left)}</b>`:''}</div>
-      <div class="tr"><span style="width:${N(s.in_all)/maxS*100}%;background:${c};opacity:.35"></span></div><div class="tr"><span style="width:${N(s.out_all)/maxS*100}%;background:${c}"></span></div></div>`}).join('');
-    const loanRows=loans.map(l=>{const late=l.due&&l.due<=t&&N(l.left)>0;return `<tr><td><b>${esc(l.lender)}</b><div class="fl-mut">${esc(l.purpose||'')}</div></td><td><span class="fl-bd ${l.form==='the_tin_dung'?'card':''}">${esc(l.form_label||l.form)}</span><div class="fl-mut">${esc(l.to||'')}</div></td>
-      <td>${fD(l.borrowed)}</td><td class="n">${fN(l.amount)}</td><td class="n">${fN(l.used)}${N(l.idle)>0?`<div class="fl-mut">chưa dùng ${fN(l.idle)}</div>`:''}</td><td class="n">${fN(l.repaid)}</td><td class="n"><b>${fN(l.left)}</b></td>
-      <td>${l.due?`<span class="fl-bd ${late?'late':'ok'}">${late?'Quá hạn ':''}${fD(l.due)}</span>`:'<span class="fl-mut">Chưa hẹn</span>'}${N(l.rate)?`<div class="fl-mut">lãi ${l.rate}%/tháng</div>`:''}</td></tr>`}).join('');
-    const USE=u=>Object.entries(u||{}).sort((a,b)=>N(b[1])-N(a[1])).map(([k,v])=>`${esc(CAT[k]||k)} <b>${fN(v)}</b>`).join('<br>');
+  const CSS2=`.fd{--ink:#0B1F1A;--mut:#64748B;--line:#E5ECEA;color:var(--ink);margin:6px 0 18px;font-variant-numeric:tabular-nums}.fd *{box-sizing:border-box}
+.fd .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(16,40,34,.04),0 10px 28px -18px rgba(16,40,34,.25)}
+.fd .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}.fd .hd h2{margin:0;font-size:17px}.fd .hd span{font-size:12px;color:var(--mut)}
+.fd .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.fd .kp>div{border-radius:14px;padding:11px 12px;background:#F7FAF9;border:1px solid var(--line);min-width:0}
+.fd .kp small{display:block;font-size:11.5px;color:var(--mut);font-weight:600}.fd .kp b{display:block;font-size:20px;margin:3px 0 2px;white-space:nowrap}.fd .kp i{font-style:normal;font-size:11.5px;color:var(--mut);display:block;line-height:1.4}
+.fd .kp .cash{background:#0F172A;border-color:#0F172A;color:#fff}.fd .kp .cash small,.fd .kp .cash i{color:#CBD5E1}
+.fd .g{color:#047857}.fd .r{color:#BE123C}.fd .v{color:#6D28D9}
+.fd .sec{margin-top:16px}.fd .sec h3{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.fd .sec h3 em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
+.fd .bars{display:grid;gap:8px}.fd .br{display:grid;grid-template-columns:64px minmax(0,1fr) 104px;gap:8px;align-items:center;font-size:12.5px}.fd .br .tk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#EEF2F1}.fd .br .tk span{height:100%}.fd .br b{text-align:right;white-space:nowrap}
+.fd .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mut);margin-top:6px}.fd .lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.fd .eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}.fd .eq span{background:#F7FAF9;border:1px solid var(--line);border-radius:10px;padding:5px 9px;white-space:nowrap}.fd .eq .res{background:#0F172A;color:#fff;border-color:#0F172A;font-weight:800}
+.fd table{width:100%;border-collapse:collapse;font-size:12.5px}.fd th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fd td{padding:7px 6px;border-bottom:1px solid #F0F4F3;white-space:nowrap}.fd td.n,.fd th.n{text-align:right}.fd td.w{white-space:normal;min-width:120px}.fd tfoot td{font-weight:800;background:#F7FAF9;border:0}
+.fd .tw{overflow-x:auto;margin:0 -4px;padding:0 4px}.fd .bd{display:inline-block;white-space:nowrap;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:#EEF2FF;color:#4338CA}.fd .bd.late{background:#FEE2E2;color:#B91C1C}.fd .bd.card{background:#FFE4E6;color:#BE123C}
+.fd .fc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}.fd .fc>div{text-align:center;font-size:11px;color:var(--mut)}.fd .fc .col{height:70px;display:flex;align-items:flex-end;justify-content:center}.fd .fc .col span{width:70%;max-width:34px;border-radius:6px 6px 2px 2px;background:#F59E0B}.fd .fc .col span.ap{background:#E11D48}
+.fd .fc b{display:block;font-size:11.5px;margin-top:3px;white-space:nowrap}.fd .note{font-size:11.5px;color:var(--mut);line-height:1.55;margin:8px 2px 0}
+.fd details{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.fd details>summary{cursor:pointer;font-weight:700;font-size:13px;color:#0A5C4C;list-style:none}.fd details>summary::before{content:'▸ '}.fd details[open]>summary::before{content:'▾ '}.fd details .sub{margin-top:10px}
+@media(max-width:760px){.fd .kp{grid-template-columns:repeat(2,minmax(0,1fr))}.fd .kp b{font-size:17px}.fd .br{grid-template-columns:52px minmax(0,1fr) 92px}.fd .card{padding:13px;border-radius:16px}}`;
+
+  function html(f){if(!f)return '';const {T,fc,loans,plan,src}=calc(f),t=f.today,d5=s=>fD(s).slice(0,5);
     const SRCL=Object.fromEntries((f.sources||[]).map(x=>[x.code,x.label]));
-    const planH=plan.map(l=>{const late=l.due&&l.due<=t;return `<div class="fl-ln ${late?'late':''}"><div class="hd"><span class="rk">${l.rank}</span><div><b>${esc(l.lender)}</b> · vay <b class="num">${fN(l.amount)}</b> ngày ${fD(l.borrowed)}<div class="fl-mut">${esc(l.form_label||l.form)}${l.to?' · '+esc(l.to):''}</div></div>
-        <div class="lf"><small>Còn nợ</small><b class="num">${fN(l.left)}</b></div></div>
-      <div class="g4"><div><small>Dùng vào việc gì</small>${esc(l.purpose||'')}${Object.keys(l.uses||{}).length?'<br>'+USE(l.uses):''}${N(l.idle)>0?`<br>Chưa dùng (còn trong quỹ) <b>${fN(l.idle)}</b>`:''}</div>
-        <div><small>Hạn trả</small>${l.due?`<span class="fl-bd ${late?'late':'ok'}">${late?'Đã đến hạn ':''}${fD(l.due)}</span>`:'<span class="fl-mut">Chưa hẹn hạn trả</span>'}${N(l.rate)?`<br>Lãi ${String(l.rate).replace('.',',')}%/tháng`:'<br><span class="fl-mut">Không tính lãi</span>'}${N(l.repaid)?`<br>Đã trả ${fN(l.repaid)}`:''}</div>
-        <div><small>Dự kiến trả</small>${l.eta?`<b>${fD(l.eta)}</b>${l.plan?' <span class="fl-mut">(kế toán hẹn)</span>':' <span class="fl-mut">(khi tiền khách về)</span>'}`:'<span class="gap">Chưa xác định được ngày</span>'}<br><span class="fl-mut">Thứ tự trả: ${l.rank}${l.prio!=null?' (kế toán đặt)':''}</span></div>
-        <div><small>Nguồn tiền trả</small>${l.rsrc?`<b>${esc(SRCL[l.rsrc]||l.rsrc)}</b>${l.rnote?' – '+esc(l.rnote):''}<br><span class="fl-mut">Gợi ý theo dòng tiền:</span><br>`:''}${l.src.map(x=>`${esc(x.lb)}: <b>${fN(x.amt)}</b>${x.late?' <span class="fl-bd late">khách quá hạn – đòi ngay</span>':x.nodue?' <span class="fl-mut">(khách chưa hẹn ngày trả)</span>':x.d?` <span class="fl-mut">(${fD(x.d)})</span>`:''}`).join('<br>')||''}${l.gap?`<br><span class="gap">Còn thiếu ${fN(l.gap)} – chưa có nguồn trả</span>`:''}</div></div></div>`}).join('');
-    const lend=Object.entries(lenders).map(([k,v])=>`<span class="fl-bd" style="background:#F1F5F9;color:#0F172A">${esc(k)}: ${v.n} khoản · còn nợ <b>${fN(v.left)}</b></span>`).join(' ');
-    const cardRows=(f.card||[]).map((c,i)=>`<tr><td>${i+1}</td><td>${fD(c.d)}</td><td>${esc(c.plate||'')}</td><td>${esc(c.driver||'')}</td><td>${esc(c.station||'')}</td><td class="n">${c.liters?String(c.liters).replace('.',','):''}</td><td class="n">${c.price?fN(c.price):''}</td><td class="n"><b>${fN(c.amount)}</b></td></tr>`).join('');
-    const pend=(f.pending||[]).map(x=>`<tr><td>${fD(x.d)}</td><td>${esc(ITEM[x.what]||CAT[x.what]||x.what)}</td><td>${esc(x.who||'')}</td><td class="n"><b>${fN(x.amount)}</b></td></tr>`).join('');
-    const fcRows=fc.map(x=>`<tr><td><b>${wd(x.d)}</b> ${fD(x.d).slice(0,5)}</td><td class="n">${fN(x.ops)}</td><td class="n">${N(x.ap)?fN(x.ap):'–'}</td><td class="n">${N(x.sal)?fN(x.sal):'–'}</td><td class="n">${N(x.loan)?fN(x.loan):'–'}</td><td class="n">${N(x.inn)?'+'+fN(x.inn):'–'}</td><td class="n ${x.bal<0?'neg':'pos'}">${fN(x.bal)}</td></tr>`).join('');
-    const ops=(f.ops||[]).map(o=>`${esc(o.g)} ~${fN(o.per_day)}/ngày`).join(' · ');
+    // Thu – chi theo nguồn (thanh xếp chồng)
+    const ins=src.filter(s=>N(s.in_p)>0).map(s=>[s.code,N(s.in_p)]);const outs=src.filter(s=>N(s.out_p)>0).map(s=>[s.code,N(s.out_p)]);
+    const mx=Math.max(1,T.pIn,T.pOut);const bar=(arr)=>arr.map(([c,v])=>`<span style="width:${v/mx*100}%;background:${SC[c]||'#94A3B8'}" title="${esc(SRCL[c]||c)} ${fN(v)}"></span>`).join('');
+    const lgd=[...new Set([...ins,...outs].map(x=>x[0]))].map(c=>`<span><i style="background:${SC[c]||'#94A3B8'}"></i>${esc((SRCL[c]||c).replace(/ \(.*\)$/,''))}</span>`).join('');
+    // khoản vay – bảng gọn
+    const top=u=>{const e=Object.entries(u||{}).sort((a,b)=>N(b[1])-N(a[1]));return e.length?e.slice(0,2).map(([k,v])=>`${esc((CAT[k]||k).split(',')[0])} ${fTr(v)}`).join(' · '):''};
+    const lrows=plan.map(l=>{const late=l.due&&l.due<=t;return `<tr><td>${l.rank}</td><td>${d5(l.borrowed)}</td><td>${l.form==='the_tin_dung'?'<span class="bd card">Thẻ tín dụng</span>':'<span class="bd">Tiền mặt</span>'}</td><td class="n">${fN(l.amount)}</td><td class="w">${top(l.uses)||esc(l.purpose||'')}</td>
+      <td>${l.due?`<span class="${late?'bd late':''}">${d5(l.due)}</span>`:'–'}</td><td>${l.eta?d5(l.eta):'<span class="r">chưa rõ</span>'}</td><td class="n"><b>${fN(l.left)}</b></td></tr>`}).join('');
+    const lenders=[...new Set(plan.map(l=>l.lender))].join(', ');
+    const custSrc=plan.reduce((s,l)=>s+l.src.filter(x=>x.lb.startsWith('Tiền khách')).reduce((a,x)=>a+x.amt,0),0),cashSrc=plan.reduce((s,l)=>s+l.src.filter(x=>!x.lb.startsWith('Tiền khách')).reduce((a,x)=>a+x.amt,0),0),gap=plan.reduce((s,l)=>s+l.gap,0);
+    const lateAR=((f.ar&&f.ar.list)||[]).filter(a=>a.due&&a.due<t);
+    // dự chi 7 ngày – cột
+    const fmx=Math.max(1,...fc.map(x=>x.out));const fcH=fc.map(x=>`<div><div class="col"><span class="${N(x.ap)+N(x.sal)+N(x.loan)>0?'ap':''}" style="height:${Math.max(4,x.out/fmx*100)}%" title="Chi ${fN(x.out)}"></span></div>${wd(x.d)} ${d5(x.d).slice(0,2)}<b class="${x.bal<0?'r':'g'}">${fTr(x.bal)}</b></div>`).join('');
     const od=f.overdue_now||{};
-    const salPaid=(f.sal_paid||[]).map(s=>`<tr><td>${esc(s.who)}</td><td>${esc(s.per)}</td><td>${fD(s.on)}</td><td class="n">${fN(s.paid)}</td><td>${esc(s.src||'')}</td></tr>`).join('');
-    const apK=Object.entries((f.ap&&f.ap.kind)||{}).map(([k,v])=>`${APK[k]||k} ${fN(v)}`).join(' · ');
-    return `<div class="ow fl"><style>${CSS}</style>
-    <h2 class="fl-t">💵 Dòng tiền & nguồn vốn <small>số dư tính đến ${fD(t)}</small></h2>
-    <section class="fl-hero"><div class="eb"><span>Tiền đang có (thực tế trong quỹ)</span><span>${esc(f.from?fD(f.from):'')} → ${fD(t)}</span></div>
-      <div class="big num">${fN(T.cash)}<i>đ</i></div><div class="fl-acc">${accs}</div>
-      <div class="fl-tcv"><div class="in"><small>Tiền thu vào ${fD(f.from).slice(0,5)}–${fD(f.to).slice(0,5)}</small><b class="num">${fN(T.pIn)}</b><span>khách trả ${fN(T.pCust)} · vay tiền mặt ${fN(T.pLoanCash)}</span></div>
-        <div class="out"><small>Tiền chi ra (kể cả quẹt thẻ)</small><b class="num">${fN(T.pOut)}</b><span>chưa rõ nguồn ${fN(T.pend)}</span></div>
-        <div class="ln"><small>Vay mới trong kỳ</small><b class="num">${fN(T.pLoan)}</b><span>tiền mặt ${fN(T.pLoanCash)} · quẹt thẻ ${fN(T.pCard)}</span></div></div>
-      <div class="fl-pos"><div><small>Tiền đang có</small><b class="num">${fN(T.cash)}</b></div><div><small>+ Khách còn nợ${T.arLate?` (quá hạn ${fN(T.arLate)})`:''}</small><b class="num">${fN(T.ar)}</b></div>
-        <div><small>− Còn phải trả NCC, xe liên kết${T.apLate?` (quá hạn ${fN(T.apLate)})`:''}</small><b class="num">${fN(T.ap)}</b></div><div><small>− Nợ vay còn phải trả${T.loanLate?` (đến hạn ${fN(T.loanLate)})`:''}</small><b class="num">${fN(T.loan)}</b></div>
-        <div class="res ${T.net<0?'bad':'ok'}"><small>= Năng lực tài chính ròng${T.sal?` (đã trừ lương nợ ${fN(T.sal)})`:''}</small><b class="num">${fN(T.net)}</b></div></div>
-      <div class="fl-note">Tiền đang có = tổng tiền đã vào (vay, khách trả) − tổng tiền đã chi ra khỏi quỹ. Quẹt thẻ tín dụng mượn <b>không</b> trừ tiền quỹ mà tính vào nợ vay.${tmNeg?` Tiền mặt đang âm vì ${fN(T.pend)} đ chi phí chưa xác định ai đã chi (xem mục “Chờ xác nhận nguồn chi”).`:''}</div></section>
+    const card=(f.card||[]).map(c=>`<tr><td>${d5(c.d)}</td><td>${esc(c.plate||'')}</td><td>${esc(short(c.driver||''))}</td><td class="n">${fN(c.amount)}</td></tr>`).join('');
+    const sal=(f.sal_paid||[]).map(x=>`<tr><td>${esc(x.who)}</td><td>${d5(x.on)}</td><td class="n">${fN(x.paid)}</td><td class="w">${esc(x.src||'')}</td></tr>`).join('');
+    const ocp=(f.out_cat_p||[]).slice().sort((a,b)=>N(b.amt)-N(a.amt)).map(x=>`<tr><td class="w">${esc(SRCL[x.fs]||x.fs)}</td><td class="w">${esc(CAT[x.cat]||x.cat)}</td><td class="n">${fN(x.amt)}</td></tr>`).join('');
+    const pend=(f.pending||[]).map(x=>`<tr><td>${d5(x.d)}</td><td>${esc(ITEM[x.what]||CAT[x.what]||x.what)}</td><td class="n">${fN(x.amount)}</td></tr>`).join('');
+    return `<div class="fd"><style>${CSS2}</style><section class="card">
+      <div class="hd"><h2>💵 Thu – chi – vay & tồn quỹ</h2><span>${fD(f.from)} → ${fD(f.to)} · số dư đến ${fD(t)}</span></div>
+      <div class="kp"><div class="cash"><small>Tiền đang có</small><b>${fN(T.cash)}</b><i>${(f.acc||[]).map(a=>`${a.acc==='tien_mat'?'TM':'NH'} ${fN(a.bal)}`).join(' · ')}</i></div>
+        <div><small>Tiền thu vào</small><b class="g">${fN(T.pIn)}</b><i>khách ${fTr(T.pCust)} · vay ${fTr(T.pLoanCash)}</i></div>
+        <div><small>Tiền chi ra</small><b class="r">${fN(T.pOut)}</b><i>gồm quẹt thẻ ${fTr(T.pCard)}${T.pend?` · chưa rõ nguồn ${fTr(T.pend)}`:''}</i></div>
+        <div><small>Nợ vay còn lại</small><b class="v">${fN(T.loan)}</b><i>${T.loanLate?`<span class="r">đến hạn ${fTr(T.loanLate)}</span>`:'chưa đến hạn'} · ${plan.length} khoản</i></div></div>
 
-    <h2 class="fl-t">🏦 Tồn quỹ & tiền vay <small>${lend}</small></h2>
-    <section class="ow-c"><div class="fl-fct"><div><small>Tổng đã vay</small><b class="num">${fN(T.loanAmt)}</b></div><div><small>Đã dùng</small><b class="num">${fN(T.loanUsed)}</b></div><div><small>Tiền vay chưa dùng (còn trong quỹ)</small><b class="num">${fN(T.loanIdle)}</b></div><div><small>Còn nợ${T.loanLate?' · đến hạn '+fN(T.loanLate):''}</small><b class="num ${T.loanLate?'neg':''}">${fN(T.loan)}</b></div></div>
-      <p class="fl-mut" style="margin:0 2px 4px;line-height:1.6">Thứ tự trả: khoản kế toán đặt ưu tiên → khoản đã đến/quá hạn → hạn sớm hơn → lãi cao hơn → vay trước. Nguồn trả gợi ý lấy lần lượt tiền đang có còn dư (sau khi giữ đủ tiền chi vận hành 7 ngày và trả các khoản đã quá hạn) rồi tiền khách trả theo hạn thanh toán. Kế toán có thể đặt thứ tự, ngày dự kiến trả và nguồn trả cho từng khoản vay trên CRM.</p>
-      ${planH||'<div class="ow-emp">Không có khoản vay đang mở.</div>'}</section>
+      <div class="sec"><h3>Tiền vào – tiền ra theo nguồn</h3><div class="bars"><div class="br"><span>Thu vào</span><div class="tk">${bar(ins)}</div><b class="g">${fN(T.pIn)}</b></div><div class="br"><span>Chi ra</span><div class="tk">${bar(outs)}</div><b class="r">${fN(T.pOut)}</b></div></div><div class="lg">${lgd}</div></div>
 
-    <h2 class="fl-t">📅 Dự chi 7 ngày tới <small>chi vận hành tính theo trung bình ${f.basis_days} ngày gần nhất</small></h2>
-    <section class="ow-c fl-fc"><div class="fl-fct"><div><small>Dự chi 7 ngày</small><b class="num">${fN(T.fcOut)}</b></div><div><small>Tiền khách hẹn trả</small><b class="num">${fN(T.fcIn)}</b></div>
-      <div><small>Tiền dự kiến cuối ngày ${fD((fc[fc.length-1]||{}).d)}</small><b class="num ${T.fcEnd<0?'neg':'pos'}">${fN(T.fcEnd)}</b></div><div><small>Nếu trả luôn khoản đã quá hạn (${fN(T.odOut)})</small><b class="num ${T.afterOd<0?'neg':'pos'}">${fN(T.afterOd)}</b></div></div>
-      <div class="fl-tw"><table class="fl-tb"><thead><tr><th>Ngày</th><th class="n">Chi vận hành</th><th class="n">Công nợ đến hạn</th><th class="n">Lương</th><th class="n">Trả vay</th><th class="n">Tiền về</th><th class="n">Tiền còn lại</th></tr></thead><tbody>${fcRows}</tbody></table></div>
-      <p class="fl-mut" style="margin:10px 2px 0;line-height:1.6">Cơ sở: ${ops||'chưa có chi vận hành'}. Đã quá hạn chưa trả: công nợ NCC/xe liên kết <b>${fN(od.ap)}</b>${N(od.loan)?`, nợ vay <b>${fN(od.loan)}</b>`:''}${N(od.sal)?`, lương <b>${fN(od.sal)}</b>`:''}; khách quá hạn chưa trả <b>${fN(od.ar)}</b>.${apK?` Công nợ phải trả theo nhóm: ${apK}.`:''}</p></section>
+      <div class="sec"><h3>Năng lực tài chính</h3><div class="eq"><span>Tiền có ${fTr(T.cash)}</span>+<span>Khách nợ ${fTr(T.ar)}</span>−<span>Phải trả ${fTr(T.ap)}</span>−<span>Nợ vay ${fTr(T.loan)}</span>${T.sal?`−<span>Lương nợ ${fTr(T.sal)}</span>`:''}=<span class="res ${T.net<0?'r':''}" style="${T.net<0?'background:#BE123C;border-color:#BE123C':''}">${fTr(T.net)}</span></div></div>
 
-    ${cardRows?`<h2 class="fl-t">💳 Quẹt thẻ tín dụng mượn <small>tổng đã quẹt ${fN(T.card)} đ</small></h2>
-    <section class="ow-c"><div class="fl-tw"><table class="fl-tb"><thead><tr><th>#</th><th>Ngày</th><th>Xe</th><th>Tài xế</th><th>Cây xăng</th><th class="n">Lít</th><th class="n">Đơn giá</th><th class="n">Số tiền</th></tr></thead><tbody>${cardRows}</tbody>
-      <tfoot><tr><td colspan="7">Tổng nợ thẻ tín dụng (${esc([...new Set((f.card||[]).map(c=>c.lender))].join(', '))})</td><td class="n">${fN(T.card)}</td></tr></tfoot></table></div></section>`:''}
+      <div class="sec"><h3>Tồn quỹ & tiền vay <em>${esc(lenders)} · đã vay ${fTr(T.loanAmt)} · đã dùng ${fTr(T.loanUsed)} · chưa dùng ${fN(T.loanIdle)}</em></h3>
+        <div class="tw"><table><thead><tr><th>Trả thứ</th><th>Ngày vay</th><th>Hình thức</th><th class="n">Số vay</th><th>Dùng cho</th><th>Hạn trả</th><th>Dự kiến trả</th><th class="n">Còn nợ</th></tr></thead><tbody>${lrows||'<tr><td colspan="8">Không có khoản vay.</td></tr>'}</tbody>
+        <tfoot><tr><td colspan="3">Tổng</td><td class="n">${fN(T.loanAmt)}</td><td colspan="3"></td><td class="n">${fN(T.loan)}</td></tr></tfoot></table></div>
+        <p class="note">Nguồn trả dự kiến: ${cashSrc?`tiền đang có ${fTr(cashSrc)} · `:''}tiền khách đang nợ ${fTr(custSrc)}${gap?` · <b class="r">còn thiếu ${fTr(gap)}</b>`:''}.${lateAR.length?` Ưu tiên đòi ngay khách quá hạn: ${lateAR.slice(0,3).map(a=>esc(short(a.who))+' '+fTr(a.open)).join(', ')}.`:''} Trả theo thứ tự: khoản đến hạn trước, hạn sớm, lãi cao.</p></div>
 
-    ${pend?`<h2 class="fl-t">⚠️ Chờ xác nhận nguồn chi <small>${fN(T.pend)} đ</small></h2><section class="fl-warn"><h4>Các khoản đã chi nhưng chưa rõ tiền từ đâu (Giám đốc ứng? tài xế ứng? tiền khách?) – kế toán cập nhật ô “Nguồn chi” trên CRM.</h4>
-      <div class="fl-tw"><table class="fl-tb"><thead><tr><th>Ngày</th><th>Khoản</th><th>Người chi</th><th class="n">Số tiền</th></tr></thead><tbody>${pend}</tbody></table></div></section>`:''}
+      <div class="sec"><h3>Dự chi 7 ngày tới <em>chi ${fTr(T.fcOut)} · tiền về ${fTr(T.fcIn)} · cuối kỳ <b class="${T.fcEnd<0?'r':'g'}">${fTr(T.fcEnd)}</b></em></h3><div class="fc">${fcH}</div>
+        <p class="note">Cột cam = chi vận hành (TB ${f.basis_days} ngày), đỏ = có công nợ/lương/trả vay đến hạn; số dưới = tiền còn lại. Đã quá hạn chưa trả: NCC/xe liên kết ${fTr(od.ap)}${N(od.loan)?`, nợ vay ${fTr(od.loan)}`:''}.</p></div>
 
-    <h2 class="fl-t">🔀 Tiền từ đâu – chi vào đâu <small>lũy kế từ ${fD(f.from)}</small></h2>
-    <div class="fl-g2"><section class="ow-c"><h4>Theo nguồn tiền <span>vạch nhạt = tiền vào · vạch đậm = đã chi</span></h4><div class="fl-src">${srcH||'<div class="ow-emp">Chưa có dữ liệu.</div>'}</div></section>
-      <section class="ow-c"><h4>Nguồn chi theo khoản <span>trong kỳ đang xem</span></h4><div class="fl-tw"><table class="fl-tb"><thead><tr><th>Nguồn</th><th>Chi cho</th><th class="n">Số tiền</th></tr></thead><tbody>
-        ${(f.out_cat_p||[]).sort((a,b)=>N(b.amt)-N(a.amt)).map(x=>`<tr><td>${esc(((f.sources||[]).find(s=>s.code===x.fs)||{}).label||x.fs)}</td><td>${esc(CAT[x.cat]||x.cat)}</td><td class="n">${fN(x.amt)}</td></tr>`).join('')||'<tr><td colspan="3" class="fl-mut">Không có khoản chi trong kỳ.</td></tr>'}</tbody>
-        <tfoot><tr><td colspan="2">Tổng đã chi</td><td class="n">${fN((f.out_cat_p||[]).reduce((s,x)=>s+N(x.amt),0))}</td></tr></tfoot></table></div></section></div>
-
-    ${salPaid?`<h2 class="fl-t">👷 Lương đã chi & nguồn tiền <small>60 ngày gần nhất</small></h2><section class="ow-c"><div class="fl-tw"><table class="fl-tb"><thead><tr><th>Nhân viên</th><th>Kỳ</th><th>Ngày chi</th><th class="n">Số tiền</th><th>Nguồn tiền</th></tr></thead><tbody>${salPaid}</tbody>
-      <tfoot><tr><td colspan="3">Tổng</td><td class="n">${fN((f.sal_paid||[]).reduce((s,x)=>s+N(x.paid),0))}</td><td></td></tr></tfoot></table></div></section>`:''}
-
-    <details class="more"><summary>📚 Các hình thức vay / nguồn tiền doanh nghiệp đang ghi nhận</summary><div class="fl-forms">${(f.forms||[]).map(x=>`<div><b>${esc(x.label)}</b><span class="fl-mut">${x.cash_in?'Có tiền vào quỹ':'Không có tiền vào quỹ'} · ${esc(x.hint||'')}</span></div>`).join('')}</div>
-      <p class="fl-mut" style="margin:10px 2px">Nguồn chi mỗi khoản chi phí phải chọn: ${(f.sources||[]).filter(s=>s.code!=='chua_ro').map(s=>esc(s.label)).join(' · ')}.</p></details></div>`}
+      <details><summary>Chi tiết: quẹt thẻ, lương đã chi, nguồn chi theo khoản${pend?', khoản chưa rõ nguồn':''}</summary><div class="sub">
+        ${card?`<div class="sec"><h3>Quẹt thẻ tín dụng mượn <em>${fN(T.card)}</em></h3><div class="tw"><table><thead><tr><th>Ngày</th><th>Xe</th><th>Tài xế</th><th class="n">Số tiền</th></tr></thead><tbody>${card}</tbody></table></div></div>`:''}
+        ${sal?`<div class="sec"><h3>Lương đã chi & nguồn tiền</h3><div class="tw"><table><thead><tr><th>Nhân viên</th><th>Ngày</th><th class="n">Số tiền</th><th>Nguồn</th></tr></thead><tbody>${sal}</tbody></table></div></div>`:''}
+        <div class="sec"><h3>Nguồn chi theo khoản</h3><div class="tw"><table><thead><tr><th>Nguồn</th><th>Chi cho</th><th class="n">Số tiền</th></tr></thead><tbody>${ocp}</tbody></table></div></div>
+        ${pend?`<div class="sec"><h3>Chưa rõ nguồn chi <em>${fN(T.pend)}</em></h3><div class="tw"><table><tbody>${pend}</tbody></table></div></div>`:''}
+      </div></details></section></div>`}
 
   function bind(){}
 

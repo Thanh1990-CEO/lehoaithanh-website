@@ -382,7 +382,7 @@ tr.rw:hover td{background:#FFF7F7}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/khg-presence.js?v=107"></script>
-<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=127"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=128"></script>
 <script>
 /*KADDR-START*/
 /* KHG · Gợi ý địa chỉ nhanh dùng chung (CRM + các app)
@@ -5386,7 +5386,11 @@ function menu(x,y,items){document.querySelectorAll('.xgmenu').forEach(m=>m.remov
 // v125b: phần ghim tối đa 60% bề ngang khung bảng (điện thoại chỉ ghim được ô chọn + STT/Mã đơn)
 // v125: bảng có Mã đơn + Ngày lấy hàng → mặc định ghim STT · Mã đơn · Ngày lấy hàng · Ngày giao hàng (người dùng bỏ ghim thì nhớ theo lựa chọn)
 const nrm=x=>String(x||'').replace(/[\s▾▴▲▼↓↑⇅⬍]+$/,'').trim().toLowerCase();const DPIN=['stt','mã đơn','ngày lấy hàng','ngày giao hàng'];
-function defPins(L){const N=L.map(nrm);if(!N.includes('mã đơn')||!N.some(x=>x.startsWith('ngày lấy')))return [];return DPIN.map(d=>L[N.findIndex(x=>x===d||(d!=='stt'&&x.startsWith(d)))]).filter(Boolean)}
+// v128: bộ cột ghim mặc định theo loại bảng: đơn hàng · chi phí (ngày, khoản chi, số tiền, nguồn chi) · sổ quỹ
+const DPINS=[[N=>N.includes('mã đơn')&&N.some(x=>x.startsWith('ngày lấy')),['stt','mã đơn','ngày lấy hàng','ngày giao hàng']],
+  [N=>N.some(x=>x.startsWith('nguồn chi')),['stt','ngày','khoản chi','số tiền','nguồn chi']],
+  [N=>N.some(x=>x.startsWith('nguồn tiền'))&&N.some(x=>x.startsWith('thu/chi')),['stt','ngày','thu/chi','số tiền','nguồn tiền']]];
+function defPins(L){const N=L.map(nrm);const r=DPINS.find(([t])=>t(N));if(!r)return [];const used=new Set();return r[1].map(d=>{const i=N.findIndex((x,j)=>!used.has(j)&&(x===d||(d!=='stt'&&d!=='ngày'&&x.startsWith(d))||(d==='ngày'&&(x==='ngày'||x.startsWith('ngày chi')||x.startsWith('ngày ('))))) ;if(i<0)return null;used.add(i);return L[i]}).filter(Boolean)}
 function apply(t){const S=load(t._k2);const H=hdr(t);const L=H.map(lbl);
   // thứ tự cột
   let want=(S.order||[]).filter(x=>L.includes(x));const pins=(S.pins?S.pins:defPins(L)).filter(x=>L.includes(x));
@@ -5396,6 +5400,8 @@ function apply(t){const S=load(t._k2);const H=hdr(t);const L=H.map(lbl);
     order.forEach((x,i)=>{const cur=hdr(t).map(lbl).indexOf(x);if(cur>=0&&cur!==i)moveCol(t,cur,i)})}
   // ẩn cột
   const hid=new Set(S.hidden||[]);const H2=hdr(t);H2.forEach((th,i)=>{const h=hid.has(lbl(th));rowsOf(t).forEach(r=>{const c=r.cells[i];if(c)c.style.display=h?'none':''})});
+  // cột ngày đủ rộng để hiện đủ dd/mm/yyyy
+  H2.forEach(th=>{if(/^ngày/.test(nrm(lbl(th)))&&th.style.display!=='none'&&th.offsetWidth&&th.offsetWidth<100)th.style.width='100px'});
   // ghim cột trái
   let left=0;const P=new Set(pins);const maxW=((t.closest('.tw,.dgw')||{}).clientWidth||innerWidth)*0.6;let full=false;H2.forEach((th,i)=>{let p=(P.has(lbl(th))||(P.size>0&&th.classList.contains('ck')))&&!hid.has(lbl(th));if(p&&(full||left+th.offsetWidth>maxW)){p=false;full=true}rowsOf(t).forEach(r=>{const c=r.cells[i];if(!c)return;c.classList.toggle('xgpin',p);c.classList.remove('xgpin-last');c.style.left=p?left+'px':''});if(p)left+=th.offsetWidth});
   const lastP=H2.map((th,i)=>rowsOf(t)[0]?.cells[i]?.classList.contains('xgpin')?i:-1).filter(i=>i>=0).pop();if(lastP!=null)rowsOf(t).forEach(r=>r.cells[lastP]&&r.cells[lastP].classList.add('xgpin-last'));
