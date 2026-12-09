@@ -46,7 +46,7 @@
 .fl-fc .neg{color:#BE123C;font-weight:800}.fl-fc .pos{color:#047857;font-weight:800}.fl-fct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.fl-fct div{background:#F8FAF9;border:1px solid var(--ow-line);border-radius:14px;padding:10px 12px}.fl-fct small{display:block;font-size:11.5px;color:var(--ow-mut)}.fl-fct b{font-size:16px}
 .fl-forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.fl-forms div{border:1px solid var(--ow-line);border-radius:12px;padding:9px 11px;font-size:12.5px;background:#fff}.fl-forms b{display:block;font-size:13px;margin-bottom:2px}
 @media(max-width:860px){.fl-g2{grid-template-columns:minmax(0,1fr)}.fl-pos{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-pos .op{display:none}.fl-pos .res{grid-column:1/-1}.fl-fct{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.fl-hero{padding:16px;border-radius:18px}.fl-hero .big{font-size:30px}.fl-tb{font-size:12px}.fl-tb td,.fl-tb th{padding:7px 6px}}`;
+@media(max-width:520px){.fl-sr{grid-template-columns:minmax(0,1fr)}.fl-sr .vv{text-align:left;white-space:normal}.fl h2.fl-t{flex-wrap:wrap}.fl-hero{padding:16px;border-radius:18px}.fl-hero .big{font-size:30px}.fl-tb{font-size:12px}.fl-tb td,.fl-tb th{padding:7px 6px}}`;
 
   function html(f){if(!f)return '';const {T,fc,loans,lenders,src}=calc(f),t=f.today;
     const accs=(f.acc||[]).map(a=>`<span class="${N(a.bal)<0?'neg':''}">${esc(ACC[a.acc]||a.acc)}<b class="num">${fN(a.bal)}</b></span>`).join('');
