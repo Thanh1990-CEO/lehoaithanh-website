@@ -1063,10 +1063,11 @@ const OLEAD={_stt:{k:'_stt',l:'STT',t:'num',ro:true,list:true},_pickd:{k:'_pickd
 function ordLead(cfg,cols){if(cfg!==E.orders)return cols;const code=cols.find(c=>c.k==='code');return [OLEAD._stt,...(code?[code]:[]),OLEAD._pickd,OLEAD._delivd,...cols.filter(c=>c!==code&&!String(c.k).startsWith('_'))]}
 function ordVirt(cfg,rows){if(cfg===E.orders)(rows||[]).forEach((r,i)=>{const d=(k,v)=>Object.defineProperty(r,k,{value:v,enumerable:false,writable:true,configurable:true});d('_stt',i+1);d('_pickd',vnDay(r.picked_at||r.scheduled_at));d('_delivd',vnDay(r.delivered_at))});return rows}
 // v122: mặc định sắp xếp ngày mới nhất → cũ nhất; bấm tiêu đề cột để sắp xếp theo cột đó
+function listDateKey(cfg){if(cfg.dateKey)return cfg.dateKey;const k=cfg.order&&cfg.order[0];if(!k)return null;const f=fields(cfg).find(x=>x.k===k);return (f&&['date','dt'].includes(f.t))||/(_at|_on|_date|^date|^day)$/.test(k)?k:null}
 function listSort(cfg,rows,sort){if(!rows)return rows;const isO=cfg===E.orders;if(isO)ordVirt(cfg,rows);
   if(sort&&sort.k){const f=fields(cfg).find(x=>x.k===sort.k)||OLEAD[sort.k]||{};const g=r=>{let v=r[sort.k];if(f.t==='fk')v=(REF[f.ref]||{})[v]||'';else if(f.t==='sel')v=((O[f.o]||{})[v])||v;return v==null?'':v};
     const num=['money','num'].includes(f.t);rows.sort((a,b)=>{const x=g(a),y=g(b);if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;return (num?Number(x)-Number(y):String(x).localeCompare(String(y),'vi',{numeric:true}))*sort.d})}
-  else if(isO||cfg.dateKey){const dk=cfg.dateKey;const key=r=>isO?(r._delivd||r._pickd||vnDay(r.created_at)):String(r[dk]||'');
+  else if(isO||listDateKey(cfg)){const dk=listDateKey(cfg);const key=r=>isO?(r._delivd||r._pickd||vnDay(r.created_at)):String(r[dk]||'');
     rows.sort((a,b)=>key(b).localeCompare(key(a))||String(b.code||'').localeCompare(String(a.code||''),'vi',{numeric:true})||String(b.created_at||'').localeCompare(String(a.created_at||'')))}
   if(isO)ordVirt(cfg,rows);return rows}
 const sortMark=(st,k)=>st.sort&&st.sort.k===k?(st.sort.d>0?' ▲':' ▼'):'';

@@ -78,3 +78,9 @@
   to = "https://kbpcmifwplbtggfcnfrx.supabase.co/functions/v1/sitemap-xml"
   status = 200
   force = true
+
+# v123: trả đúng kiểu nội dung cho file manifest của các app (cài app ra màn hình chính)
+[[headers]]
+  for = "/*.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
