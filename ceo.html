@@ -44,12 +44,15 @@ td{padding:7px 6px;border-bottom:1px solid #EEF2F0;vertical-align:top}td.n,th.n{
 @media(max-width:900px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:repeat(4,minmax(0,1fr))}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){main{padding:10px 10px 90px}.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}.seg button{padding:8px 4px;font-size:12.5px}.xl{display:none}.chips button{padding:7px 10px;font-size:12px}.card{padding:12px}.k{padding:10px 12px}.k b{font-size:19px}.k span{font-size:11.5px}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.tl b{font-size:14px}.card h3{font-size:14px}.card h3 small{display:block;width:100%}table{font-size:12.5px}td{padding:6px 4px}th{padding:6px 4px}.hw{gap:8px}.logo{width:34px;height:34px;font-size:12px}.ht b{font-size:15px}}
 @media(max-width:420px){.k b{font-size:20px}.hb{padding:7px 9px;font-size:12px}.ht span{display:none}}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#D1FAE5;background:rgba(255,255,255,.1);border-radius:99px;padding:5px 10px;margin-right:6px;white-space:nowrap}.live i{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:lv 2s infinite}.live em{font-style:normal;opacity:.75;font-weight:500}.live.on{background:#34D399;color:#064E3B}@keyframes lv{70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+@media(max-width:560px){.live em{display:none}}
+html.embed header{position:static}
 </style></head><body>
 <header><div class="hw"><div class="logo">KHG</div><div class="ht"><b>Bảng điều hành CEO</b><span>Công ty TNHH Kim Hoàng Gia · số liệu trực tiếp từ CRM</span></div><div class="sp"></div>
- <button class="hb" id="rf" title="Cập nhật">↻</button><button class="hb p" id="dl">⬇ Excel<span class="xl"> chi tiết</span></button></div></header>
+ <span class="live" id="live" title="Tự cập nhật khi CRM có dữ liệu mới"><i></i>Trực tiếp <em id="liveT"></em></span><button class="hb" id="rf" title="Cập nhật">↻</button><button class="hb p" id="dl">⬇ Excel<span class="xl"> chi tiết</span></button></div></header>
 <main><div class="per" id="per"></div><div id="m"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-owner.js?v=129"></script><script src="/khg-flow.js?v=130"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-owner.js?v=131"></script><script src="/khg-flow.js?v=132"></script>
 <script>
 const sb=supabase.createClient('https://kbpcmifwplbtggfcnfrx.supabase.co','sb_publishable_buS_4Iky59zQlMME9dn2NQ_1FqIwlVt',{auth:{persistSession:false}});
 const TOK=new URLSearchParams(location.search).get('k')||'';
@@ -194,5 +197,10 @@ async function excel(){const b=$('#dl');b.disabled=true;const old=b.innerHTML;b.
   }catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.innerHTML=old}
 $('#dl').onclick=async()=>{if(!D)return;const b=$('#dl');b.disabled=true;const o=b.innerHTML;b.innerHTML='Đang tạo…';const lb=D.all?'Toàn bộ từ trước đến nay':(((opts(ST.k).find(x=>x.v===ST.v)||{}).l)||'Kỳ tùy chọn');try{if(OM)await KHGOWN.excel(OM,lb);else await KHGFIN.export({sb,token:TOK,from:D.from,to:D.to,label:lb})}catch(e){alert('Không tạo được file: '+(e.message||e))}b.disabled=false;b.innerHTML=o};$('#rf').onclick=load;
 if(!TOK){$('#per').style.display='none';$('#m').innerHTML='<div class="err"><h2>Thiếu mã truy cập</h2><p>Hãy mở đúng link được gửi từ CRM.</p></div>'}else{perDraw();load()}
-setInterval(()=>{if(document.visibilityState==='visible'&&D)load()},10*60*1000);
+// v132: realtime – nhập / sửa / lưu trữ dữ liệu trên CRM là báo cáo tự cập nhật (kiểm tra mỗi 10 giây)
+let REV=null,RLOAD=false;async function revChk(){if(document.visibilityState!=='visible'||RLOAD||!D)return;try{const {data}=await sb.rpc('khg_data_ver',{p_token:TOK});if(!data)return;
+  if(REV!==null&&data.rev!==REV){RLOAD=true;const y=window.scrollY;await load();window.scrollTo(0,y);RLOAD=false;const t=$('#live');if(t){t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500)}}REV=data.rev;const l=$('#liveT');if(l)l.textContent=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){}}
+setInterval(revChk,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revChk()});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='khg-reload'&&D)load()});
+if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embed');
 </script></body></html>

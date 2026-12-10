@@ -424,10 +424,23 @@ const isRun=o=>o.status!=='huy'&&!['da_giao','huy_chuyen','giao_that_bai'].inclu
 function left(exp){if(!exp)return '';const s=Math.max(0,Math.round((new Date(exp)-Date.now())/1000));return s>=3600?Math.floor(s/3600)+' giờ':s>=60?Math.floor(s/60)+' phút':s+' giây'}
 function ringOf(o){if(!o.expires_at)return '';const tot=Math.max(60,(new Date(o.expires_at)-new Date(o.created_at||Date.now()))/1000),l=Math.max(0,(new Date(o.expires_at)-Date.now())/1000);const p=Math.round(l/tot*100);
   return `<span class="ring ${l<120?'low':''}" style="--p:${p}" data-ring="${o.expires_at}" data-t0="${o.created_at||''}"><span>${l>=3600?Math.floor(l/3600)+'h':Math.ceil(l/60)+'′'}</span></span>`}
+const PLN={cuoc:'Cước vận chuyển',them_diem:'Rớt điểm (từ điểm 2)',boc_xep:'Bốc xếp 2 đầu',khac:'Phụ phí khác'};
+function rcBox(rc,lines,price){if(!rc)return '';const row=(a,b,big)=>b?`<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #E5E7EB"><span class="mut">${a}</span><b style="text-align:right${big?';font-size:16px;color:var(--o)':''}">${esc(String(b))}</b></div>`:'';
+  const L=lines&&Object.keys(lines).length?Object.entries(lines):null;
+  return `<div class="card" style="border:2px solid #0A6E5C"><div class="bd"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="tag" style="background:#0A6E5C;color:#fff">Đơn hợp đồng YCH</span><b>${esc(rc.group||'')}</b></div>
+   ${row('🕐 Giờ lấy hàng (pickup)',rc.pickup_at?fmtDT(rc.pickup_at)+(rc.pickup_window?' · khung '+rc.pickup_window:''):'',true)}
+   ${row('🏭 Kho lấy hàng',rc.wh)}${row('🧾 Số DO / đơn YCH',rc.cust_code)}
+   ${row('📦 Hàng hóa',[rc.goods,rc.tons!=null?String(rc.tons).replace('.',',')+' tấn':'',rc.packages?rc.packages+' thùng/kiện':''].filter(Boolean).join(' · '))}
+   ${row('🏪 Kênh giao',[rc.channel,rc.drops?rc.drops+' điểm giao':'',rc.route?'tuyến '+rc.route:''].filter(Boolean).join(' · '))}
+   ${row('📍 Khu vực',rc.area)}${row('🚚 Cách giao',rc.deliver||'Theo yêu cầu điểm nhận')}
+   ${row('💪 Bốc xếp 2 đầu',rc.loading?'Tài xế / phụ xe tự bốc xếp':'Kho / bên nhận bốc xếp')}${row('🚛 Xe yêu cầu',rc.vehicle)}${row('📋 Yêu cầu riêng',rc.requirements)}
+   ${L?`<div style="margin-top:8px;background:#F0FAF7;border-radius:10px;padding:8px 10px"><div class="sm" style="font-weight:700;margin-bottom:4px">💵 Doanh thu chuyến bạn nhận</div>${L.map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${PLN[k]||k}</span><span>${fmtM(v)}</span></div>`).join('')}${price?`<div style="display:flex;justify-content:space-between;padding-top:4px;margin-top:4px;border-top:1px solid #CDE7DF;font-weight:800"><span>Tổng</span><span>${fmtM(price)}</span></div>`:''}</div>`:''}
+   <div class="sm" style="margin-top:8px;color:#92400E">🪪 Nhận đơn xong phải khai: họ tên, SĐT, số CCCD, hạng GPLX tài xế + ảnh 2 mặt CCCD và GPLX để KHG đăng ký vào kho YCH.</div></div></div>`}
 function offerCard(o){const km=o.distance_km?(+o.distance_km).toFixed(1).replace('.',',')+' km':'';const T=oType(o);
   return `<div class="oc t-${T.k}" data-of="${o.id}" role="button" tabindex="0"><div class="r1"><span class="otag ${T.k}">${T.l}</span><span class="vh">${esc(o.vehicle_req||'Xe tải')}</span><span class="pr">${fmtM(o.price_offer)}</span>${ringOf(o)}</div>
    ${pickBadge(o)}<div class="ab"><i>A</i><div>${esc(o.from||'—')}</div><span class="ln"></span><span></span><i class="b">B</i><div>${esc(o.to||'—')}${+o.stops>1?` <span class="sm mut">+${o.stops-1} điểm</span>`:''}</div></div>
    <div class="ft">${km?'🛣 '+km+' · ':''}${T.w}${o.need_loading?' · Bốc xếp':''}${o.has_cod?' · Thu hộ':''}${o.cargo||o.weight_t?' · '+esc([o.cargo,o.weight_t?o.weight_t+'T':''].filter(Boolean).join(' ')):''}${o.guide?' · 📋 Có hướng dẫn':''}</div>
+   ${o.rc?`<div class="ft" style="color:#0A6E5C;font-weight:700">🕐 Lấy ${esc(fmtDT(o.rc.pickup_at))} · ${esc([o.rc.group,o.rc.channel,o.rc.drops?o.rc.drops+' điểm':''].filter(Boolean).join(' · '))}</div>`:''}
    <div class="qrow"><button class="qk" data-qk="${o.id}">⚡ Nhận nhanh</button><button class="qv" data-qv="${o.id}">Xem đơn ›</button></div></div>`}
 let ARMED={id:null,t:0};
 function qkBind(root){(root||document).querySelectorAll('[data-qk]').forEach(b=>{if(ARMED.id===b.dataset.qk&&Date.now()<ARMED.t){b.classList.add('armed');b.textContent='Chạm lần nữa để nhận'}
@@ -476,7 +489,8 @@ async function offerPage(id){const o=await rpc('khg_partner_offer_detail',{p_off
     <div class="bsheet">
      <div class="tbox ${oType(o).k}"><small>${oType(o).l}</small><b class="big">${oType(o).w}</b>${o.scheduled_at?`<small>${untilTxt(o.scheduled_at)}</small>`:''}</div>
      <div class="rinfo" id="rinfo"><div><small>Bạn → điểm lấy</small><b id="riMe">${GEO_ST==='ok'?'đang tính…':'bật định vị'}</b></div><div><small>Lấy → giao</small><b id="riTrip">${o.distance_km?(+o.distance_km).toFixed(1).replace('.',',')+' km':'đang tính…'}</b></div></div>
-     ${o.guide?`<div class="guide"><h4>📋 Hướng dẫn lấy / giao / trả hàng</h4><p>${esc(o.guide)}</p></div>`:''}
+     ${rcBox(o.rc,o.pay_lines,o.price)}
+     ${o.guide&&!o.rc?`<div class="guide"><h4>📋 Hướng dẫn lấy / giao / trả hàng</h4><p>${esc(o.guide)}</p></div>`:''}
      <div class="card"><div class="bd">${(()=>{const k=toPick(o);return k!=null?`<div class="pk ${k<=10?'n':k>40?'f':''}">📍 Bạn cách điểm lấy ${kmTxt(k)} · khoảng ${Math.max(5,Math.round(k/35*60))} phút chạy xe</div>`:(GEO_ST!=='ok'?'<div class="geob">📍 Bật định vị để biết bạn cách điểm lấy bao xa</div>':'')})()}<div class="sm mut">${o.distance_km?'Quãng đường giao '+(+o.distance_km).toFixed(1).replace('.',',')+' km':''}</div><div class="rt"><div class="p"><b>Điểm lấy</b><small>${esc(o.from||'')}</small></div>${(o.stop_list||[]).filter(s=>s.kind==='giao').length>1?`<div class="p" style="color:var(--mut)">${(o.stop_list||[]).filter(s=>s.kind==='giao').length-1} điểm dừng</div>`:''}<div class="p d"><b>Điểm giao</b><small>${esc(o.to||'')}</small></div></div>
       <div class="sm mut" style="margin-top:6px">Địa chỉ chi tiết, số điện thoại người gửi/nhận hiện sau khi bạn nhận đơn.</div></div></div>
      <div class="card"><div class="bd">${[['Thời gian lấy hàng',o.scheduled_at?fmtDT(o.scheduled_at):'Càng sớm càng tốt'],['Loại xe',o.vehicle||'Theo yêu cầu'],['Hàng hóa',[o.cargo,o.weight_t?o.weight_t+' tấn':'',o.volume_m3?o.volume_m3+' m³':''].filter(Boolean).join(' · ')||'—'],['Số chuyến',o.trips||1],['Bốc xếp',o.need_loading?'Có – tài xế hỗ trợ':'Không'],['Ghi chú',o.note||'—']].map(([a,b])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0"><span class="mut">${a}</span><b style="text-align:right">${esc(b)}</b></div>`).join('')}</div></div>
@@ -507,7 +521,7 @@ function swipe(el,done){const k=el.querySelector('.k'),f=el.querySelector('.fill
   const mv=e=>{if(x0===null)return;const x=(e.touches?e.touches[0].clientX:e.clientX);dx=Math.max(0,Math.min(max(),x-x0));k.style.transition='none';k.style.left=(5+dx)+'px';f.style.width=(dx+58)+'px'};
   const up=()=>{if(x0===null)return;x0=null;k.style.transition='';if(dx>=max()*0.85){k.style.left=(max()+5)+'px';done();setTimeout(()=>{k.style.left='5px';f.style.width='0'},600)}else{k.style.left='5px';f.style.width='0'}dx=0};
   k.addEventListener('pointerdown',e=>{x0=e.clientX;k.setPointerCapture&&k.setPointerCapture(e.pointerId)});k.addEventListener('pointermove',mv);k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up)}
-async function loadFleet(){const [{data:v},{data:d}]=await Promise.all([sb.from('khg_vehicles').select('id,plate,status,load_t,body_type,vehicle_type').order('plate'),sb.from('khg_partner_drivers').select('id,full_name,phone,status').order('full_name')]);VEH=v||[];DRV=d||[]}
+async function loadFleet(){const [{data:v},{data:d}]=await Promise.all([sb.from('khg_vehicles').select('id,plate,status,load_t,body_type,vehicle_type').order('plate'),sb.from('khg_partner_drivers').select('id,full_name,phone,status,id_number,license_class,license_no').order('full_name')]);VEH=v||[];DRV=d||[]}
 async function acceptSheet(o){return fastAccept(o,null)}
 async function crewSheet(orderId,sug){await loadFleet().catch(()=>{});const o=ORD.find(x=>x.id===orderId)||{};
   const vs=VEH.filter(v=>['san_sang','dang_chay'].includes(v.status)),ds=DRV.filter(d=>d.status==='hoat_dong');
@@ -527,11 +541,39 @@ async function crewSheet(orderId,sug){await loadFleet().catch(()=>{});const o=OR
     $$('#cEta [data-m]').forEach(b=>b.onclick=()=>{eta=+b.dataset.m;$$('#cEta [data-m]').forEach(x=>x.classList.toggle('on',x===b));$('#cEtaX').value=''});
     $('#cEtaX').oninput=e=>{const v=+e.target.value;if(v>0){eta=v;$$('#cEta [data-m]').forEach(x=>x.classList.remove('on'))}};
     $('#cLater').onclick=()=>{closeSheet();toast('Nhớ chọn xe & tài xế trước khi đi lấy hàng',4000);tripPage(orderId)};
-    const save=async(v,d,def)=>{await rpc('khg_partner_set_crew',{p_order:orderId,p_vehicle:v,p_driver:d,p_eta_min:eta,p_default:def});if(def){P.def_vehicle_id=v;P.def_driver_id=d}closeSheet();await loadOrders();toast('Đã báo xe & tài xế cho điều phối KHG');tripPage(orderId)};
+    const save=async(v,d,def)=>{await rpc('khg_partner_set_crew',{p_order:orderId,p_vehicle:v,p_driver:d,p_eta_min:eta,p_default:def});if(def){P.def_vehicle_id=v;P.def_driver_id=d}closeSheet();await loadOrders();toast('Đã báo xe & tài xế cho điều phối KHG');await tripPage(orderId);const oo=ORD.find(x=>x.id===orderId);if(oo&&oo.rc&&!(oo.drv_docs&&oo.drv_docs.cccd))driverDocs(orderId,d)};
     const cd=$('#cDef');if(cd)cd.onclick=()=>busy(cd,()=>save(V0.id,D0.id,false).catch(e=>{$('#cE').innerHTML=`<div class="err">${esc(e.message)}</div>`}));
     $('#cGo').onclick=()=>busy($('#cGo'),async()=>{try{let v=$('#cV')?.value,d=$('#cD')?.value;
       if(mode==='new'){const q=await rpc('khg_partner_quick_fleet',{p_plate:$('#qPl').value,p_load:Number(String($('#qLd').value).replace(',','.'))||null,p_driver_name:$('#qDn').value,p_driver_phone:normPhone($('#qDp').value)});v=q.vehicle_id;d=q.driver_id}
       await save(v,d,$('#cSave').checked)}catch(e){$('#cE').innerHTML=`<div class="err">${esc(e.message)}</div>`}})};
+  draw()}
+async function driverDocs(orderId,driverId){await loadFleet().catch(()=>{});const o=ORD.find(x=>x.id===orderId)||{};const ds=DRV.filter(d=>d.status==='hoat_dong'||d.id===driverId);
+  let did=driverId||o.partner_driver_id||(ds.length===1?ds[0].id:null);const F={};const SL=[['cccd_truoc','cccd','CCCD mặt trước'],['cccd_sau','cccd','CCCD mặt sau'],['gplx_truoc','bang_lai','GPLX mặt trước'],['gplx_sau','bang_lai','GPLX mặt sau']];
+  const have=+(o.drv_docs&&o.drv_docs.docs)||0;const CL=['B1','B2','C1','C','CE','D','FC','B','BE','C1E','D1','D2','DE','FB2','FD','FE'];
+  const draw=()=>{const D=ds.find(x=>x.id===did)||{};const lc=(D.license_class||[])[0]||'';
+    sheet(`<h3>🪪 Thông tin tài xế cho kho YCH</h3><div class="sm mut">Đơn ${esc(o.code||'')} · KHG gửi thông tin này cho kho để đăng ký xe vào lấy hàng.</div>
+     ${ds.length>1?`<label class="f">Tài xế chạy đơn</label><select class="i" id="dS">${ds.map(d=>`<option value="${d.id}" ${d.id===did?'selected':''}>${esc(d.full_name)} · ${esc(d.phone||'')}</option>`).join('')}</select>`:''}
+     <label class="f">Họ tên tài xế *</label><input class="i" id="dN" value="${esc(D.full_name||'')}">
+     <label class="f">Số điện thoại *</label><input class="i" id="dP" inputmode="tel" value="${esc(D.phone||'')}">
+     <label class="f">Số CCCD (12 số) *</label><input class="i" id="dC" inputmode="numeric" maxlength="12" value="${esc(D.id_number||'')}">
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="f">Hạng GPLX *</label><select class="i" id="dL"><option value="">– chọn –</option>${CL.map(c=>`<option ${c===lc?'selected':''}>${c}</option>`).join('')}</select></div><div><label class="f">Số GPLX</label><input class="i" id="dG" value="${esc(D.license_no||'')}"></div></div>
+     <label class="f">Ảnh giấy tờ ${have>=4?'(đã có '+have+' ảnh – chụp lại nếu cần)':'* (đủ 4 ảnh)'}</label>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="dF">${SL.map(([k,,l])=>`<button type="button" class="btn g" data-sl="${k}" style="height:96px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;background-size:cover;background-position:center${F[k]?`;background-image:url(${F[k].u});color:#fff;text-shadow:0 1px 3px #000`:''}">${F[k]?'✓ ':'📷 '}${l}</button>`).join('')}</div>
+     <div class="btns"><button class="btn g" id="dX">Để sau</button><button class="btn" id="dOk">Gửi thông tin</button></div><div id="dE"></div>`);
+    const s=$('#dS');if(s)s.onchange=()=>{did=s.value;draw()};
+    $('#dX').onclick=()=>{closeSheet();toast('Nhớ khai thông tin tài xế trước giờ lấy hàng',4000)};
+    $$('#dF [data-sl]').forEach(b=>b.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;F[b.dataset.sl]={f,u:URL.createObjectURL(f)};
+      const keep={n:$('#dN').value,p:$('#dP').value,c:$('#dC').value,l:$('#dL').value,g:$('#dG').value};draw();$('#dN').value=keep.n;$('#dP').value=keep.p;$('#dC').value=keep.c;$('#dL').value=keep.l;$('#dG').value=keep.g};i.click()});
+    $('#dOk').onclick=()=>busy($('#dOk'),async()=>{const err=m=>{$('#dE').innerHTML=`<div class="err">${esc(m)}</div>`};
+      if(!did)return err('Chọn tài xế (hoặc thêm tài xế ở bước chọn xe & tài xế)');
+      const c=$('#dC').value.replace(/\D/g,'');if(c.length!==12&&c.length!==9)return err('Số CCCD phải đủ 12 số');if(!$('#dL').value)return err('Chọn hạng GPLX');
+      if($('#dN').value.trim().length<2)return err('Nhập họ tên tài xế');if(normPhone($('#dP').value).length<9)return err('Nhập SĐT tài xế');
+      const miss=SL.filter(([k])=>!F[k]);if(have<4&&miss.length)return err('Còn thiếu ảnh: '+miss.map(x=>x[2]).join(', '));
+      try{for(const [k,doc,l] of SL){if(!F[k])continue;const f=await shrink(F[k].f,1800);const path=`partner/${P.id}/order/${orderId}/${Date.now()}-${k}.jpg`;
+          const {error}=await sb.storage.from('khg-files').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});if(error)throw new Error(error.message);
+          await rpc('khg_partner_add_file',{p_type:'order',p_id:orderId,p_doc:doc,p_path:path,p_name:l+' – '+$('#dN').value.trim(),p_mime:f.type||'image/jpeg',p_size:f.size,p_lat:null,p_lng:null})}
+        await rpc('khg_partner_driver_docs',{p_order:orderId,p_driver:did,p_cccd:c,p_license_class:$('#dL').value,p_license_no:$('#dG').value.trim()||null,p_name:$('#dN').value.trim(),p_phone:normPhone($('#dP').value)});
+        closeSheet();await loadOrders();toast('✅ Đã gửi thông tin tài xế cho điều phối KHG',4000);tripPage(orderId)}catch(e){err(e.message)}})};
   draw()}
 function acceptedPage(r,o){crewSheet(r.order_id,r.suggest)}
 
@@ -584,6 +626,8 @@ async function tripPage(id){const o=ORD.find(x=>x.id===id);if(!o)return;const ru
     ${!acc&&run?`<div class="crewwarn" style="border-color:var(--o);background:var(--ol)"><b style="font-size:16px">🚚 KHG giao đơn này cho bạn</b><div class="sm" style="margin:4px 0 10px">Xem kỹ giờ có mặt, tuyến đường, hàng hóa và hướng dẫn. Bấm <b>Nhận đơn hàng</b> để xác nhận – sau đó mới hiện các bước đi lấy, giao, trả hàng và số điện thoại liên hệ.</div>
       <button class="btn" id="accGo" style="height:56px;font-size:17px">✅ Nhận đơn hàng</button><button class="btn g" id="accNo" style="margin-top:8px">Không nhận được đơn này</button></div>`:''}
     ${acc&&!crew&&run?`<div class="crewwarn"><b>⚠️ Chưa chọn xe & tài xế</b><div class="sm" style="margin:4px 0 8px">Chọn xe, tài xế và giờ dự kiến có mặt để bắt đầu chạy.</div><button class="btn" id="crewGo">Chọn xe & tài xế</button></div>`:''}
+    ${o.rc&&acc&&run?(o.drv_docs&&o.drv_docs.cccd?`<div class="card"><div class="bd sm">🪪 <b>Đã khai tài xế cho kho YCH:</b> ${esc(o.drv_docs.name||'')} · ${esc(o.drv_docs.phone||'')} · CCCD ${esc(o.drv_docs.cccd)} · GPLX ${esc(o.drv_docs.license_class||'')} · ${+o.drv_docs.docs||0} ảnh <button class="btn g" style="margin-top:6px;padding:8px" id="docEd">✎ Cập nhật thông tin tài xế</button></div></div>`
+      :`<div class="crewwarn" style="border-color:#B45309;background:#FFFBEB"><b>🪪 Chưa khai thông tin tài xế cho kho YCH</b><div class="sm" style="margin:4px 0 8px">Họ tên, SĐT, số CCCD, hạng GPLX + ảnh 2 mặt CCCD và GPLX. KHG cần để đăng ký xe vào kho trước giờ lấy hàng.</div><button class="btn" id="docGo">Khai thông tin tài xế</button></div>`):''}
     <div class="rinfo"><div><small>${picked?'Bạn → điểm giao':'Bạn → điểm lấy'}</small><b id="riMe">${GEO_ST==='ok'?'đang tính…':'bật định vị'}</b></div><div><small>Lấy → giao</small><b id="riTrip">${o.distance_km?(+o.distance_km).toFixed(1).replace('.',',')+' km':'đang tính…'}</b></div></div>
     ${o.partner_guide||docs.length?`<div class="guide"><h4>📋 Hướng dẫn lấy / giao / trả hàng</h4>${o.partner_guide?`<p>${esc(o.partner_guide)}</p>`:''}${docs.length?`<div class="gf">${docs.map(f=>`<a href="${urls[f.file_path]||'#'}" target="_blank" rel="noopener">📎 ${esc(f.file_name||'Tài liệu')}</a>`).join('')}</div>`:''}</div>`:''}
     <div class="card"><div class="bd"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--o)">${esc(TRIP[ts]||ts)}</b><span class="sm mut">${o.plate?esc(o.plate)+' · ':''}${esc(o.driver||'')}${o.driver_phone?' · '+esc(o.driver_phone):''}</span></div>
@@ -593,7 +637,7 @@ async function tripPage(id){const o=ORD.find(x=>x.id===id);if(!o)return;const ru
     <a class="btn w" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" target="_blank" rel="noopener" href="${gmaps(picked?o.pickup:'',picked?(recv.address||o.dropoff):o.pickup)}">🧭 Chỉ đường ${picked?'đến điểm giao':'đến điểm lấy'} (Google Maps)</a>
     <div class="card"><div class="bd"><div class="rt"><div class="p"><b>Điểm lấy</b><small>${esc(o.pickup||'')}</small></div>
       ${stops.length?stops.map(s=>`<div class="p d"><b>${KN[s.kind]||'Điểm'}${stops.length>1?' '+s.seq:''}</b><small>${esc(s.address||'')}${s.note?' · '+esc(s.note):''}${+s.cod?' · Thu hộ '+fmtM(s.cod):''}</small></div>`).join(''):`<div class="p d"><b>Điểm giao</b><small>${esc(o.dropoff||'')}</small></div>`}</div>
-     ${[['Hàng hóa',[o.cargo,o.weight_t?o.weight_t+' tấn':''].filter(Boolean).join(' · ')||'—'],['Bốc xếp',o.need_loading?'Có':'Không'],['Thu hộ COD',+o.cod?fmtM(o.cod):'Không'],['Tiền chuyến bạn nhận',fmtM(o.partner_cost)],['Đối soát',o.settlement?esc(o.settlement):'Chưa vào kỳ']].map(([a,b])=>`<div style="display:flex;justify-content:space-between;padding:4px 0"><span class="mut">${a}</span><b>${b}</b></div>`).join('')}
+     ${[['Hàng hóa',[o.cargo,o.weight_t?o.weight_t+' tấn':''].filter(Boolean).join(' · ')||'—'],['Bốc xếp',o.need_loading?'Có':'Không'],['Thu hộ COD',+o.cod?fmtM(o.cod):'Không'],['Tiền chuyến bạn nhận',fmtM(o.partner_cost)],...(o.pay_lines?Object.entries(o.pay_lines).map(([k,v])=>['· '+(PLN[k]||k),fmtM(v)]):[]),['Đối soát',o.settlement?esc(o.settlement):'Chưa vào kỳ']].map(([a,b])=>`<div style="display:flex;justify-content:space-between;padding:4px 0"><span class="mut">${a}</span><b>${b}</b></div>`).join('')}
      ${o.trip_note?`<div class="sm mut" style="margin-top:6px">Ghi chú: ${esc(o.trip_note)}</div>`:''}</div></div>
     <div class="card" ${acc?'':'style="display:none"'}><div class="bd"><b>Ảnh & chứng từ (${imgs.length})</b>${imgs.length?`<div class="photos">${imgs.map(f=>`<a href="${urls[f.file_path]||'#'}" target="_blank"><img src="${urls[f.file_path]||''}" alt="" loading="lazy"></a>`).join('')}</div>`:'<div class="sm mut">Chưa có ảnh.</div>'}
      <button class="btn g" style="margin-top:8px" id="addPh">📷 Thêm ảnh chứng từ / sự cố</button></div></div>
@@ -605,6 +649,7 @@ async function tripPage(id){const o=ORD.find(x=>x.id===id);if(!o)return;const ru
    </div>`);
   $('#pb').onclick=()=>{closePage();go('don')};
   const cg=$('#crewGo');if(cg)cg.onclick=()=>crewSheet(id,null);
+  [$('#docGo'),$('#docEd')].forEach(b=>{if(b)b.onclick=()=>driverDocs(id,o.partner_driver_id)});
   const ag=$('#accGo');if(ag)ag.onclick=()=>busy(ag,async()=>{await rpc('khg_partner_confirm',{p_order:id,p_accept:true,p_reason:null});if(navigator.vibrate)navigator.vibrate([60,60,60]);toast('✅ Đã nhận đơn '+o.code,3000);await loadOrders();navDraw();
     const o2=ORD.find(x=>x.id===id);await tripPage(id);if(o2&&o2.crew_ok===false)crewSheet(id,null)});
   const an=$('#accNo');if(an)an.onclick=()=>{sheet(`<h3>Không nhận đơn ${esc(o.code)}?</h3><p class="sm mut">KHG sẽ điều xe khác. Không trừ điểm khi từ chối trước khi nhận.</p><div class="chips" id="dr">${['Không có xe trống','Tài xế bận','Tuyến quá xa','Giá chưa phù hợp','Khác'].map(x=>`<button>${x}</button>`).join('')}</div><input class="i" style="margin-top:10px" id="drn" placeholder="Ghi thêm (không bắt buộc)"><div class="btns"><button class="btn g" onclick="closeSheet()">Quay lại</button><button class="btn" style="background:var(--r)" id="drok">Xác nhận không nhận</button></div>`);

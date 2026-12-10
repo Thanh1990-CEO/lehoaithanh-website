@@ -382,7 +382,7 @@ tr.rw:hover td{background:#FFF7F7}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/khg-presence.js?v=107"></script>
-<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=130"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=132"></script>
 <script>
 /*KADDR-START*/
 /* KHG · Gợi ý địa chỉ nhanh dùng chung (CRM + các app)
@@ -1202,14 +1202,16 @@ async function renderList(name,host,opts={}){
 
 
 // ===================== BÁO CÁO HĐKD KHG LOGISTICS · TÀI CHÍNH · DÒNG TIỀN · ĐỐI SOÁT (v22) =====================
-const RSUB=[['fin','💰 Tài chính & dòng tiền',['admin','ke_toan']],['exec','Bảng điều hành CEO'],['ceo','Toàn cảnh CEO'],['overview','Tổng quan'],['analytics','Phân tích doanh thu'],['pnl','Lãi/lỗ chuyến & xe'],['fuel','⛽ Nhiên liệu theo xe',['admin','ke_toan','dieu_phoi']]];
+const RSUB=[['screen','📊 Màn hình CEO · trực tiếp',['admin']],['fin','💰 Tài chính & dòng tiền',['admin','ke_toan']],['exec','Bảng điều hành CEO'],['ceo','Toàn cảnh CEO'],['overview','Tổng quan'],['analytics','Phân tích doanh thu'],['pnl','Lãi/lỗ chuyến & xe'],['fuel','⛽ Nhiên liệu theo xe',['admin','ke_toan','dieu_phoi']]];
 const RPT={sub:null};
-function rptAllowed(){const al=new Set(allowed().map(t=>t[0]));return RSUB.filter(([k,,roles])=>roles?(isAdmin()||has(roles)):al.has(k))}
+function rptAllowed(){const al=new Set(allowed().map(t=>t[0]));const L=RSUB.filter(([k,,roles])=>roles?(isAdmin()||has(roles)):al.has(k));
+  // v132: CEO xem 1 màn hình chuẩn (giống link Chủ tịch) – ẩn các bảng CEO cũ trùng số liệu
+  return L.some(x=>x[0]==='screen')?L.filter(x=>!['exec','ceo','overview'].includes(x[0])):L}
 async function viewReports(m){const subs=rptAllowed();if(!subs.length){m.innerHTML='<div class="empty">Không có báo cáo nào được cấp quyền.</div>';return}
   if(!RPT.sub||!subs.find(s=>s[0]===RPT.sub))RPT.sub=subs[0][0];
   m.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">Báo cáo HĐKD KHG LOGISTICS</h2><span style="flex:1"></span>${isAdmin()?'<button class="btn" data-board>🔗 Link báo cáo cho Chủ tịch</button>':''}<button class="btn p" data-hdkt>⬇ Tải báo cáo HĐKD (Excel dashboard)</button></div><div class="subtabs rptt" id="rptt">${subs.map(([k,l])=>`<button data-r="${k}" class="${k===RPT.sub?'on':''}">${esc(l)}</button>`).join('')}</div><div id="rpth"></div>`;
   const sw=async k=>{RPT.sub=k;m.querySelectorAll('#rptt button').forEach(b=>b.classList.toggle('on',b.dataset.r===k));const h=$('#rpth');h.innerHTML='<div class="empty">Đang tải…</div>';
-    try{if(k==='fin')await finBoard(h);else if(k==='fuel')await fuelBoard(h);else await VIEWS[k](h)}catch(e){h.innerHTML='<div class="empty">'+esc(e.message||e)+'</div>'}};
+    try{if(k==='screen')await ceoScreen(h);else if(k==='fin')await finBoard(h);else if(k==='fuel')await fuelBoard(h);else await VIEWS[k](h)}catch(e){h.innerHTML='<div class="empty">'+esc(e.message||e)+'</div>'}};
   m.querySelectorAll('#rptt button').forEach(b=>b.onclick=()=>sw(b.dataset.r));await sw(RPT.sub)}
 const FCAT={nhien_lieu:'Nhiên liệu',cau_duong:'Cầu đường, vé',phi_cong:'Phí cổng, bến bãi',sua_chua:'Sửa chữa',bao_tri:'Bảo trì',khac:'Khác',luong:'Lương ghi tay'};
 const bar2=(a,b,ca,cb)=>{const t=Math.max(1,a+b);return `<div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:#EEF0F3;margin:6px 0"><div style="width:${a*100/t}%;background:${ca}"></div><div style="width:${b*100/t}%;background:${cb}"></div></div>`};
@@ -1231,6 +1233,12 @@ async function loanRepayGroup(btn,after){const L=JSON.parse(btn.dataset.repayg).
   const it=moneyParse(prompt('Tiền lãi trả kèm (để trống nếu không có):','')||'')||0;const acc=confirm('Trả bằng tiền mặt? (OK = tiền mặt, Hủy = chuyển khoản)')?'tien_mat':'ngan_hang';
   let rest=amt,first=true,n=0;for(const l of L){if(rest<=0)break;const pay=Math.min(rest,l.debt);if(pay<=0)continue;const {error}=await sb.rpc('khg_loan_repay',{p_loan:l.id,p_amount:pay,p_account:acc,p_date:today(),p_interest:first?it:0});if(error){toast(error.message);break}rest-=pay;first=false;n++}
   toast(`Đã ghi trả ${fmtN(amt-rest)} đ vào ${n} khoản vay, trừ tồn quỹ`);after()}
+async function ceoScreen(h){const {data:tok,error}=await sb.rpc('khg_board_token',{p_reset:false});if(error||!tok){h.innerHTML='<div class="empty">'+esc(error?error.message:'Chưa có link báo cáo')+'</div>';return}
+  const src='/ceo.html?k='+encodeURIComponent(tok)+'&embed=1';
+  h.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px;font-size:13px;color:var(--mut)"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#047857"><i style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block"></i>Trực tiếp</span>
+    <span>Đúng màn hình Chủ tịch xem qua link · nhập, sửa, lưu trữ đơn, chi phí, thu chi, lương, khoản vay là số liệu tự cập nhật sau vài giây.</span><span style="flex:1"></span><a class="btn s" href="${src.replace('&embed=1','')}" target="_blank" rel="noopener">⤢ Mở toàn màn hình</a></div>
+    <iframe id="ceoF" src="${src}" title="Màn hình CEO" style="width:100%;height:calc(100vh - 190px);min-height:620px;border:0;border-radius:16px;background:#F3F6F5;box-shadow:0 1px 3px rgba(0,0,0,.06)"></iframe>`;
+  const f=$('#ceoF');window.KHG_CEO_RELOAD=()=>{try{f.contentWindow.postMessage('khg-reload',location.origin)}catch(e){}}}
 async function finBoard(h){const P=PST.fin=PST.fin||{kind:'thang'};
   h.innerHTML=`<div class="bar" id="fpp"></div><div id="fb"><div class="empty">Đang tải…</div></div>`;
   const draw=async p=>{const {data:F,error}=await sb.rpc('khg_fin_board',{p_from:p.from,p_to:p.to});const B=$('#fb');if(error){B.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}

@@ -818,7 +818,8 @@ async function custHead(){const {data:{session}}=await sb.auth.getSession();cons
   const {data:cu}=await sb.from('khg_customer_users').select('company,full_name').eq('user_id',session.user.id).maybeSingle();h.textContent=(cu&&(cu.company||cu.full_name))||'Khách hàng KHG';if(cu)try{KHGP.start(sb,{app:'dat-xe',geo:false,url:SUPABASE_URL,key:SUPABASE_ANON_KEY})}catch(e){}}
 
 // ===== Tài khoản khách hàng
-const phoneEmail=p=>{let d=String(p).replace(/\D/g,'');if(d.startsWith('84'))d='0'+d.slice(2);return d+'@khach.kimhoanggia.vn'};
+const isUname=p=>/[a-z]/i.test(String(p||''));
+const phoneEmail=p=>{if(isUname(p))return String(p).trim().toLowerCase()+'@khach.kimhoanggia.vn';let d=String(p).replace(/\D/g,'');if(d.startsWith('84'))d='0'+d.slice(2);return d+'@khach.kimhoanggia.vn'};
 async function renderAcc(){
   const box=$('#accBox'); const {data:{session}}=await sb.auth.getSession();
   if(session){const {data:cu}=await sb.from('khg_customer_users').select('*').eq('user_id',session.user.id).maybeSingle();
@@ -831,7 +832,7 @@ async function renderAcc(){
   const me=LS.get('khg_me',{});
   box.innerHTML=`<div class="card"><div class="seg" id="aSeg"><button type="button" class="on" data-v="in">Đăng nhập</button><button type="button" data-v="up">Tạo tài khoản</button></div>
     <div id="aUp" class="hidden"><label class="f">Họ tên *</label><input class="i" id="rName" value="${esc(me.name||'')}" autocomplete="name"><label class="f">Công ty</label><input class="i" id="rCompany" value="${esc(me.company||'')}"><label class="f">Email</label><input class="i" id="rEmail" type="email" value="${esc(me.email||'')}"></div>
-    <label class="f">Số điện thoại</label><input class="i" id="aPhone" inputmode="tel" autocomplete="tel" value="${esc(me.phone||'')}">
+    <label class="f">Số điện thoại / tên đăng nhập</label><input class="i" id="aPhone" autocomplete="username" autocapitalize="off" value="${esc(me.phone||'')}">
     <label class="f">Mật khẩu</label><input class="i" id="aPw" type="password" autocomplete="current-password">
     <input class="hp" id="aHp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="err hidden" id="aErr"></div>
@@ -839,17 +840,17 @@ async function renderAcc(){
     <div class="note">Tài khoản giúp bạn xem toàn bộ lịch sử đơn trên mọi thiết bị và điền sẵn thông tin khi đặt xe. Quên mật khẩu: gọi 0399 831 228.</div></div>`;
   let mode='in'; $$('#aSeg button').forEach(b=>b.onclick=()=>{mode=b.dataset.v;$$('#aSeg button').forEach(x=>x.classList.toggle('on',x===b));$('#aUp').classList.toggle('hidden',mode!=='up');$('#aGo').textContent=mode==='up'?'Tạo tài khoản':'Đăng nhập';$('#aPw').autocomplete=mode==='up'?'new-password':'current-password'});
   $('#aGo').onclick=async()=>{const e=$('#aErr');e.classList.add('hidden');const phone=$('#aPhone').value.trim(),pw=$('#aPw').value;const show=m=>{e.textContent=m;e.classList.remove('hidden')};
-    if(phone.replace(/\D/g,'').length<9)return show('Số điện thoại không hợp lệ.'); if(pw.length<6)return show('Mật khẩu tối thiểu 6 ký tự.');
+    if(mode==='up'||!isUname(phone)){if(phone.replace(/\D/g,'').length<9)return show('Số điện thoại không hợp lệ.')} if(pw.length<6)return show('Mật khẩu tối thiểu 6 ký tự.');
     const b=$('#aGo');b.disabled=true;
     if(mode==='up'){const r=await fetch(SUPABASE_URL+'/functions/v1/khg-public',{method:'POST',headers:{'content-type':'application/json',apikey:SUPABASE_ANON_KEY},body:JSON.stringify({action:'register',hp:$('#aHp').value,phone,password:pw,name:$('#rName').value,company:$('#rCompany').value,email:$('#rEmail').value})});
       const j=await r.json().catch(()=>({error:'Lỗi kết nối'}));if(j.error){b.disabled=false;return show(j.error)}}
     const {error}=await sb.auth.signInWithPassword({email:phoneEmail(phone),password:pw}); b.disabled=false;
-    if(error)return show(/invalid/i.test(error.message)?'Sai số điện thoại hoặc mật khẩu.':error.message);
+    if(error)return show(/invalid/i.test(error.message)?'Sai tên đăng nhập / số điện thoại hoặc mật khẩu.':error.message);
     toast(mode==='up'?'Đã tạo tài khoản':'Đã đăng nhập'); prefill(); custHead(); S.Q=null; calc(); go('kpi');
   };
 }
 async function prefill(){const me=LS.get('khg_me',{});const {data:{session}}=await sb.auth.getSession();
-  if(session){const {data:cu}=await sb.from('khg_customer_users').select('*').eq('user_id',session.user.id).maybeSingle();if(cu){me.name=me.name||cu.full_name;me.phone=cu.phone;me.company=me.company||cu.company;me.email=me.email||cu.email}}
+  if(session){const {data:cu}=await sb.from('khg_customer_users').select('*').eq('user_id',session.user.id).maybeSingle();if(cu){me.name=me.name||cu.full_name;if(/^\d{9,11}$/.test(cu.phone||''))me.phone=cu.phone;me.company=me.company||cu.company;me.email=me.email||cu.email}}
   if(!$('#cName').value)$('#cName').value=me.name||''; if(!$('#cPhone').value)$('#cPhone').value=me.phone||''; if(!$('#cCompany').value)$('#cCompany').value=me.company||''; if(!$('#cEmail').value)$('#cEmail').value=me.email||''}
 
 // ===== Điều hướng
@@ -952,4 +953,5 @@ const t0=new URLSearchParams(location.search).get('t'),ds0=new URLSearchParams(l
   try{sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')setTimeout(chk,400)})}catch(e){}setTimeout(chk,1200)})();
 
 </script>
+<script src="/khg-hd.js?v=131"></script>
 </body></html>
