@@ -8,8 +8,8 @@
   const fD=d=>{const m=String(d||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
   const U=s=>new Date(String(s).slice(0,10)+'T12:00:00Z'),dd=(a,b)=>Math.round((U(b)-U(a))/864e5);
   const WD=['CN','T2','T3','T4','T5','T6','T7'],wd=s=>WD[U(s).getUTCDay()];
-  const ACC={tien_mat:'Tiền mặt (Giám đốc giữ)',ngan_hang:'Tài khoản ngân hàng'};
-  const CAT={chi_luong:'Lương nhân viên',chi_nhien_lieu:'Nhiên liệu',chi_khac:'Cầu đường, bốc xếp, chi khác',chi_mua_hang:'Mua hàng',chi_xe_lien_ket:'Trả xe liên kết',chi_thue_kho:'Thuê kho',chi_bao_hiem:'Bảo hiểm',chi_thue:'Thuế, phí',chi_vay:'Trả nợ vay',khac:'Khác'};
+  const ACC={tien_mat:'TK cá nhân GĐ (giữ hộ công ty)',ngan_hang:'Tài khoản ngân hàng'};
+  const CAT={chi_luong:'Lương nhân viên',chi_tam_ung:'Tạm ứng nhân viên (trừ vào lương sau)',chi_nhien_lieu:'Nhiên liệu',chi_khac:'Cầu đường, bốc xếp, chi khác',chi_mua_hang:'Mua hàng',chi_xe_lien_ket:'Trả xe liên kết',chi_thue_kho:'Thuê kho',chi_bao_hiem:'Bảo hiểm',chi_thue:'Thuế, phí',chi_vay:'Trả nợ vay',khac:'Khác'};
   const ITEM={nhien_lieu:'Nhiên liệu',cau_duong:'Vé cầu đường',boc_xep_thue:'Bốc xếp thuê',sua_chua:'Sửa chữa',khac:'Chi khác',mua_hang:'Mua hàng',an_ca:'Ăn ca',phi_ben_bai:'Phí bến bãi'};
   const APK={xe_lien_ket:'Xe liên kết',nha_cung_cap:'Nhà cung cấp',khac:'Khác'};
   const short=s=>String(s||'').replace(/^(CÔNG TY|Công ty)\s+(TNHH|Cổ phần|CỔ PHẦN|CP)\s*(MTV|Một thành viên)?\s*/i,'').slice(0,40);
@@ -93,7 +93,7 @@
   function html(f){if(!f)return '';const {T,fc,plan,src}=calc(f),t=f.today,d5=s=>fD(s).slice(0,5);
     const SRCL=Object.fromEntries((f.sources||[]).map(x=>[x.code,x.label]));
     // 1) tiền đang có: nằm ở đâu – từ nguồn nào
-    const P=f.per||null;const ACCL={ngan_hang:'Tài khoản ngân hàng công ty',tien_mat:'Quỹ tiền mặt nơi GĐ'},ACCC={ngan_hang:'#38BDF8',tien_mat:'#FBBF24'};
+    const P=f.per||null;const ACCL={ngan_hang:'Tài khoản ngân hàng công ty',tien_mat:'TK cá nhân GĐ giữ hộ công ty'},ACCC={ngan_hang:'#38BDF8',tien_mat:'#FBBF24'};
     const acc=((P&&P.acc)||f.acc||[]).map(a=>({k:a.acc,l:ACCL[a.acc]||a.acc,v:N(a.bal),c:ACCC[a.acc]||'#94A3B8'}));
     const SRCC={tien_khach_hang:'#34D399',tien_vay:'#818CF8',von_chu_so_huu:'#38BDF8',giam_doc_ung:'#FBBF24',khac:'#94A3B8',chua_ro:'#FDA4AF'},SRCN={tien_khach_hang:'Còn lại từ tiền khách trả',tien_vay:'Còn lại từ tiền vay',von_chu_so_huu:'Vốn công ty',chua_ro:'Chi chưa rõ nguồn',khac:'Nguồn khác'};
     const comp=(P?Object.entries(P.src||{}).map(([k,v])=>({k,v:N(v)})):src.filter(s=>s.code!=='the_tin_dung').map(s=>({k:s.code,v:N(s.in_all)-N(s.out_all)}))).filter(x=>Math.abs(x.v)>=1);
@@ -127,7 +127,7 @@
       <section class="card hero"><div class="lbl"><span>Tiền trong kỳ (thu − chi)</span><em>${fD(f.from).slice(0,5)} → ${fD(T.end).slice(0,5)}</em></div><div class="big ${T.pNet<0?'neg':''}">${fN(T.pNet)}<i>đ</i></div>
         <div class="mv"><div><small>Tiền vào trong kỳ</small><b class="g">+${fN(T.qIn)}</b></div><div><small>Tiền chi trong kỳ</small><b class="r">−${fN(T.qOut)}</b></div><div><small>Quẹt thẻ vay (chưa trừ quỹ)</small><b>${fN(T.pCard)}</b></div></div>
         ${accH}${srcH}
-        ${gd?`<div class="hn">${gd.v>=0?`💼 Quỹ tiền mặt nơi GĐ <b>dương ${fN(gd.v)} đ</b> = GĐ đang giữ tiền công ty (GĐ nợ công ty).`:`💼 Quỹ tiền mặt nơi GĐ <b>âm ${fN(-gd.v)} đ</b> = công ty đang nợ GĐ (GĐ ứng tiền túi chi trước) – cấn trừ khi có tiền khách trả.`} Công ty không giữ tiền mặt riêng.</div>`:''}</section>
+        ${gd?`<div class="hn">${gd.v>=0?`💼 TK cá nhân GĐ <b>dương ${fN(gd.v)} đ</b> = tiền công ty (chủ yếu tiền vay) đang nằm trong TK cá nhân GĐ, chưa chi.`:`💼 TK cá nhân GĐ <b>âm ${fN(-gd.v)} đ</b> = công ty đang nợ GĐ (GĐ ứng tiền túi chi trước) – cấn trừ khi có tiền khách trả.`} Công ty không thu, không giữ tiền mặt – mọi khoản qua tài khoản thực tế.</div>`:''}</section>
       <section class="card need ${T.gap<0?'bad':'ok'}"><div class="lbl"><span>Tiền cần chi − Tiền đang có</span><em>đến ${fD(f.to).slice(0,5)}</em></div>
         <div class="nrow"><span>Tiền đang có trong kỳ</span><b>${fN(T.pNet)}</b></div>
         <div class="nrow"><span>Lương còn phải trả</span><b>${fN(T.nSal)}</b></div>
