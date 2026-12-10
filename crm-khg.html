@@ -8732,6 +8732,7 @@ async function v126Loans(){try{const {data}=await sb.from('khg_loans').select('i
 })();
 // Báo cáo: Dòng tiền & nguồn vốn
 {const i=RSUB.findIndex(x=>x[0]==='fin');if(!RSUB.some(x=>x[0]==='cashflow'))RSUB.splice(i>=0?i+1:RSUB.length,0,['cashflow','💵 Dòng tiền & nguồn vốn',['admin','ke_toan','quan_ly']])}
+{/* v132d: Màn hình CEO trực tiếp đứng đầu, mặc định cho admin */if(!RSUB.some(x=>x[0]==='screen'))RSUB.unshift(['screen','📊 Màn hình CEO · trực tiếp',['admin']]);RPT.sub='screen'}
 VIEWS.cashflow=async m=>{m.innerHTML='<div class="empty">Đang tải dòng tiền…</div>';
   const {data,error}=await sb.rpc('khg_owner_flow',{p_token:null,p_from:null,p_to:null});
   if(error){m.innerHTML=`<div class="empty">Lỗi: ${esc(error.message)}</div>`;return}
