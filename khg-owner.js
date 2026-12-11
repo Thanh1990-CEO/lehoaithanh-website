@@ -106,7 +106,7 @@ details.ow-fold{margin-top:14px}details.ow-fold>summary{cursor:pointer;list-styl
     const cu=(v,cls='')=>`<span class="num cu ${cls}" data-v="${R(v)}">${fN(v)}</span>`;
     const tag=(s)=>s==='Quá hạn'?'<span class="ow-tag rd">Quá hạn</span>':s==='Chưa có hạn thu'?'<span class="ow-tag am">Chưa có hạn</span>':s==='Đến hạn hôm nay'?'<span class="ow-tag am">Hôm nay</span>':'<span class="ow-tag gn">Trong hạn</span>';
     const it=(name,amt,meta,st='',key='')=>{const a=av(key||name);return `<div class="ow-it" data-q="${esc((name+' '+meta).toLowerCase().replace(/<[^>]+>/g,''))}"><span class="ow-av" style="--av:${a.c}">${a.t}</span><span class="nm">${esc(name)}</span><span class="am num">${fN(amt)}</span><span class="mt">${meta}</span><span class="st">${st}</span></div>`};
-    const open=m.rev.filter(r=>r.open>0),openOnTime=T.open-T.late-T.nodue,paidL=m.rev.filter(r=>r.paid>0);
+    const open=m.rev.filter(r=>r.open>0),openOnTime=T.open-T.late-T.nodue,paidL=m.rev.filter(r=>r.paid>0).sort((a,b)=>String(b.paid_on||b.d).localeCompare(String(a.paid_on||a.d)));
     const pay=m.payOn?dd(t,m.payOn):null;
     const tiles=[
       {n:1,go:'dt',c:'#0A5C4C',l:'Doanh thu',v:T.rev,f:`<span>${T.n} đơn đã giao</span>`},
