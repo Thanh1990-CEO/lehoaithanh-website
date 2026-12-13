@@ -11,7 +11,7 @@ header{background:#0B5D4B;color:#fff;padding:14px 16px 12px;position:sticky;top:
 .hw{max-width:1180px;margin:0 auto;display:flex;gap:10px;align-items:center}.logo{width:40px;height:40px;border-radius:11px;background:var(--a);color:#3A2600;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
 .ht b{display:block;font-size:16px;white-space:nowrap}.ht{min-width:0;overflow:hidden}.ht span{font-size:12px;opacity:.8}.sp{flex:1}
 .hb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.hb.p{background:var(--a);border-color:var(--a);color:#3A2600}.hb:disabled{opacity:.6}
-main{max-width:1180px;margin:0 auto;padding:12px 14px 90px}
+main{max-width:1180px;margin:0 auto;padding:12px 14px 90px}#top:not(:empty){margin-bottom:14px}
 .per{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px}
 .seg{display:flex;gap:4px;background:#EEF3F1;border-radius:12px;padding:4px;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
 .seg button{flex:1 0 auto;border:0;background:transparent;border-radius:9px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px;color:var(--mut);cursor:pointer;white-space:nowrap}.seg button.on{background:#fff;color:var(--g);box-shadow:0 1px 4px rgba(0,0,0,.1)}
@@ -52,7 +52,7 @@ html.embed header{position:static}
 </style></head><body>
 <header><div class="hw"><div class="logo">KHG</div><div class="ht"><b>Báo cáo quản trị KHG</b><span>Công ty TNHH Kim Hoàng Gia · số liệu trực tiếp từ CRM</span></div><div class="sp"></div>
  <span class="live" id="live" title="Tự cập nhật khi CRM có dữ liệu mới"><i></i>Trực tiếp <em id="liveT"></em></span><button class="hb" id="rf" title="Cập nhật">↻</button><button class="hb p" id="dl">⬇ Excel<span class="xl"> chi tiết</span></button></div></header>
-<main><div class="per" id="per"></div><div id="m"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
+<main><div id="top"></div><div class="per" id="per"></div><div id="m"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-owner.js?v=139"></script><script src="/khg-flow.js?v=137"></script><script src="/khg-report.js?v=138"></script><script src="/khg-cash.js?v=139"></script>
 <script>
@@ -120,7 +120,7 @@ function draw(){const d=D,c=calc(d),t=d.today,A=d.ar_sched||{},CS=d.cash||{},LB=
   if(N(C.partner_nocost))al('a',`${C.partner_nocost} đơn xe liên kết chưa nhập giá trả nhà xe – lãi đang tính cao hơn thực tế.`);if(!AL.length)al('g','Không có cảnh báo lớn.');
   const TR=d.trend||[];const mx=Math.max(1,...TR.map(x=>Math.max(N(x.rev),N(x.thu),N(x.chi))));const tl=k=>d.grain==='day'?fD(k).slice(0,5):d.grain==='week'?'T'+isoWeek(k).w:'T'+(+k.slice(5,7))+'/'+k.slice(2,4);
   const ent=o=>Object.entries(o||{}).map(([k,v])=>[k,N(v)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-  $('#m').innerHTML=(CD&&window.KHGCASH?KHGCASH.html(CD,FL):'')+(OM?KHGOWN.html(Object.assign({},OM,{_noPrep:true})):'')+(window.KHGRPT?KHGRPT.html({d,c,f:FL||{},label:d.all?'Toàn bộ từ trước đến nay':(((opts(ST.k).find(x=>x.v===ST.v)||{}).l)||'Kỳ tùy chọn')}):'')+`<details class="apx"><summary>Phụ lục chi tiết – sổ dòng tiền, tiền vay, quẹt thẻ, lương đã chi, doanh thu và chi phí từng khoản</summary>`+(FL&&window.KHGFLOW?KHGFLOW.html(FL):'')+`</details><div class="foot">Số liệu lấy trực tiếp từ CRM KHG lúc ${new Date().toLocaleString('vi-VN')}. Bấm “⬇ Excel” để tải file báo cáo (sheet BÁO CÁO + Doanh thu, Đã thu, Chưa thu, Chi phí, Lương, Dòng tiền, Nguồn tiền, Khoản vay, Quẹt thẻ, Dự chi 7 ngày) của kỳ đang xem. Link chỉ dành cho Ban lãnh đạo.</div>`;if(OM)KHGOWN.bind($('#m'))}
+  $('#top').innerHTML=OM?KHGOWN.html(Object.assign({},OM,{_noPrep:true})):'';$('#m').innerHTML=(CD&&window.KHGCASH?KHGCASH.html(CD,FL):'')+(window.KHGRPT?KHGRPT.html({d,c,f:FL||{},label:d.all?'Toàn bộ từ trước đến nay':(((opts(ST.k).find(x=>x.v===ST.v)||{}).l)||'Kỳ tùy chọn')}):'')+`<details class="apx"><summary>Phụ lục chi tiết – sổ dòng tiền, tiền vay, quẹt thẻ, lương đã chi, doanh thu và chi phí từng khoản</summary>`+(FL&&window.KHGFLOW?KHGFLOW.html(FL):'')+`</details><div class="foot">Số liệu lấy trực tiếp từ CRM KHG lúc ${new Date().toLocaleString('vi-VN')}. Bấm “⬇ Excel” để tải file báo cáo (sheet BÁO CÁO + Doanh thu, Đã thu, Chưa thu, Chi phí, Lương, Dòng tiền, Nguồn tiền, Khoản vay, Quẹt thẻ, Dự chi 7 ngày) của kỳ đang xem. Link chỉ dành cho Ban lãnh đạo.</div>`;if(OM)KHGOWN.bind($('#top'))}
 // ---------- Excel chi tiết ----------
 async function excel(){const b=$('#dl');b.disabled=true;const old=b.innerHTML;b.textContent='Đang tạo…';
   try{if(!window.ExcelJS)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
