@@ -1,0 +1,60 @@
+2026-12-24T10:01:37.204Z
+VL1 bang=:14 ghiban=11 tran=0
+VL2 bang=:14 ghiban=12 tran=0
+PL bang=:20 ghiban=14 tran=0
+PD bang=:20 ghiban=11 tran=0
+SA bang=:20 ghiban=11 tran=0
+BL1 bang=:18 ghiban=11 tran=0
+FL1 bang=:18 ghiban=12 tran=0
+CL bang=:36 ghiban=14 tran=144
+EL bang=:36 ghiban=10 tran=144
+ACL bang=Khu vực Tây Á:16,Khu vực Đông Á:16 ghiban=15 tran=0
+AC2 bang=Bảng A:4,Bảng B:4,Bảng C:4,Bảng D:4,Bảng E:4,Bảng F:4,Bảng G:4,Bảng H:4 ghiban=18 tran=0
+ACC bang=Bảng A:7,Bảng B:7 ghiban=15 tran=0
+ASEAN bang=Bảng A:5,Bảng B:5,Tournament ranking:10 ghiban=0 tran=26
+ASIAN bang=Bảng A:4,Bảng B:4,Bảng C:4,Bảng D:4,Bảng E:4,Bảng F:4,Các đội hạng ba:6 ghiban=0 tran=0
+WC bang=Bảng A:4,Bảng B:4,Bảng C:4,Bảng D:4,Bảng E:4,Bảng F:4,Bảng G:4,Bảng H:4,Bảng I:4,Bảng J:4,Bảng K:4,Bảng L:4,Ranking of third-place teams:12,Tournament ranking:48 ghiban=0 tran=32
+UNL bang=Bảng 1:4,Bảng 2:4,Bảng 3:4,Bảng 4:4,Các đội hạng ba:4,Ranking of fourth-placed teams:4,Overall ranking:16 ghiban=0 tran=58
+TH1 bang=:16 ghiban=10 tran=0
+ID1 bang=:18 ghiban=10 tran=0
+MY1 bang=:12 ghiban=27 tran=0
+SG1 bang=:8 ghiban=0 tran=0
+JP1 bang=:20 ghiban=13 tran=0
+KR1 bang=:12 ghiban=10 tran=230
+CN1 bang=:16 ghiban=0 tran=0
+KSA bang=:18 ghiban=10 tran=0
+QA1 bang=:12 ghiban=11 tran=0
+AE1 bang=:14 ghiban=0 tran=0
+IR1 bang=:18 ghiban=17 tran=0
+IN1 bang=:14 ghiban=12 tran=0
+AU1 bang=:12 ghiban=13 tran=0
+PT1 bang=:18 ghiban=12 tran=0
+NL1 bang=:18 ghiban=14 tran=0
+BE1 bang=:18 ghiban=10 tran=0
+TR1 bang=:18 ghiban=11 tran=0
+SC1 bang=:12 ghiban=11 tran=0
+EN2 bang=:24 ghiban=9 tran=0
+ES2 bang=:22 ghiban=10 tran=0
+DE2 bang=:18 ghiban=13 tran=0
+IT2 bang=:20 ghiban=12 tran=0
+GR1 bang=:14 ghiban=13 tran=0
+CH1 bang=:12 ghiban=0 tran=0
+AT1 bang=:12 ghiban=10 tran=0
+DK1 bang=:12,:6,:6 ghiban=12 tran=0
+PL1 bang=:18 ghiban=17 tran=0
+CZ1 bang=:16 ghiban=10 tran=0
+HR1 bang=:10 ghiban=10 tran=0
+SE1 bang=:16 ghiban=9 tran=0
+NO1 bang=:16 ghiban=10 tran=0
+UA1 bang=:16 ghiban=11 tran=0
+RU1 bang=:16 ghiban=9 tran=0
+IL1 bang=Regular season table:14 ghiban=16 tran=0
+MLS bang=Conference standings:15,Conference standings:15,Tổng sắp:30 ghiban=12 tran=2
+MX1 bang=:18,2026 aggregate table:18 ghiban=17 tran=0
+BR1 bang=:20 ghiban=10 tran=0
+AR1 bang=Zone A:15,Zone B:15,Zone A:15,Zone B:15,Campeón de Liga:30 ghiban=18 tran=2
+CO1 bang=:20,:20,Bảng A:4,Bảng B:4,Aggregate table:20 ghiban=9 tran=4
+EG1 bang=:20 ghiban=10 tran=0
+ZA1 bang=:16 ghiban=10 tran=0
+MA1 bang=:16 ghiban=6 tran=0
+top mua: 100, su nghiep: 82, tuyen: 86, fifa: 20, vn: 40, lich: 74
