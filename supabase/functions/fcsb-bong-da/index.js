@@ -89,15 +89,25 @@ export const handle = async url => {
   }
   return null;
 };
-export default async req => {
-  const H = { 'content-type': 'application/json; charset=utf-8', 'x-robots-tag': 'noindex' };
+// Nhớ kết quả trong bộ nhớ để nhiều người xem cùng lúc không gọi nguồn nhiều lần; nguồn lỗi thì trả bản gần nhất.
+const mem = new Map();
+export const serve = async req => {
+  const H = { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*' };
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'access-control-allow-methods': 'GET', 'access-control-allow-headers': 'content-type, apikey, authorization' } });
+  if (req.method !== 'GET') return new Response('{"error":"method"}', { status: 405, headers: H });
+  const url = new URL(req.url), q = url.searchParams, key = [url.pathname.split('/').pop(), q.get('league'), q.get('day'), q.get('id')].join('|'), hit = mem.get(key);
+  const out = (body, age) => new Response(body, { headers: { ...H, 'cache-control': 'public, max-age=' + age } });
+  if (hit && hit.exp > Date.now()) return out(hit.body, 20);
   try {
-    const r = await handle(new URL(req.url));
+    const r = await handle(url);
     if (!r) return new Response('{"error":"bad_request"}', { status: 400, headers: H });
-    return new Response(JSON.stringify({ ...r[0], at: new Date().toISOString() }), { headers: { ...H, 'cache-control': 'public, max-age=20', 'netlify-cdn-cache-control': `public, s-maxage=${r[1]}, stale-while-revalidate=${r[1] * 4}`, 'netlify-vary': 'query=league|day|id' } });
+    const body = JSON.stringify({ ...r[0], at: new Date().toISOString() });
+    if (mem.size > 300) mem.clear();
+    mem.set(key, { body, exp: Date.now() + r[1] * 1000 });
+    return out(body, 20);
   } catch (e) {
     console.error('fcsb-bong-da', e?.message);
-    return new Response('{"error":"source"}', { status: 502, headers: { ...H, 'cache-control': 'no-store' } });
+    return hit ? out(hit.body, 10) : new Response('{"error":"source"}', { status: 502, headers: { ...H, 'cache-control': 'no-store' } });
   }
 };
-export const config = { path: '/fc-song-be/api/*', cache: 'manual' };
+globalThis.Deno?.serve(serve);
