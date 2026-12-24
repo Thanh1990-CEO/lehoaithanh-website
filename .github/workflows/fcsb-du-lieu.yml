@@ -2,6 +2,8 @@ name: FC Song Be - cap nhat du lieu bong da
 on:
   schedule:
     - cron: '23 */3 * * *'
+    # Tỉ số và lịch đấu: mỗi giờ
+    - cron: '53 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -23,6 +25,7 @@ jobs:
       - run: npm install --no-save --ignore-scripts cheerio@1.0.0
         working-directory: ma/scripts/fcsb
       - run: node ma/scripts/fcsb/lay-du-lieu.mjs trang/fc-song-be/data
+        if: github.event.schedule != '53 * * * *'
       - run: node ma/scripts/fcsb/lay-tran.mjs trang/fc-song-be/data
         if: always()
       - name: Luu len GitHub Pages
