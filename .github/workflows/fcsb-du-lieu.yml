@@ -14,7 +14,7 @@ concurrency:
 jobs:
   cap-nhat:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: scripts/fcsb, path: ma }
@@ -23,7 +23,10 @@ jobs:
       - run: npm install --no-save --ignore-scripts cheerio@1.0.0
         working-directory: ma/scripts/fcsb
       - run: node ma/scripts/fcsb/lay-du-lieu.mjs trang/fc-song-be/data
+      - run: node ma/scripts/fcsb/lay-tran.mjs trang/fc-song-be/data
+        if: always()
       - name: Luu len GitHub Pages
+        if: always()
         working-directory: trang
         run: |
           git config user.name "github-actions[bot]"
