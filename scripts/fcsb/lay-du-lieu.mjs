@@ -1,6 +1,6 @@
 // Lấy bảng xếp hạng, vua phá lưới, lịch đấu từ Wikipedia tiếng Anh (CC BY-SA 4.0) cho trang /fc-song-be/the-gioi.html.
 // Chạy tự động bằng GitHub Actions. Mỗi giải ghi ra một tệp nhỏ để điện thoại tải nhanh.
-import { page, cache, T, N, nat, grid, cleanTeam, when, score, key } from './chung.mjs';
+import { page, cache, T, N, nat, grid, head, cleanTeam, when, score } from './chung.mjs';
 import fs from 'node:fs';
 const OUT = process.argv[2]; fs.mkdirSync(OUT + '/l', { recursive: true });
 const Y = '2026–27 ', X = 'Europe/Paris';
