@@ -1,4 +1,4 @@
-2026-12-24T10:01:37.204Z
+2026-12-24T10:12:04.417Z
 VL1 bang=:14 ghiban=11 tran=0
 VL2 bang=:14 ghiban=12 tran=0
 PL bang=:20 ghiban=14 tran=0
@@ -11,11 +11,11 @@ EL bang=:36 ghiban=10 tran=144
 ACL bang=Khu vực Tây Á:16,Khu vực Đông Á:16 ghiban=15 tran=0
 AC2 bang=Bảng A:4,Bảng B:4,Bảng C:4,Bảng D:4,Bảng E:4,Bảng F:4,Bảng G:4,Bảng H:4 ghiban=18 tran=0
 ACC bang=Bảng A:7,Bảng B:7 ghiban=15 tran=0
-ASEAN bang=Bảng A:5,Bảng B:5,Tournament ranking:10 ghiban=0 tran=26
+ASEAN bang=Bảng A:5,Bảng B:5,Xếp hạng chung:10 ghiban=0 tran=26
 ASIAN bang=Bảng A:4,Bảng B:4,Bảng C:4,Bảng D:4,Bảng E:4,Bảng F:4,Các đội hạng ba:6 ghiban=0 tran=0
-WC bang=Bảng A:4,Bảng B:4,Bảng C:4,Bảng D:4,Bảng E:4,Bảng F:4,Bảng G:4,Bảng H:4,Bảng I:4,Bảng J:4,Bảng K:4,Bảng L:4,Ranking of third-place teams:12,Tournament ranking:48 ghiban=0 tran=32
-UNL bang=Bảng 1:4,Bảng 2:4,Bảng 3:4,Bảng 4:4,Các đội hạng ba:4,Ranking of fourth-placed teams:4,Overall ranking:16 ghiban=0 tran=58
-TH1 bang=:16 ghiban=10 tran=0
+WC bang=Bảng A:4,Bảng B:4,Bảng C:4,Bảng D:4,Bảng E:4,Bảng F:4,Bảng G:4,Bảng H:4,Bảng I:4,Bảng J:4,Bảng K:4,Bảng L:4,Các đội hạng ba:12,Xếp hạng chung:48 ghiban=0 tran=32
+UNL bang=Bảng 1:4,Bảng 2:4,Bảng 3:4,Bảng 4:4,Các đội hạng ba:4,Các đội hạng tư:4,Xếp hạng chung:16 ghiban=0 tran=58
+TH1 bang=:16 ghiban=11 tran=0
 ID1 bang=:18 ghiban=10 tran=0
 MY1 bang=:12 ghiban=27 tran=0
 SG1 bang=:8 ghiban=0 tran=0
@@ -48,12 +48,12 @@ SE1 bang=:16 ghiban=9 tran=0
 NO1 bang=:16 ghiban=10 tran=0
 UA1 bang=:16 ghiban=11 tran=0
 RU1 bang=:16 ghiban=9 tran=0
-IL1 bang=Regular season table:14 ghiban=16 tran=0
-MLS bang=Conference standings:15,Conference standings:15,Tổng sắp:30 ghiban=12 tran=2
-MX1 bang=:18,2026 aggregate table:18 ghiban=17 tran=0
+IL1 bang=:14 ghiban=16 tran=0
+MLS bang=:15,:15,Tổng sắp:30 ghiban=12 tran=2
+MX1 bang=:18,Tổng sắp cả năm:18 ghiban=17 tran=0
 BR1 bang=:20 ghiban=10 tran=0
-AR1 bang=Zone A:15,Zone B:15,Zone A:15,Zone B:15,Campeón de Liga:30 ghiban=18 tran=2
-CO1 bang=:20,:20,Bảng A:4,Bảng B:4,Aggregate table:20 ghiban=9 tran=4
+AR1 bang=Zone A:15,Zone B:15,Zone A:15,Zone B:15,Tổng sắp cả năm:30 ghiban=18 tran=2
+CO1 bang=:20,:20,Bảng A:4,Bảng B:4,Tổng sắp cả năm:20 ghiban=9 tran=4
 EG1 bang=:20 ghiban=10 tran=0
 ZA1 bang=:16 ghiban=10 tran=0
 MA1 bang=:16 ghiban=6 tran=0
