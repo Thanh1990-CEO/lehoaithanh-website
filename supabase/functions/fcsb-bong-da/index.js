@@ -1,67 +1,71 @@
-// Nguồn dữ liệu cho trang /fc-song-be/the-gioi.html (tin, tỉ số, bảng xếp hạng, vua phá lưới).
-// Đọc nguồn công khai ở phía máy chủ, rút gọn rồi trả JSON. Chỉ nhận các giải trong LEAGUES,
-// không nhận địa chỉ tuỳ ý. Tỉ số: dữ liệu mở của ESPN (không chính thức, có thể đổi mà không báo trước).
-export const LEAGUES = {
-  'eng.1': 'Ngoại hạng Anh', 'esp.1': 'La Liga', 'ita.1': 'Serie A', 'ger.1': 'Bundesliga', 'fra.1': 'Ligue 1',
-  'uefa.champions': 'Champions League', 'uefa.europa': 'Europa League', 'ksa.1': 'Saudi Pro League', 'usa.1': 'MLS',
-  'afc.champions': 'AFC Champions League',
-  'aff.championship': 'ASEAN Cup', 'afc.cup': 'Asian Cup', 'fifa.world': 'World Cup', 'uefa.nations': 'Nations League',
-  'uefa.euro': 'Euro', 'conmebol.america': 'Copa América', 'caf.nations': 'Cúp châu Phi', 'fifa.friendly': 'Giao hữu quốc tế',
-};
+// Nguồn dữ liệu cho trang /fc-song-be/the-gioi.html (tin, tỉ số, bảng xếp hạng, vua phá lưới). Chỉ đọc, không đụng cơ sở dữ liệu.
+// Tỉ số: football-data.org khi đã đặt khoá FOOTBALL_DATA_TOKEN trong Supabase (Edge Functions > Secrets);
+// chưa có khoá thì dùng OpenLigaDB (mở, không cần khoá) cho Bundesliga và Champions League.
+export const FD = { PL: 'Ngoại hạng Anh', PD: 'La Liga', SA: 'Serie A', BL1: 'Bundesliga', FL1: 'Ligue 1', CL: 'Champions League', DED: 'Eredivisie', PPL: 'Primeira Liga', ELC: 'Hạng nhất Anh', BSA: 'Brasileirão', WC: 'World Cup', EC: 'Euro' };
+export const OL = { BL1: ['Bundesliga', 'bl1'], CL: ['Champions League', 'ucl'] };
+const token = () => globalThis.Deno?.env.get('FOOTBALL_DATA_TOKEN') || globalThis.FD_TOKEN || '';
 const FEEDS = [
   ['VnExpress', 'https://vnexpress.net/rss/the-thao.rss'],
   ['Tuổi Trẻ', 'https://tuoitre.vn/rss/the-thao.rss'],
   ['Thanh Niên', 'https://thanhnien.vn/rss/the-thao.rss'],
   ['Dân trí', 'https://dantri.com.vn/rss/the-thao.rss'],
 ];
-const A = 'https://site.api.espn.com/apis/site/v2/sports/soccer/', S = 'https://site.api.espn.com/apis/v2/sports/soccer/';
-const get = async (u, as = 'json') => {
-  const r = await fetch(u, { headers: { 'user-agent': 'FCSongBe/1.0 (+https://lehoaithanh.org/fc-song-be/)' }, signal: AbortSignal.timeout(8000) });
+const get = async (u, as = 'json', h = {}) => {
+  const r = await fetch(u, { headers: { ...h, 'user-agent': 'FCSongBe/1.0 (+https://thanh1990-ceo.github.io/lehoaithanh-website/fc-song-be/)' }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r[as]();
 };
+const fd = p => get('https://api.football-data.org/v4/' + p, 'json', { 'X-Auth-Token': token() });
+const ol = p => get('https://api.openligadb.de/' + p);
+const season = () => { const d = new Date(); return d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; };
 const https = u => (typeof u === 'string' && /^https?:\/\//.test(u) ? u.replace(/^http:/, 'https:') : '');
-const team = t => ({ id: String(t?.id ?? ''), name: t?.shortDisplayName || t?.displayName || t?.name || '', full: t?.displayName || '', logo: https(t?.logo || t?.logos?.[0]?.href) });
 // Ngày theo giờ Việt Nam (UTC+7), dạng YYYY-MM-DD
 export const vnDay = d => new Date(new Date(d).getTime() + 7 * 36e5).toISOString().slice(0, 10);
 
-export const parseEvent = (e, league) => {
-  const c = e.competitions?.[0] || {}, side = h => c.competitors?.find(x => x.homeAway === h) || {};
-  const st = (c.status || e.status || {}), h = side('home'), a = side('away');
-  const sc = x => { const v = x.score && typeof x.score === 'object' ? x.score.displayValue ?? x.score.value : x.score; return v == null || v === '' ? null : Number(v); };
-  return {
-    id: String(e.id), league, date: e.date, state: st.type?.state || 'pre', label: st.type?.shortDetail || '', clock: st.displayClock || '',
-    void: /POSTPONED|CANCELED|ABANDONED/.test(st.type?.name || ''),
-    home: { ...team(h.team), score: sc(h), pen: h.shootoutScore ?? null }, away: { ...team(a.team), score: sc(a), pen: a.shootoutScore ?? null },
-    venue: c.venue?.fullName || '',
-    goals: (c.details || []).filter(d => d.scoringPlay && !d.shootout).map(d => ({
-      t: d.clock?.displayValue || '', who: d.athletesInvolved?.[0]?.displayName || '', side: String(d.team?.id) === String(h.team?.id) ? 'h' : 'a', og: !!d.ownGoal, pen: !!d.penaltyKick })),
-    reds: (c.details || []).filter(d => d.redCard).map(d => ({ t: d.clock?.displayValue || '', who: d.athletesInvolved?.[0]?.displayName || '', side: String(d.team?.id) === String(h.team?.id) ? 'h' : 'a' })),
-  };
+const ft = t => ({ id: String(t?.id ?? ''), name: t?.shortName || t?.name || 'Chưa xác định', full: t?.name || '', logo: https(t?.crest) });
+export const fdMatch = m => {
+  const s = m.score || {}, live = /IN_PLAY|PAUSED/.test(m.status), done = /FINISHED|AWARDED/.test(m.status);
+  return { id: 'f' + m.id, league: m.competition?.code || '', date: m.utcDate, state: live ? 'in' : done ? 'post' : 'pre', clock: m.status === 'PAUSED' ? 'Nghỉ' : m.minute ? m.minute + "'" : '',
+    void: /POSTPONED|CANCELLED|SUSPENDED/.test(m.status), home: { ...ft(m.homeTeam), score: s.fullTime?.home ?? null, pen: s.penalties?.home ?? null }, away: { ...ft(m.awayTeam), score: s.fullTime?.away ?? null, pen: s.penalties?.away ?? null }, venue: m.venue || '', goals: [] };
 };
-export const parseTable = j => (j.children?.length ? j.children : [j]).filter(g => g.standings?.entries?.length).map(g => ({
-  name: g.name || '', rows: g.standings.entries.map(e => {
-    const v = (...n) => { const s = e.stats?.find(x => n.includes(x.name) || n.includes(x.type)); return s?.value ?? 0; };
-    return { ...team(e.team), rank: v('rank'), p: v('gamesPlayed'), w: v('wins'), d: v('ties'), l: v('losses'), gf: v('pointsFor'), ga: v('pointsAgainst'), gd: v('pointDifferential'), pts: v('points'), note: e.note?.description || '' };
-  }).sort((x, y) => x.rank - y.rank || y.pts - x.pts || y.gd - x.gd) }));
-export const parseLeaders = j => (j.stats || j.categories || []).map(c => ({
-  key: /assist/i.test(c.name) ? 'a' : /goal/i.test(c.name) ? 'g' : c.name,
-  rows: (c.leaders || []).slice(0, 25).map(l => ({ name: l.athlete?.displayName || '', team: l.athlete?.team?.displayName || l.team?.displayName || '', logo: https(l.athlete?.team?.logos?.[0]?.href || l.team?.logos?.[0]?.href), v: Number(l.value) || 0, apps: Number((/(?:Matches|M|Apps?)\s*:\s*(\d+)/i.exec(l.displayValue || l.shortDisplayValue || '') || [])[1]) || null })) })).filter(c => 'ag'.includes(c.key) && c.rows.length);
+const ot = t => ({ id: String(t?.teamId ?? t?.teamInfoId ?? ''), name: t?.shortName || t?.teamName || 'Chưa xác định', full: t?.teamName || '', logo: https(t?.teamIconUrl) });
+export const olMatch = (m, league) => {
+  const r = (m.matchResults || []).find(x => x.resultTypeID === 2) || (m.matchResults || []).at(-1), G = m.goals || [], g = G.at(-1), t0 = new Date(m.matchDateTimeUTC), state = m.matchIsFinished ? 'post' : t0 > Date.now() ? 'pre' : Date.now() - t0 < 18e6 ? 'in' : 'post';
+  let h = 0; const goals = G.map(x => { const side = x.scoreTeam1 > h ? 'h' : 'a'; h = x.scoreTeam1; return { t: x.matchMinute ? x.matchMinute + "'" : '', who: x.goalGetterName || '', side, og: !!x.isOwnGoal, pen: !!x.isPenalty }; });
+  return { id: 'o' + m.matchID, league, date: t0.toISOString(), state, clock: '', void: state === 'post' && !m.matchIsFinished, home: { ...ot(m.team1), score: state === 'pre' ? null : r?.pointsTeam1 ?? g?.scoreTeam1 ?? 0, pen: null }, away: { ...ot(m.team2), score: state === 'pre' ? null : r?.pointsTeam2 ?? g?.scoreTeam2 ?? 0, pen: null }, venue: m.location?.locationStadium || '', goals };
+};
+export const fdTable = j => (j.standings || []).filter(s => s.type === 'TOTAL').map(s => ({ name: (s.group || '').replace(/^GROUP_|^Group /, 'Bảng '), rows: s.table.map(r => ({ ...ft(r.team), rank: r.position, p: r.playedGames, w: r.won, d: r.draw, l: r.lost, gd: r.goalDifference, pts: r.points })) }));
+export const olTable = a => [{ name: '', rows: a.map((r, i) => ({ ...ot(r), rank: i + 1, p: r.matches, w: r.won, d: r.draw, l: r.lost, gd: r.goalDiff, pts: r.points })) }];
+const byV = a => a.filter(r => r.v > 0).sort((x, y) => y.v - x.v).slice(0, 15);
+export const fdScorers = j => { const m = k => byV((j.scorers || []).map(s => ({ name: s.player?.name || '', team: s.team?.shortName || s.team?.name || '', v: s[k] || 0, apps: s.playedMatches || null }))); return [{ key: 'g', rows: m('goals') }, { key: 'a', rows: m('assists') }].filter(c => c.rows.length); };
+export const olScorers = a => [{ key: 'g', rows: byV(a.map(s => ({ name: s.goalGetterName || '', team: '', v: s.goalCount || 0, apps: null }))) }].filter(c => c.rows.length);
 
-const ent = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const dec = s => s.replace(/&(#x?[\da-f]+|\w+);/gi, (m, k) => { if (k[0] !== '#') return ent[k.toLowerCase()] ?? m; const n = /^#x/i.test(k) ? parseInt(k.slice(2), 16) : +k.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ''; });
-const NOT = /tennis|quần vợt|golf|marathon|chạy bộ|bóng rổ|bóng chuyền|cầu lông|F1|đua xe|boxing|MMA|UFC|bơi lội|điền kinh|cờ vua|pickleball|billiard|bi-?a\b|NBA|võ sĩ|Grand Slam|SVĐ quần vợt/i;
-export const parseRss = (x, src) => [...x.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)].map(([, i]) => {
+const LAT = 'nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml'.split(' ');
+const ent = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…', bull: '•', ...Object.fromEntries(LAT.map((n, i) => [n, String.fromCharCode(160 + i)])), nbsp: ' ' };
+const dec = s => s.replace(/&(#x?[\da-f]+|\w+);/gi, (m, k) => { if (k[0] !== '#') return ent[k] ?? m; const n = /^#x/i.test(k) ? parseInt(k.slice(2), 16) : +k.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ''; });
+const NOT = /tennis|quần vợt|golf|marathon|chạy bộ|bóng rổ|bóng chuyền|cầu lông|\bF1\b|đua xe|boxing|\bMMA\b|\bUFC\b|bơi lội|điền kinh|cờ vua|pickleball|billiard|bi-?a\b|\bNBA\b|võ sĩ|Grand Slam|kình ngư|kiện tướng|môn phái|võ thuật|bóng bàn|vận động viên|cử tạ|cầu thủ bóng chày|thể thao Thái Lan|cường quốc thể thao|wushu|thể dục|cua-?rơ|xe đạp/i;
+export const parseRss = (x, src) => {
+  const L = [...x.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)].map(([, i]) => {
   const tag = n => (new RegExp(`<${n}\\b[^>]*>([\\s\\S]*?)</${n}>`).exec(i)?.[1] || '').replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '').trim();
   const raw = tag('description'), html = /<img/i.test(raw) ? raw : dec(raw);
   const img = /<(?:enclosure|media:content|media:thumbnail)\b[^>]*url="([^"]+)"/.exec(i)?.[1] || /<img[^>]+src=["']([^"']+)/i.exec(html)?.[1] || '';
   const text = dec(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim(), t = new Date(tag('pubDate').replace(/GMT\+(\d+)$/, (m, h) => '+' + h.padStart(2, '0') + '00'));
   return { src, title: dec(dec(tag('title'))), link: https(dec(tag('link'))), img: https(dec(img)), text: text.length > 130 ? text.slice(0, 127).replace(/\s\S*$/, '') + '…' : text, at: isNaN(t) ? null : t.toISOString() };
 }).filter(n => n.title && n.link && !NOT.test(n.title));
+  // Có báo ghi giờ Việt Nam nhưng gắn nhãn GMT: nếu có tin ở tương lai thì lùi cả nguồn 7 giờ
+  if (L.some(n => n.at && new Date(n.at) - Date.now() > 6e5)) for (const n of L) if (n.at) n.at = new Date(new Date(n.at) - 7 * 36e5).toISOString();
+  return L;
+};
+
 
 const settle = async ps => { const r = await Promise.allSettled(ps); return { ok: r.filter(x => x.status === 'fulfilled').map(x => x.value), bad: r.filter(x => x.status === 'rejected').length }; };
+// Cả mùa giải của OpenLigaDB, nhớ 2 phút
+const olc = new Map();
+const olAll = async lg => { const h = olc.get(lg); if (h && h.t > Date.now() - 12e4) return h.v; const v = (await ol(`getmatchdata/${OL[lg][1]}/${season()}`)).map(m => olMatch(m, lg)); olc.set(lg, { v, t: Date.now() }); return v; };
+const sortD = a => a.sort((x, y) => x.date.localeCompare(y.date));
 export const handle = async url => {
-  const kind = url.pathname.split('/').pop(), q = url.searchParams, lg = q.get('league');
+  const kind = url.pathname.split('/').pop(), q = url.searchParams, lg = q.get('league'), full = !!token(), names = full ? FD : Object.fromEntries(Object.entries(OL).map(([k, v]) => [k, v[0]]));
+  if (kind === 'giai') return [{ leagues: names, full }, 60];
   if (kind === 'tin') {
     const { ok, bad } = await settle(FEEDS.map(async ([n, u]) => parseRss(await get(u, 'text'), n)));
     if (!ok.length) throw new Error('feeds');
@@ -71,21 +75,20 @@ export const handle = async url => {
   if (kind === 'ti-so') {
     const day = q.get('day') || vnDay(Date.now());
     if (!/^\d{4}-\d\d-\d\d$/.test(day) || isNaN(new Date(day))) return null;
-    const c = d => d.toISOString().slice(0, 10).replaceAll('-', ''), d0 = new Date(day + 'T00:00:00Z'), range = c(new Date(d0 - 864e5)) + '-' + c(d0);
-    const ids = lg ? [lg] : Object.keys(LEAGUES); if (ids.some(i => !LEAGUES[i])) return null;
-    const { ok, bad } = await settle(ids.map(async i => ((await get(`${A}${i}/scoreboard?dates=${range}&limit=200`)).events || []).map(e => parseEvent(e, i))));
-    if (!ok.length) throw new Error('scores');
-    const ev = ok.flat().filter(e => vnDay(e.date) === day).sort((a, b) => a.date.localeCompare(b.date));
-    return [{ day, events: ev, missing: bad }, ev.some(e => e.state === 'in') ? 30 : 120];
+    const at = o => new Date(+new Date(day + 'T00:00:00Z') + o * 864e5).toISOString().slice(0, 10);
+    let ev, bad = 0;
+    if (full) ev = ((await fd(`matches?dateFrom=${at(-1)}&dateTo=${at(1)}&competitions=${Object.keys(FD)}`)).matches || []).map(fdMatch);
+    else { const r = await settle(Object.keys(OL).map(olAll)); if (!r.ok.length) throw new Error('scores'); ev = r.ok.flat(); bad = r.bad; }
+    ev = sortD(ev.filter(e => vnDay(e.date) === day));
+    return [{ day, events: ev, missing: bad }, ev.some(e => e.state === 'in') ? 60 : 180];
   }
-  if (!LEAGUES[lg]) return null;
-  if (kind === 'bang') return [{ groups: parseTable(await get(`${S}${lg}/standings`)) }, 900];
-  if (kind === 'cau-thu') return [{ cats: parseLeaders(await get(`${A}${lg}/statistics`)) }, 1800];
+  if (!lg || !Object.hasOwn(names, lg)) return null;
+  if (kind === 'bang') return [{ groups: full ? fdTable(await fd(`competitions/${lg}/standings`)) : olTable(await ol(`getbltable/${OL[lg][1]}/${season()}`)) }, 900];
+  if (kind === 'cau-thu') return [{ cats: full ? fdScorers(await fd(`competitions/${lg}/scorers?limit=50`)) : olScorers(await ol(`getgoalgetters/${OL[lg][1]}/${season()}`)) }, 1800];
   if (kind === 'doi') {
     const id = q.get('id'); if (!/^\d{1,8}$/.test(id || '')) return null;
-    const { ok } = await settle(['', '?fixture=true'].map(async f => ((await get(`${A}${lg}/teams/${id}/schedule${f}`)).events || []).map(e => parseEvent(e, lg))));
-    if (!ok.length) throw new Error('team');
-    return [{ events: [...new Map(ok.flat().map(e => [e.id, e])).values()].sort((a, b) => a.date.localeCompare(b.date)) }, 900];
+    const ev = full ? ((await fd(`teams/${id}/matches?competitions=${lg}`)).matches || []).map(fdMatch) : (await olAll(lg)).filter(e => e.home.id === id || e.away.id === id);
+    return [{ events: sortD(ev) }, 900];
   }
   return null;
 };

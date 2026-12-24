@@ -1,8 +1,6 @@
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const CLB={'eng.1':'Ngoại hạng Anh','esp.1':'La Liga','ita.1':'Serie A','ger.1':'Bundesliga','fra.1':'Ligue 1','uefa.champions':'Champions League','uefa.europa':'Europa League','ksa.1':'Saudi Pro League','usa.1':'MLS','afc.champions':'AFC Champions League'};
-const DT={'aff.championship':'ASEAN Cup','afc.cup':'Asian Cup','fifa.world':'World Cup','uefa.nations':'Nations League','uefa.euro':'Euro','conmebol.america':'Copa América','caf.nations':'Cúp châu Phi','fifa.friendly':'Giao hữu quốc tế'};
-const ALL={...DT,...CLB},ORD=['aff.championship','afc.cup','fifa.world','uefa.champions',...Object.keys(ALL)];
+let ALL={},full=false;const DT=['WC','EC'],ORD=['WC','EC','CL','PL','PD','SA','BL1','FL1','DED','PPL','ELC','BSA'];
 const TOP=[['','Tất cả'],['Việt Nam',/việt nam|v[- ]?league|tuyển việt|u2[0-3] việt|hà nội fc|công an hà nội|thể công|nam định|becamex|bình dương|hagl|đồng nai|hlv kim/i],['Ngoại hạng Anh',/ngoại hạng|arsenal|chelsea|liverpool|man (city|utd|united)|mu\b|tottenham|aston villa|newcastle/i],['Tây Ban Nha',/la liga|barca|barcelona|real\b|atletico|yamal|mbappe|vinicius/i],['Champions League',/champions league|cúp c1|psg|bayern|inter\b/i],['Đội tuyển',/tuyển|world cup|asean cup|asian cup|euro\b|nations league|fifa|u2[0-3]/i],['Chuyển nhượng',/chuyển nhượng|chiêu mộ|ký hợp đồng|gia hạn|hỏi mua|bến đỗ|đầu quân/i]];
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem('fcsb-'+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem('fcsb-'+k,JSON.stringify(v))}catch{}}};
 // Giữ bản tải gần nhất để vẫn xem được khi nguồn tạm lỗi
@@ -11,11 +9,11 @@ const vn=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).forma
 const ago=d=>{if(!d)return'';const m=Math.max(0,Math.round((Date.now()-new Date(d))/6e4));return m<1?'vừa xong':m<60?m+' phút trước':m<1440?Math.floor(m/60)+' giờ trước':dm(d)};
 const img=(u,w=26)=>u?`<img src="${esc(u)}" alt="" width="${w}" height="${w}" loading="lazy" onerror="this.remove()">`:'';
 const fail=(id,f)=>`<div class="empty"><p>Nguồn dữ liệu chưa phản hồi. Kiểm tra mạng rồi thử lại.</p><button data-r="${f}">Thử lại</button></div>`;
-let off=0,ev=[],news=[],nt=0,lg=ls.get('lg')||'eng.1',tm,seq=0,seqL=0;if(!ALL[lg])lg='eng.1';
+let off=0,ev=[],news=[],nt=0,lg=ls.get('lg2')||'PL',tm,seq=0,seqL=0;
 const day=o=>vn(new Date(Date.now()+o*864e5));
 const q=()=>$('q').value.trim().toLowerCase();
-const score=e=>e.void?'<span class="big">–</span><small>Hoãn/huỷ</small>':e.state==='pre'?`<span class="big">${hm(e.date)}</span>`:`<span class="big">${e.home.score??0} - ${e.away.score??0}</span><small>${e.home.pen!=null&&e.away.pen!=null?`Pen ${esc(e.home.pen)}-${esc(e.away.pen)}`:e.state==='in'?(/^HT/i.test(e.label)?'Nghỉ':esc(e.clock)||'Đang đá'):'Hết giờ'}</small>`;
-const goals=(e,s)=>e.goals.filter(g=>g.side===s).map(g=>`${esc(g.who)} ${esc(g.t)}${g.pen?' (pen)':''}${g.og?' (phản lưới)':''}`).concat(e.reds.filter(g=>g.side===s).map(g=>`Thẻ đỏ: ${esc(g.who)} ${esc(g.t)}`)).join('<br>');
+const score=e=>e.void?'<span class="big">–</span><small>Hoãn/huỷ</small>':e.state==='pre'?`<span class="big">${hm(e.date)}</span>`:`<span class="big">${e.home.score??0} - ${e.away.score??0}</span><small>${e.home.pen!=null&&e.away.pen!=null?`Pen ${esc(e.home.pen)}-${esc(e.away.pen)}`:e.state==='in'?(esc(e.clock)||'Đang đá'):'Hết giờ'}</small>`;
+const goals=(e,s)=>e.goals.filter(g=>g.side===s).map(g=>`${esc(g.who)} ${esc(g.t)}${g.pen?' (pen)':''}${g.og?' (phản lưới)':''}`).join('<br>');
 const open=new Set();
 const drawS=()=>{const k=q(),l=ev.filter(e=>!k||(e.home.full+' '+e.away.full+' '+e.home.name+' '+e.away.name+' '+ALL[e.league]).toLowerCase().includes(k));
 const live=l.filter(e=>e.state==='in').length,by=[...new Set(ORD)].map(i=>[i,l.filter(e=>e.league===i)]).filter(x=>x[1].length);
@@ -32,7 +30,7 @@ const A=n=>`class="nw" href="${esc(n.link)}" target="_blank" rel="noopener"`,by=
 $('nw').innerHTML=h?`<a ${A(h)}><div class="lead">${h.img?`<img src="${esc(h.img)}" alt="" onerror="this.remove()">`:''}<div><h3>${esc(h.title)}</h3><p style="margin:8px 0">${esc(h.text)}</p>${by(h)}</div></div></a><div class="news">${l.slice(1,25).map(n=>`<a ${A(n)}><span><b>${esc(n.title)}</b>${by(n)}</span>${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}</a>`).join('')}</div>`:`<div class="empty"><p>Chưa có tin khớp${k?` “${esc(k)}”`:' chủ đề này'}.</p>${k?`<a href="https://news.google.com/search?hl=vi&gl=VN&q=${encodeURIComponent(k+' bóng đá')}" target="_blank" rel="noopener">Tìm trên Google News</a>`:''}</div>`};
 const loadN=async()=>{try{news=(await api('tin')).items;drawN()}catch{$('nw').innerHTML=fail('nw','n')}};
 const lead=(c,t)=>c?`<h3 style="margin:0 0 6px">${t}</h3>${c.rows.slice(0,10).map((r,i)=>`<div class="pb"><b>${i+1}</b><span><b>${esc(r.name)}</b><small>${esc(r.team)}${r.apps?`, ${r.apps} trận`:''}</small></span><i style="width:${100*r.v/(c.rows[0].v||1)}%"></i><b>${r.v}</b></div>`).join('')}`:'';
-const loadL=async()=>{const n=++seqL;for(const[i,o]of[['l1',CLB],['l2',DT]])$(i).innerHTML=Object.entries(o).map(([k,v])=>`<button data-l="${k}" aria-pressed="${k===lg}">${v}</button>`).join('');
+const loadL=async()=>{const n=++seqL;for(const[i,f]of[['l1',k=>!DT.includes(k)],['l2',k=>DT.includes(k)]])$(i).innerHTML=Object.entries(ALL).filter(([k])=>f(k)).map(([k,v])=>`<button data-l="${k}" aria-pressed="${k===lg}">${v}</button>`).join('');
 $('tb').innerHTML=$('ld').innerHTML='<p>Đang tải</p>';const[t,c]=await Promise.allSettled([api('bang?league='+lg),api('cau-thu?league='+lg)]);if(n!==seqL)return;
 $('tb').innerHTML=`<h3 style="margin-bottom:6px">Bảng xếp hạng ${esc(ALL[lg])}</h3>`+(t.value?(t.value.groups.map(g=>`${t.value.groups.length>1?`<b style="display:block;margin-top:16px">${esc(g.name.replace(/^Group/,'Bảng'))}</b>`:''}<table><thead><tr><th class="name">Đội</th><th>Trận</th><th class="hm">T</th><th class="hm">H</th><th class="hm">B</th><th>HS</th><th>Điểm</th></tr></thead><tbody>${g.rows.map((r,i)=>`<tr><td class="name">${r.rank||i+1}. ${img(r.logo,22)}<button class="lk" data-t="${esc(r.id)}" data-nm="${esc(r.full||r.name)}">${esc(r.name)}</button></td><td>${r.p}</td><td class="hm">${r.w}</td><td class="hm">${r.d}</td><td class="hm">${r.l}</td><td>${r.gd>0?'+':''}${r.gd}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`).join('')||'<div class="empty"><p>Giải này hiện chưa có bảng xếp hạng.</p></div>'):fail('tb','l'));
 const v=c.value?.cats||[],g=v.find(x=>x.key==='g'),a=v.find(x=>x.key==='a');$('ld').innerHTML=c.value?(g||a?lead(g,'Ghi bàn nhiều nhất')+(a?`<div style="height:28px"></div>${lead(a,'Kiến tạo nhiều nhất')}`:''):'<h3>Cầu thủ</h3><div class="empty" style="background:#fff;margin-top:8px"><p>Giải này chưa có thống kê cầu thủ.</p></div>'):fail('ld','l')};
@@ -41,9 +39,10 @@ try{const j=await api(`doi?league=${lg}&id=${id}`),dn=j.events.filter(e=>e.state
 let W=0,D=0,L=0,gf=0,ga=0;const row=e=>`<tr><td class="name">${dm(e.date)} ${esc(e.home.name)} – ${esc(e.away.name)}</td><td>${e.state==='pre'?hm(e.date):`<b>${e.home.score}-${e.away.score}</b>`}</td></tr>`;
 dn.forEach(e=>{const h=e.home.id===id,f=h?e.home.score:e.away.score,a=h?e.away.score:e.home.score;gf+=f;ga+=a;f>a?W++:f<a?L++:D++});
 $('tm').innerHTML=dn.length||nx.length?`${dn.length?`<p><b>${dn.length} trận gần nhất tại ${esc(ALL[lg])}:</b> thắng ${W}, hoà ${D}, thua ${L}. Ghi ${gf}, thủng lưới ${ga}, trung bình ${(gf/dn.length).toFixed(1).replace('.',',')} bàn mỗi trận.</p><table>${dn.map(row).join('')}</table>`:''}${nx.length?`<h3 style="margin:20px 0 6px">Sắp đá</h3><table>${nx.map(row).join('')}</table>`:''}`:'<p>Chưa có dữ liệu trận đấu của đội này.</p>'}catch{if($('tm'))$('tm').innerHTML='<p>Chưa tải được. Đóng rồi thử lại sau ít phút.</p>'}};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.o){off=+d.o;open.clear();$('sa').textContent='Đang tải tỉ số';loadS()}else if(d.n){nt=+d.n;drawN()}else if(d.l){lg=d.l;ls.set('lg',lg);loadL()}else if(d.t)team(d.t,d.nm);else if('x'in d)$('dlg').close();else if(d.r)({s:loadS,n:loadN,l:loadL})[d.r]();else if(b.id==='rf'){loadS();loadN()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.o){off=+d.o;open.clear();$('sa').textContent='Đang tải tỉ số';loadS()}else if(d.n){nt=+d.n;drawN()}else if(d.l){lg=d.l;ls.set('lg2',lg);loadL()}else if(d.t)team(d.t,d.nm);else if('x'in d)$('dlg').close();else if(d.r)({s:loadS,n:loadN,l:loadL})[d.r]();else if(b.id==='rf'){loadS();loadN()}});
 $('q').oninput=()=>{drawN();if(ev.length)drawS()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadS();loadN()}else clearTimeout(tm)});setInterval(()=>document.hidden||loadN(),6e5);
-loadS();loadN();loadL();
+const init=async()=>{loadN();try{const j=await api('giai');ALL=j.leagues;full=j.full}catch{ALL={BL1:'Bundesliga',CL:'Champions League'}}
+if(!ALL[lg])lg=Object.keys(ALL)[0];$('l2').hidden=$('l2t').hidden=!full;$('nt').hidden=full;$('ng').textContent=full?'football-data.org':'OpenLigaDB';loadS();loadL()};init();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
 }
