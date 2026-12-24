@@ -1,0 +1,32 @@
+name: FC Song Be - cap nhat du lieu bong da
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/fcsb/**', '.github/workflows/fcsb-du-lieu.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fcsb-du-lieu
+  cancel-in-progress: true
+jobs:
+  cap-nhat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts/fcsb, path: ma }
+      - uses: actions/checkout@v4
+        with: { ref: gh-pages, path: trang }
+      - run: npm install --no-save --ignore-scripts cheerio@1.0.0
+        working-directory: ma/scripts/fcsb
+      - run: node ma/scripts/fcsb/lay-du-lieu.mjs trang/fc-song-be/data
+      - name: Luu len GitHub Pages
+        working-directory: trang
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fc-song-be/data
+          git diff --cached --quiet || (git commit -qm "Du lieu bong da tu dong" && git pull -q --rebase origin gh-pages && git push -q origin gh-pages)
