@@ -11,7 +11,7 @@ Italian: 16 trang, 465 tran
 French: 13 trang, 233 tran
 Portuguese: 5 trang, 120 tran
 English: 1 trang, 3 tran
-Turkish: 8 trang, 130 tran
+Turkish: 8 trang, 133 tran
 Scottish: 16 trang, 120 tran
 Belgian: 9 trang, 97 tran
 Saudi Arabian: 4 trang, 0 tran
@@ -19,4 +19,4 @@ VL1 147 tran
 VL2 147 tran
 khong ghep VL2: Bình Minh Sài Gòn
 khong ghep MLS: MLS All-Stars | Liga MX All-Stars
-tong 3992 tran, 57 ngay, giai: VN:Đội tuyển Việt Nam:2:35, ASEAN:ASEAN Cup 2026:0:18, WC:World Cup 2026:0:32, VL1:V.League 1:45:60, CL:Champions League:45:60, PL:Ngoại hạng Anh:45:60, PD:La Liga:45:60, SA:Serie A:45:60, BL1:Bundesliga:45:60, FL1:Ligue 1:45:60, EL:Europa League:45:60, VL2:V.League 2:45:60, ECL:Conference League:0:60, FAC:Cúp FA:0:3, CDR:Cúp Nhà vua Tây Ban Nha:7:28, SCE:Siêu cúp Tây Ban Nha:2:0, CIT:Cúp quốc gia Ý:5:16, SCI:Siêu cúp Ý:0:1, DFB:Cúp quốc gia Đức:4:54, CDF:Cúp quốc gia Pháp:5:6, TCH:Siêu cúp Pháp:0:1, PT1:VĐQG Bồ Đào Nha:45:43, TPT:Cúp quốc gia Bồ Đào Nha:3:9, TLG:Cúp Liên đoàn Bồ Đào Nha:2:3, NL1:VĐQG Hà Lan:45:60, UNL:UEFA Nations League A:10:48, KR1:VĐQG Hàn Quốc:0:60, BE1:VĐQG Bỉ:38:52, TR1:VĐQG Thổ Nhĩ Kỳ:21:60, SC1:VĐQG Scotland:6:60, ES2:Hạng nhì Tây Ban Nha:0:21, DE2:Hạng nhì Đức:45:60, IT2:Hạng nhì Ý:1:36, MLS:Mỹ (MLS):0:2, AR1:VĐQG Argentina:0:2, CO1:VĐQG Colombia:0:4
+tong 3995 tran, 57 ngay, giai: VN:Đội tuyển Việt Nam:2:35, ASEAN:ASEAN Cup 2026:0:18, WC:World Cup 2026:0:32, VL1:V.League 1:45:60, CL:Champions League:45:60, PL:Ngoại hạng Anh:45:60, PD:La Liga:45:60, SA:Serie A:45:60, BL1:Bundesliga:45:60, FL1:Ligue 1:45:60, EL:Europa League:45:60, VL2:V.League 2:45:60, ECL:Conference League:0:60, FAC:Cúp FA:0:3, CDR:Cúp Nhà vua Tây Ban Nha:7:28, SCE:Siêu cúp Tây Ban Nha:2:0, CIT:Cúp quốc gia Ý:5:16, SCI:Siêu cúp Ý:0:1, DFB:Cúp quốc gia Đức:4:54, CDF:Cúp quốc gia Pháp:5:6, TCH:Siêu cúp Pháp:0:1, PT1:VĐQG Bồ Đào Nha:45:43, TPT:Cúp quốc gia Bồ Đào Nha:3:9, TLG:Cúp Liên đoàn Bồ Đào Nha:2:3, NL1:VĐQG Hà Lan:45:60, UNL:UEFA Nations League A:10:48, KR1:VĐQG Hàn Quốc:0:60, BE1:VĐQG Bỉ:38:52, TR1:VĐQG Thổ Nhĩ Kỳ:24:60, SC1:VĐQG Scotland:6:60, ES2:Hạng nhì Tây Ban Nha:0:21, DE2:Hạng nhì Đức:45:60, IT2:Hạng nhì Ý:1:36, MLS:Mỹ (MLS):0:2, AR1:VĐQG Argentina:0:2, CO1:VĐQG Colombia:0:4
