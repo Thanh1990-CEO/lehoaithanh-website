@@ -2,7 +2,7 @@
 window.Diem=(()=>{
 const LV=['','Cần xét lại','Yếu','Kém','Trung bình','Khá','Tốt','Chuyên nghiệp'];
 const CM=[['dc','Di chuyển','🏃'],['kt','Kỹ thuật','⚽'],['cb','Chuyền bóng','🎯'],['pn','Phòng ngự','🛡️'],['tl','Thể lực','🔋']],TD=[['dd','Vì đồng đội','🤝'],['nl','Nỗ lực','🔥'],['kl','Giờ giấc, kỷ luật','⏰'],['ux','Ứng xử trên sân','🙂']];
-const TOT={dongvien:'Động viên anh em',nhiettinh:'Lùi về hỗ trợ',nhuong:'Nhường cơ hội',densom:'Đến sớm',laplua:'Gánh đội',fairplay:'Chơi đẹp'},XAU={caitrongtai:'Cãi trọng tài',caugat:'Cáu gắt anh em',ditre:'Đi trễ',bovitri:'Bỏ vị trí',ruomra:'Ham rê bóng',thieutaptrung:'Thiếu tập trung'};
+const TOT={laplua:'Hay nhất trận',nhiettinh:'Chiến đấu hết mình',dongvien:'Chơi vì anh em',nhuong:'Nhường cơ hội',densom:'Đến sớm',fairplay:'Chơi đẹp'},XAU={caitrongtai:'Cãi trọng tài',caugat:'Cáu gắt anh em',ditre:'Đi trễ',bovitri:'Bỏ vị trí',ruomra:'Ham rê bóng',thieutaptrung:'Thiếu tập trung'};
 const W={cm:35,dg:25,td:25,cc:15},TEN={cm:'Chuyên môn',dg:'Đóng góp',td:'Thái độ',cc:'Chuyên cần'},WT={cm:50,td:30,dg:20};
 const tb=(s,K)=>{const l=K.map(k=>s?.[k[0]]).filter(Boolean);return l.length?l.reduce((a,b)=>a+b,0)/l.length:null},m10=a=>a==null?null:1+(a-1)*1.5,kep=v=>Math.max(1,Math.min(10,v));
 const tron=(o,w)=>{let a=0,b=0;for(const k in w)if(o[k]!=null){a+=o[k]*w[k];b+=w[k]}return b?a/b:null};
