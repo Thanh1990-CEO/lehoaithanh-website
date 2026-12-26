@@ -1,4 +1,4 @@
-2026-12-25T18:53:54.792Z
+2026-12-26T01:26:02.166Z
 VL1 bang=:14 ghiban=11 tran=0
 VL2 bang=:14 ghiban=12 tran=0
 PL bang=:20 ghiban=14 tran=0
@@ -57,4 +57,4 @@ CO1 bang=:20,:20,Bảng A:4,Bảng B:4,Tổng sắp cả năm:20 ghiban=9 tran=4
 EG1 bang=:20 ghiban=10 tran=0
 ZA1 bang=:16 ghiban=10 tran=0
 MA1 bang=:16 ghiban=6 tran=0
-top mua: 100, su nghiep: 82, tuyen: 86, fifa: 20, vn: 40, lich: 73
+top mua: 100, su nghiep: 82, tuyen: 86, fifa: 20, vn: 40, lich: 72
