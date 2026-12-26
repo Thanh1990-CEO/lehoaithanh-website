@@ -55,3 +55,8 @@ footer{background:var(--navy);color:#DCE6F4;padding-block:28px}footer a{color:#f
 .sub{background:var(--teal);position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:4}.sub .w{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.sub a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 12px 10px;border-bottom:3px solid transparent}.sub a[aria-current]{border-color:var(--chanh)}
 body{padding-bottom:0}html{scroll-padding-top:120px}header.top .w{justify-content:space-between}header.top img{flex:none}
 @media(max-width:420px){.duo a{font-size:14px}}
+
+/* Mạng xã hội chính thức */
+.mxh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:640px}.mxh a{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-decoration:none;line-height:1.3}.mxh a:hover{border-color:var(--teal)}.mxh img{width:36px;height:36px;flex:none}.mxh b,.mxh small{display:block}.mxh small{font-size:14px;color:var(--mut)}
+.mxn{display:none;gap:4px;flex:none}.mxn a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}.mxn img{width:30px!important;height:30px!important}footer .mxh{margin-bottom:20px}
+@media(max-width:560px){.mxh{gap:8px}.mxh a{flex-direction:column;gap:6px;padding:12px 4px;text-align:center}.mxh small{font-size:13px}}@media(min-width:820px){.mxn{display:flex}}
