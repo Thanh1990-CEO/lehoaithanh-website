@@ -231,6 +231,8 @@ Máy này đã bình chọn trận này rồi.|This device has already voted on 
 Trận này đã hết giờ bình chọn.|Voting for this match has closed.|本场评选已结束。
 , còn # phút # giây. Phiếu đang được lưu trên máy này. Xem thêm trận đấu, bạn vẫn sửa được.|, in # min # s. Your choices are saved on this device and can still be changed.|，还有#分#秒。选择已保存在本设备，仍可修改。
 , còn # giờ # phút. Phiếu đang được lưu trên máy này. Xem thêm trận đấu, bạn vẫn sửa được.|, in # h # min. Your choices are saved on this device and can still be changed.|，还有#小时#分钟。选择已保存在本设备，仍可修改。
+Trận này đã đá ngày #.|This match was played on #.|本场比赛日期：#。
+Chỉ bình chọn nếu bạn có xem hoặc có đá trận này. Mở đến # ngày #.|Please vote only if you watched or played in it. Open until # on #.|仅限观看或参加过本场比赛的人投票。截止：{2} {1}。
 Tất cả|All|全部
 Sắp đá|Upcoming|未开赛
 Đã đá|Played|已结束
