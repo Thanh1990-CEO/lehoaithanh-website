@@ -168,6 +168,69 @@ Ra sân một trận là được xếp hạng.|Play one match to be ranked.|出
 Chưa có điểm nào.|No points yet.|暂无分数。
 Sau mỗi trận, đội trưởng trao giải và bảng này tự xếp hạng.|After each match the captain gives awards and this ranking updates.|每场赛后队长颁奖，榜单自动更新。
 Đội trưởng, sau trận gặp {} #|The captain, after the match against {1} on {2}|队长，{2} 对阵 {1} 赛后
+Bình chọn cầu thủ FC Sông Bé|Vote for FC Sông Bé players|FC Sông Bé 球员评选
+Bình chọn cầu thủ|Vote for players|评选球员
+Bình chọn trận này|Vote on this match|为本场投票
+Khán giả|Fans|球迷
+Ban huấn luyện, quản trị|Coaches and admin|教练组与管理员
+Khán giả yêu thích nhất|Fans' favourite|球迷最爱
+Khán giả chấm điểm|Fan ratings|球迷评分
+Hay nhất theo khán giả|Best player by fan vote|球迷评选最佳
+bình chọn, mỗi máy một phiếu mỗi trận|one vote per device per match|每台设备每场一票
+chấm sau trận trên trang bình chọn|rated after the match on the voting page|赛后在评选页面打分
+đội trưởng chấm: đồng đội, nỗ lực, kỷ luật, ứng xử|captain's rating: teamwork, effort, discipline, conduct|队长评分：团队、努力、纪律、言行
+Tổng # điểm. Đá nhiều trận thì điểm càng sát thực lực, một trận hay chưa đủ để đứng đầu. Nguồn nào chưa có điểm thì phần của nguồn đó chia lại cho các nguồn còn lại.|# points in total. More matches give a truer score. If a source has no ratings yet, its share goes to the others.|总分#分。比赛越多，分数越接近真实水平。暂无评分的来源，其比重分给其他来源。
+Sau mỗi trận, đội trưởng và khán giả chấm điểm rồi bảng này tự xếp hạng.|After each match the captain and fans give ratings and this ranking updates.|每场赛后队长和球迷评分，榜单自动更新。
+Đang mở bình chọn|Opening the vote|正在打开评选
+Chưa có trận nào|No match yet|暂无比赛
+Khi đội có lịch thi đấu, trận đó sẽ hiện ở đây.|The next match will appear here.|有赛程后会显示在这里。
+Về trang đội|Team page|球队主页
+Đã nhận phiếu|Vote received|已收到投票
+Máy này đã bình chọn|This device has voted|本设备已投票
+Phiếu của bạn đang chờ ban quản trị kiểm tra trước khi tính điểm.|Your vote is being checked by the team admin before it counts.|你的投票须经管理员核查后计分。
+Cảm ơn bạn. Điểm sẽ vào bảng đua của đội.|Thank you. Your ratings count towards the team ranking.|谢谢。评分将计入球队榜单。
+Đã hết giờ bình chọn|Voting has closed|评选已结束
+Trận đấu chưa bắt đầu|The match has not started|比赛尚未开始
+Bình chọn mở khi bóng lăn, lúc # ngày #. Giữ link này để quay lại.|Voting opens at kick-off, # on #. Keep this link and come back.|评选于开赛时开放：{2} {1}。请保存此链接。
+Còn # phút # giây|In # min # s|还有#分#秒
+Gửi link cho bạn bè|Share with friends|分享给朋友
+Cầu thủ của đội|Players|球队球员
+Ai hay nhất trận?|Who was the best player?|谁是本场最佳？
+Chạm vào một cầu thủ.|Tap one player.|点选一名球员。
+Cầu thủ # trên #|Player # of #|第#名，共#名
+Chưa tốt|Poor|不佳
+Tạm được|So-so|一般
+Hay|Great|很好
+Rất hay|Excellent|出色
+Quay lại|Back|返回
+Không rõ, bỏ qua|Not sure, skip|不确定，跳过
+Tới phần gửi|Go to submit|前往提交
+Bỏ qua|Skipped|已跳过
+Xem lại rồi gửi|Check and submit|检查并提交
+Đã chấm # trên # cầu thủ còn lại. Chạm vào tên để sửa.|# of # other players rated. Tap a name to change.|已评其余球员 # / #。点名字可修改。
+Gửi bình chọn|Submit vote|提交投票
+Chọn cầu thủ hay nhất|Pick the best player|评选最佳球员
+Chọn một người hay nhất trận, rồi chấm từng cầu thủ còn lại. Mất khoảng # phút.|Pick the best player, then rate the others. Takes about # minute.|先选本场最佳，再为其他球员评分，约需#分钟。
+Bắt đầu|Start|开始
+Trận đang đá. Bạn chọn trước được, gửi từ #.|The match is on. You can choose now and submit from #.|比赛进行中。可先选择，#起可提交。
+Gửi được từ #|Submit from #|#起可提交
+Mỗi máy một phiếu cho mỗi trận, gửi rồi không sửa được. Để giữ công bằng, hệ thống lưu mã ẩn của máy và mạng, xoá sau # ngày. Không lấy tên hay số điện thoại.|One vote per device per match, and it cannot be changed. To keep it fair we store a hidden code for your device and network, deleted after # days. No name or phone number is taken.|每台设备每场一票，提交后不可更改。为保证公平，系统保存设备和网络的隐藏代码，#天后删除。不收集姓名或电话。
+Khán giả chọn hay nhất|Fans' best player|球迷评选最佳
+Điểm khán giả chấm|Fan ratings|球迷评分
+# phiếu|# votes|#票
+# phiếu hợp lệ. Đủ # phiếu thì hiện điểm.|# valid votes. Ratings appear from # votes.|#张有效票。满#票显示评分。
+# phiếu hợp lệ, # phiếu chờ kiểm tra. Đủ # phiếu thì hiện điểm.|# valid votes, # being checked. Ratings appear from # votes.|#张有效票，#张待核查。满#票显示评分。
+# phiếu hợp lệ, # phiếu chờ kiểm tra, # phiếu bị loại.|# valid votes, # being checked, # rejected.|#张有效，#张待核查，#张作废。
+# phiếu hợp lệ, # phiếu chờ kiểm tra.|# valid votes, # being checked.|#张有效，#张待核查。
+# phiếu hợp lệ, # phiếu bị loại.|# valid votes, # rejected.|#张有效，#张作废。
+# phiếu hợp lệ.|# valid votes.|#张有效票。
+Mời bạn bè bình chọn|Invite friends to vote|邀请朋友投票
+Xem bảng đua của đội|See the team ranking|查看球队榜单
+Chưa mở được|Could not open|无法打开
+Máy này đã bình chọn trận này rồi.|This device has already voted on this match.|本设备已为本场投票。
+Trận này đã hết giờ bình chọn.|Voting for this match has closed.|本场评选已结束。
+, còn # phút # giây. Phiếu đang được lưu trên máy này. Xem thêm trận đấu, bạn vẫn sửa được.|, in # min # s. Your choices are saved on this device and can still be changed.|，还有#分#秒。选择已保存在本设备，仍可修改。
+, còn # giờ # phút. Phiếu đang được lưu trên máy này. Xem thêm trận đấu, bạn vẫn sửa được.|, in # h # min. Your choices are saved on this device and can still be changed.|，还有#小时#分钟。选择已保存在本设备，仍可修改。
 Tất cả|All|全部
 Sắp đá|Upcoming|未开赛
 Đã đá|Played|已结束
