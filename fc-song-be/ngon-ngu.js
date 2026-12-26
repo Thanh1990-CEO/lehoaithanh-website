@@ -26,5 +26,5 @@ window.FCT=s=>dich(s)??s;
 const chay=()=>{if(document.title){const o=document.title.split(' | ').map(FCT).join(' | ');if(o!==document.title)document.title=o}};
 new MutationObserver(q=>{for(const m of q){if(m.type==='characterData')chu(m.target);else if(m.type==='attributes')tt(m.target);else m.addedNodes.forEach(di)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:AT});
 document.addEventListener('DOMContentLoaded',()=>{di(document.body);chay();const nw=document.getElementById('nw')||document.getElementById('wn');if(nw){const p=document.createElement('p');p.className='nnb';p.textContent=l==='en'?'News articles come from Vietnamese newspapers and stay in Vietnamese.':'新闻来自越南媒体，保留越南语原文。';nw.before(p)}});
-document.write('<script src="dich.js?v=13"><\/script>');
+document.write('<script src="dich.js?v=14"><\/script>');
 })();
