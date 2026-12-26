@@ -14,7 +14,7 @@ h1{font-size:28px;line-height:1.15;margin:0 0 6px;font-weight:800}header p{margi
 button,input,select,textarea,a.z{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:8px 14px}
 button{cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:3px solid #F2A33A;outline-offset:2px}
 .p{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
-.r{display:flex;flex-wrap:wrap;gap:8px}.f{padding-block:14px 8px}.f input{flex:1 1 200px}.f select{flex:1 1 140px}
+.r{display:flex;flex-wrap:wrap;gap:8px}.f{padding-block:14px 8px}.v{padding-top:14px}.v b{display:block;margin-bottom:8px}#ch button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}.f input{flex:1 1 200px}.f select{flex:1 1 140px}
 #s{margin:0 0 10px;color:var(--muted);font-size:14px}
 article{border-top:1px solid var(--line);padding-block:14px}
 .h{display:flex;gap:8px;align-items:start;justify-content:space-between}h2{font-size:17px;margin:0;font-weight:600}
@@ -37,20 +37,20 @@ form{display:grid;gap:12px}label{display:grid;gap:4px;font-size:14px;font-weight
 <label>Email hoặc số điện thoại<input id="em" autocomplete="username" required></label>
 <label>Mật khẩu<input id="pw" type="password" autocomplete="current-password" required></label>
 <button class="p">Đăng nhập</button><p class="err" id="le" role="alert"></p></form>
-<section id="app" hidden><div class="r f"><input id="q" type="search" placeholder="Tìm tên, số, địa chỉ" aria-label="Tìm">
-<select id="g" aria-label="Nhóm khách hàng"></select><select id="k" aria-label="Khu vực"></select><select id="t" aria-label="Trạng thái"></select>
+<section id="app" hidden><div class="v"><b id="gl">Loại dịch vụ</b><div id="ch" class="r" role="group" aria-labelledby="gl"></div><select id="g" hidden></select></div><div class="r f"><input id="q" type="search" placeholder="Tìm tên, số, địa chỉ, dịch vụ" aria-label="Tìm">
+<select id="k" aria-label="Khu vực"></select><select id="t" aria-label="Trạng thái"></select>
 <select id="x" aria-label="Loại số"><option value="">Tất cả số</option><option value="1">Số chưa tìm Zalo</option><option value="2">Chưa có số</option></select></div>
 <p id="s" aria-live="polite"></p><div id="l"></div></section></main>
 <dialog id="de"><form id="fe"><h2 id="dt"></h2>
 <label>Tên công ty<input id="e_ten" required></label>
 <label>Số điện thoại (mỗi số một dòng)<textarea id="e_sdt" rows="3" inputmode="tel"></textarea></label>
-<label>Nhóm khách hàng<input id="e_nhom" list="nl"></label><datalist id="nl"></datalist><label>Khu vực<input id="e_khu_vuc" list="kv"></label><datalist id="kv"></datalist>
+<label>Loại dịch vụ<input id="e_nhom" list="nl" placeholder="Gõ tên mới để tạo loại mới"></label><small>Làm nhiều dịch vụ thì ngăn cách bằng dấu phẩy: Mua bán ô tô, Cho thuê xe tự lái</small><datalist id="nl"></datalist><label>Khu vực<input id="e_khu_vuc" list="kv"></label><datalist id="kv"></datalist>
 <label>Địa chỉ<input id="e_dia_chi"></label><label>Website<input id="e_website"></label><label>Nguồn<input id="e_nguon"></label>
 <label>Ghi chú<textarea id="e_ghi_chu" rows="2"></textarea></label><p class="err" id="ee" role="alert"></p>
 <div class="r"><button class="p">Lưu</button><button type="button" data-x>Đóng</button><button type="button" id="del">Ẩn khỏi danh sách</button></div></form></dialog>
-<dialog id="di"><form id="fi"><h2>Dán nhiều dòng</h2><label>Nhóm khách hàng<input id="i_g" list="nl" placeholder="Ví dụ: Công ty bao bì" required></label>
+<dialog id="di"><form id="fi"><h2>Dán nhiều dòng</h2><label>Loại dịch vụ<input id="i_g" list="nl" placeholder="Ví dụ: Công ty bao bì" required></label>
 <label>Mỗi dòng: tên, số, khu vực. Ngăn cách bằng dấu | hoặc Tab (copy từ Excel)<textarea id="i_t" rows="8" placeholder="Bếp Minh Tâm | 0900000000 | Dĩ An"></textarea></label>
-<small>Dòng có số đã nằm trong danh bạ (mọi nhóm) sẽ được bỏ qua.</small><p class="err" id="ie" role="alert"></p>
+<small>Dòng có số đã nằm trong danh bạ (mọi loại dịch vụ) sẽ được bỏ qua.</small><p class="err" id="ie" role="alert"></p>
 <div class="r"><button class="p">Nhập vào danh bạ</button><button type="button" data-x>Đóng</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -64,9 +64,11 @@ const mob=p=>/^0[35789]\d{8}$/.test(p),norm=p=>p.replace(/\D/g,'').replace(/^84(
 const phones=t=>[...new Set(t.split(/[\n,;\/]+/).map(norm).filter(p=>p.length>=8&&p.length<=11))];
 const opt=(a,f)=>`<option value="">${f}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');
 $('t').innerHTML=opt(TT,'Mọi trạng thái');
-const areas=()=>{const v=$('k').value,a=[...new Set([...KV,...D.map(r=>r.khu_vuc)])];$('k').innerHTML=opt(a,'Mọi khu vực');$('k').value=v;const gv=$('g').value,b=[...new Set(D.map(r=>r.nhom))].sort();$('g').innerHTML=opt(b,'Mọi nhóm');$('g').value=b.includes(gv)?gv:'';$('nl').innerHTML=b.map(x=>`<option value="${esc(x)}">`).join('');$('kv').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('')};
+const sv=r=>r.nhom.split(',').map(x=>x.trim()).filter(Boolean);
+const chips=()=>{const n={};D.forEach(r=>sv(r).forEach(x=>n[x]=(n[x]||0)+1));const g=$('g').value;$('ch').innerHTML=[['','Tất cả',D.length],...Object.keys(n).sort((a,b)=>a.localeCompare(b,'vi')).map(x=>[x,x,n[x]])].map(([v,t,c])=>`<button type="button" data-g="${esc(v)}" aria-pressed="${v===g}">${esc(t)} (${c})</button>`).join('')};
+const areas=()=>{const v=$('k').value,a=[...new Set([...KV,...D.map(r=>r.khu_vuc)])];$('k').innerHTML=opt(a,'Mọi khu vực');$('k').value=v;const gv=$('g').value,b=[...new Set(D.flatMap(sv))].sort();$('g').innerHTML=opt(b,'Tất cả');$('g').value=b.includes(gv)?gv:'';chips();$('nl').innerHTML=b.map(x=>`<option value="${esc(x)}">`).join('');$('kv').innerHTML=a.map(x=>`<option value="${esc(x)}">`).join('')};
 const draw=()=>{const q=$('q').value.toLowerCase().trim(),d=q.replace(/[\s.]/g,''),k=$('k').value,t=$('t').value,x=$('x').value,g=$('g').value;cur=[];
-const R=D.filter(r=>(!g||r.nhom===g)&&(!k||r.khu_vuc===k)&&(!t||r.trang_thai===t)&&(!q||(r.ten+' '+r.dia_chi+' '+r.ghi_chu).toLowerCase().includes(q)||(d&&r.sdt.some(p=>p.includes(d))))&&(x!=='1'||r.sdt.some(p=>mob(p)&&!r.da_tim.includes(p)))&&(x!=='2'||!r.sdt.length));
+const R=D.filter(r=>(!g||sv(r).includes(g))&&(!k||r.khu_vuc===k)&&(!t||r.trang_thai===t)&&(!q||(r.ten+' '+r.nhom+' '+r.dia_chi+' '+r.ghi_chu).toLowerCase().includes(q)||(d&&r.sdt.some(p=>p.includes(d))))&&(x!=='1'||r.sdt.some(p=>mob(p)&&!r.da_tim.includes(p)))&&(x!=='2'||!r.sdt.length));
 $('l').innerHTML=R.map(r=>{const w=r.website&&/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(r.website.replace(/^https?:\/\//,''))?r.website.replace(/^https?:\/\//,''):'';
 return`<article data-id="${r.id}"><div class="h"><div><h2>${esc(r.ten)}</h2><small>${esc([r.nhom,r.khu_vuc,r.dia_chi].filter(Boolean).join(' · '))}</small><small>${w?`<a href="https://${esc(w)}" target="_blank" rel="noopener">${esc(w)}</a> `:''}${r.nguon?'Nguồn: '+esc(r.nguon):''}</small>${r.ghi_chu?`<small><b>${esc(r.ghi_chu)}</b></small>`:''}</div><button data-e>Sửa</button></div>`+
 r.sdt.filter(p=>x!=='1'||(mob(p)&&!r.da_tim.includes(p))).map(p=>{if(mob(p))cur.push([r.ten,p]);const o=r.da_tim.includes(p);return`<div class="n${o?' on':''}" data-p="${esc(p)}"><button class="c">${esc(p)}<span>Copy</span></button>${mob(p)?`<a class="z" href="https://zalo.me/${esc(p)}" target="_blank" rel="noopener">Zalo</a>`:`<a class="z" href="tel:${esc(p)}">Gọi</a>`}<button class="d" aria-pressed="${o}" aria-label="Đã tìm ${esc(p)}">✓</button></div>`}).join('')+
@@ -101,6 +103,7 @@ if(!R.length){$('ie').textContent='Không có dòng mới hợp lệ. Mỗi dòn
 const{data,error}=await sb.from(T).insert(R).select();if(error){$('ie').textContent='Chưa nhập được, thử lại nhé.';return}D.unshift(...data);$('i_t').value='';$('di').close();areas();draw();toast(`Đã thêm ${data.length} công ty`+(skip?`, bỏ qua ${skip} dòng`:''))};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('cp1').onclick=()=>copy([...new Set(cur.map(c=>c[1]))].join('\n'),'Đã copy các số');$('cp2').onclick=()=>copy(cur.map(c=>c.join('\t')).join('\n'),'Đã copy tên + số');
-$('q').oninput=$('g').onchange=$('k').onchange=$('t').onchange=$('x').onchange=draw;
+$('ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('g').value=b.dataset.g;chips();draw()};
+$('q').oninput=$('k').onchange=$('t').onchange=$('x').onchange=draw;
 sb.auth.getSession().then(({data})=>show(data.session));
 }</script></body></html>
