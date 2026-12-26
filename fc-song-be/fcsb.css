@@ -66,3 +66,4 @@ body{padding-bottom:0}html{scroll-padding-top:120px}header.top .w{justify-conten
 @media(max-width:560px){header.top .w{gap:8px}.nn{padding:0 7px}.nn svg{display:none}.nn b{min-width:20px;text-align:center}}@media(max-width:400px){.duo a{font-size:13px;padding-inline:3px}}
 :lang(zh-Hans) h1,:lang(zh-Hans) h2,:lang(zh-Hans) h3,:lang(zh-Hans) .big{font-style:normal}
 :lang(en) [data-d] small{letter-spacing:-.03em;font-size:12.5px}
+@media(max-width:560px){#nq{white-space:nowrap;font-size:13px;padding:0 8px;min-height:40px;display:flex;align-items:center}#nq[hidden]{display:none}.duo{min-width:0}}@media(max-width:380px){header.top .w{gap:6px;padding-inline:10px}.duo a{line-height:1.15}}

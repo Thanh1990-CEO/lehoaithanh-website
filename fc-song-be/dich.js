@@ -65,6 +65,21 @@ Tiền đạo|Forward|前锋
 Chưa xếp vị trí|No position set|位置未定
 Đội trưởng|Captain|队长
 Đội phó|Vice-captain|副队长
+Đội Trưởng|Captain|队长
+Ban điều hành|Team officials|管理团队
+Phó chủ tịch|Vice-chairman|副主席
+Đội phó Tài chính|Vice-captain, finance|财务副队长
+Phó nhóm|Deputy|副组长
+Quản lý đội|Team manager|球队经理
+Trưởng đoàn|Head of delegation|领队
+Thành Viên|Member|队员
+Thành viên|Member|队员
+Đại Diện Thương Hiệu|Brand representative|品牌代表
+Đại diện thương hiệu|Brand representative|品牌代表
+Trợ lý huấn luyện viên|Assistant coach|助理教练
+Truyền thông|Media|媒体
+Thư ký|Secretary|秘书
+Cố vấn|Adviser|顾问
 Huấn luyện viên|Coach|教练
 Kênh chính thức|Official channels|官方渠道
 Kênh chính thức của đội|Official team channels|球队官方渠道
