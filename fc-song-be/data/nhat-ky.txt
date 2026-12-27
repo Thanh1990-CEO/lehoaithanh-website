@@ -1,7 +1,7 @@
-2026-12-27T13:44:10.636Z
+2026-12-27T19:54:30.720Z
 VL1 bang=:14 ghiban=11 tran=0
 VL2 bang=:14 ghiban=12 tran=0
-PL bang=:20 ghiban=14 tran=0
+PL bang=:20 ghiban=10 tran=0
 PD bang=:20 ghiban=11 tran=0
 SA bang=:20 ghiban=11 tran=0
 BL1 bang=:18 ghiban=11 tran=0
