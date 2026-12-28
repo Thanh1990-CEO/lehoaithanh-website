@@ -5,11 +5,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const kd = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 const ic = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const TT = ['Chưa liên hệ', 'Đã kết bạn', 'Đang trao đổi', 'Quan tâm', 'Đã chốt', 'Không phù hợp', 'Đừng liên hệ'];
-const KENH = { goi: 'Gọi điện', zalo: 'Zalo', sms: 'Tin nhắn SMS', email: 'Email', thu: 'Gửi thư', gap: 'Gặp trực tiếp', ghi_chu: 'Ghi chú' };
+const KENH = { goi: 'Gọi điện', zalo: 'Zalo', mess: 'Messenger', sms: 'Tin nhắn SMS', email: 'Email', thu: 'Gửi thư', gap: 'Gặp trực tiếp', ghi_chu: 'Ghi chú' };
 const BD = ['Thủ Dầu Một', 'Thuận An', 'Dĩ An', 'Tân Uyên', 'Bến Cát', 'Bàu Bàng'];
 const LOAI = { tin: 'Tin Zalo, SMS', goi: 'Câu nói khi gọi', email: 'Email', thu: 'Thư giấy' };
 const ZALO_NGAY = 30;
-let D = [], L = [], M = [], H = {}, uid = null, cur = null, loc = { dv: '', kv: '', tt: '', q: '' }, n = 40, phien = null, tm;
+const BUOC = { '': 'Bất kỳ lúc nào', dau: 'Lần đầu', khong_nghe: 'Khách không nghe máy', nhac: 'Hỏi lại', chot: 'Sau khi chốt' };
+let D = [], L = [], M = [], H = {}, KH = [], V = [], YC = [], viecNay = false, uid = null, cur = null, loc = { dv: '', kv: '', tt: '', q: '' }, n = 40, phien = null, tm;
 
 const toast = m => { const t = $('toast'); t.textContent = m; try { t.hidePopover(); t.showPopover() } catch (e) {} clearTimeout(tm); tm = setTimeout(() => { try { t.hidePopover() } catch (e) {} }, 2600) };
 const mob = p => /^0[35789]\d{8}$/.test(p), norm = p => p.replace(/\D/g, '').replace(/^84(?=\d{9,10}$)/, '0');
@@ -25,6 +26,8 @@ const coDC = r => r.dia_chi && !/^(Không ghi|Chi nhánh)/.test(r.dia_chi);
 const web = r => { const w = r.website.replace(/^https?:\/\//, ''); return /^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(w) ? w : '' };
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); return true } catch (e) { toast('Máy chặn copy. Hãy giữ vào chữ để copy.'); return false } };
 const dong = r => r.trang_thai === 'Đừng liên hệ';
+const fb = r => (r.website.match(/facebook\.com\/(?!people\/|profile\.php)([\w.-]+)/i) || [])[1] || '';
+const mauCho = (loai, r) => { const A = M.filter(m => m.loai === loai && (!m.nhom || sv(r).includes(m.nhom))); return [...A.filter(m => m.nhom), ...A.filter(m => !m.nhom)] };
 const mauTT = t => ['Quan tâm', 'Đã chốt'].includes(t) ? 'q' : ['Không phù hợp', 'Đừng liên hệ'].includes(t) ? 'x' : '';
 const dien = (s, r) => { const m = { khach: r.ten.replace(/\s*\(.*\)$/, ''), nguoi: r.nguoi_lien_he || 'anh/chị', dich_vu: sv(r).join(', ').toLowerCase(), khu_vuc: r.khu_vuc === 'Chưa rõ' ? 'khu vực mình' : r.khu_vuc, toi: H.ten, cong_ty: H.cong_ty, cung_cap: H.cung_cap, sdt_toi: H.sdt }; return s.replace(/\{(\w+)\}/g, (a, k) => k in m ? (m[k] || `[${{ toi: 'tên của bạn', cong_ty: 'tên công ty bạn', cung_cap: 'dịch vụ của bạn', sdt_toi: 'số của bạn' }[k] || k}]`) : a) };
 const save = async (r, v) => { v.updated_at = new Date().toISOString(); const { data, error } = await sb.from(T).update(v).eq('id', r.id).select(); if (error || !data?.length) { toast('Chưa lưu được. Kiểm tra mạng rồi thử lại.'); return false } Object.assign(r, data[0]); return true };
@@ -47,22 +50,50 @@ const veDS = () => { const R = locDS(); $('dem').textContent = `${R.length} khá
 const veNay = () => {
   const x = demHN(), g = H.muc_tieu || 20, d = den(), h = new Date().getHours(), moi = D.filter(r => r.trang_thai === 'Chưa liên hệ' && r.sdt.length), zl = demHN('zalo');
   $('v-nay').innerHTML = `${!H.cong_ty || !H.cung_cap ? `<div class="note"><b>Làm một lần trước khi bắt đầu:</b> nhập tên công ty và dịch vụ của bạn để app tự điền vào tin nhắn, email và thư.<button class="p w" data-hs style="margin-top:10px">Nhập thông tin của tôi</button></div>` : ''}
+${veViec()}
 <div class="go"><span class="m">Đã tiếp cận hôm nay</span><div class="big">${x} / ${g}</div><div class="pg"><i style="width:${Math.min(100, x / g * 100)}%"></i></div>
 <div class="r"><select id="p-dv" aria-label="Dịch vụ cần tiếp cận"><option value="">Mọi dịch vụ</option>${demDV().map(([a]) => `<option${loc.dv === a ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select><select id="p-kv" aria-label="Khu vực cần tiếp cận"><option value="">Mọi khu vực</option>${dsKV().map(a => `<option${loc.kv === a ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
-<button class="p w" data-bd style="margin-top:10px">Bắt đầu, lần lượt từng khách</button><small style="margin-top:8px">Còn ${moi.length} khách chưa liên hệ. App đưa từng người, xong tự chuyển người tiếp theo.</small></div>
+<button class="w" data-bd style="margin-top:10px">Tự chọn, lần lượt từng khách</button><small style="margin-top:8px">Còn ${moi.length} khách chưa liên hệ. App đưa từng người, xong tự chuyển người tiếp theo.</small></div>
 ${h < 8 || h >= 17 ? '<div class="note">Ngoài giờ 8h đến 17h: không gọi điện quảng cáo. Lúc này nên soạn email, thư hoặc xem lại khách đã hẹn.</div>' : ''}
 ${zl >= ZALO_NGAY ? `<div class="note">Hôm nay đã mở Zalo ${zl} lượt. Nên dừng Zalo, chuyển sang gọi hoặc email để tránh bị Zalo khóa tạm.</div>` : ''}
-<h2>Cần chăm lại (${d.length})</h2>${d.slice(0, 30).map(dongKhach).join('') || '<p class="m">Chưa có khách nào đến hẹn. Sau mỗi lần liên hệ, app tự đặt ngày nhắc lại ở đây.</p>'}`;
+<h2>Cần chăm lại (${d.length})</h2>${d.slice(0, 30).map(dongKhach).join('') || '<p class="m">Chưa có khách nào đến hẹn. Sau mỗi lần liên hệ, app tự đặt ngày nhắc lại ở đây.</p>'}
+<h2>Giao việc cho Claude</h2><p class="m">Ghi yêu cầu, Claude đọc và làm vào sáng hôm sau. Ví dụ: tìm 20 trường mầm non tư thục ở Dĩ An, thêm vào nhóm Khách đặt quà Tết.</p><label>Yêu cầu<textarea id="yc" rows="3" maxlength="2000"></textarea></label><button class="w" data-yc style="margin-top:8px">Gửi yêu cầu</button>
+${YC.map(y => `<p class="hs" style="margin-top:12px"><b>${{ cho: 'Đang chờ', xong: 'Đã làm', khong_lam_duoc: 'Chưa làm được' }[y.trang_thai]}</b> ${luc(y.created_at)}<br>${esc(y.noi_dung)}${y.ket_qua ? `<br><span class="m">${esc(y.ket_qua)}</span>` : ''}</p>`).join('')}`;
 };
-const batDau = () => { const dv = $('p-dv').value, kv = $('p-kv').value, hop = r => (!dv || sv(r).includes(dv)) && (!kv || r.khu_vuc === kv); const A = [...den().filter(hop), ...D.filter(r => r.trang_thai === 'Chưa liên hệ' && !r.lan_cuoi && r.sdt.length && hop(r))]; phien = [...new Set(A)].map(r => r.id); if (!phien.length) { phien = null; return toast('Không còn khách nào cần liên hệ với lựa chọn này.') } tiep() };
-const tiep = () => { while (phien?.length) { const id = phien.shift(), r = D.find(x => x.id === id); if (r && !dong(r)) return moCT(r) } phien = null; $('ct').close(); toast('Đã hết danh sách. Làm tốt lắm!'); ve() };
+const veViec = () => {
+  const x = V.filter(v => v.trang_thai === 'xong').length, c = V.filter(v => v.trang_thai === 'cho').length, t = x + c;
+  if (!t) return `<div class="go"><b>Kế hoạch hôm nay</b><p class="m">${new Date().getDay() === 0 ? 'Chủ nhật nghỉ, app không giao khách.' : 'Chưa có khách nào được giao. Bấm Sửa kế hoạch để đặt số khách mỗi ngày.'}</p><button class="w" data-kh>Sửa kế hoạch mỗi ngày</button></div>`;
+  const N = {}; V.filter(v => v.trang_thai !== 'bo').forEach(v => { const k = v.nhom + ' · ' + KENH[v.kenh]; N[k] = N[k] || [0, 0]; N[k][1]++; if (v.trang_thai === 'xong') N[k][0]++ });
+  return `<div class="go"><span class="m">Kế hoạch hôm nay</span><div class="big">${x} / ${t} khách</div><div class="pg"><i style="width:${x / t * 100}%"></i></div>${Object.entries(N).map(([k, [a, b]]) => `<div class="m" style="display:flex;justify-content:space-between;gap:12px"><span>${esc(k)}</span><b>${a}/${b}</b></div>`).join('')}
+${c ? `<button class="p w" data-gv style="margin-top:12px">${x ? 'Làm tiếp' : 'Bắt đầu'}, còn ${c} khách</button>` : '<p style="margin:12px 0 0"><b>Xong kế hoạch hôm nay.</b></p>'}<button class="w" data-kh style="margin-top:8px">Sửa kế hoạch mỗi ngày</button></div>`;
+};
+const taiViec = async () => { await sb.rpc('lht_tao_viec'); const { data } = await sb.from('lht_viec').select('*').eq('ngay', ngay()).order('id'); V = data || [] };
+const lamViec = () => { phien = V.filter(v => v.trang_thai === 'cho').map(v => v.khach_id); viecNay = true; tiep() };
+const boViec = async r => { const v = V.find(x => x.khach_id === r.id && x.trang_thai === 'cho'); if (v) { const { error } = await sb.from('lht_viec').update({ trang_thai: 'bo' }).eq('id', v.id).select(); if (!error) v.trang_thai = 'bo' } };
+const moKH = () => {
+  const N = [...new Set([...demDV().map(x => x[0]), ...KH.map(k => k.nhom)])], d = $('sua');
+  d.innerHTML = `<form class="d"><div class="top"><h2 tabindex="-1" autofocus style="outline:0">Kế hoạch mỗi ngày</h2><button type="button" data-dong>Đóng</button></div><p class="m" style="margin:0">Mỗi sáng từ thứ Hai đến thứ Bảy, app chọn khách đến hẹn trước, rồi tới khách mới. Đặt 0 để tắt nhóm.</p>${N.map((x, i) => { const k = KH.find(y => y.nhom === x) || { kenh: 'zalo', so_luong: 0 }; return `<div><b>${esc(x)}</b><div class="r" style="margin-top:4px"><select id="kk-${i}" aria-label="Kênh cho ${esc(x)}">${['zalo', 'goi', 'email'].map(a => `<option value="${a}"${a === k.kenh ? ' selected' : ''}>${KENH[a]}</option>`).join('')}</select><input id="ks-${i}" type="number" inputmode="numeric" min="0" max="30" value="${k.so_luong}" aria-label="Số khách mỗi ngày của ${esc(x)}"></div></div>` }).join('')}<p class="err" role="alert"></p><button class="p">Lưu kế hoạch</button></form>`;
+  d.onclick = e => { if (e.target.closest('[data-dong]')) d.close() };
+  d.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const R = N.map((x, i) => ({ nhom: x, kenh: $('kk-' + i).value, so_luong: Math.min(30, Math.max(0, Math.round(+$('ks-' + i).value || 0))), updated_at: new Date().toISOString() })), er = d.querySelector('.err');
+    if (R.filter(x => x.kenh === 'zalo').reduce((a, x) => a + x.so_luong, 0) > ZALO_NGAY) return er.textContent = `Tổng Zalo tối đa ${ZALO_NGAY} khách mỗi ngày để tránh bị khóa tài khoản. Hãy chuyển bớt sang gọi hoặc email.`;
+    const { data, error } = await sb.from('lht_ke_hoach').upsert(R).select(); if (error) return er.textContent = 'Chưa lưu được, thử lại nhé.'; KH = data;
+    const doi = V.filter(v => v.trang_thai === 'cho' && !KH.some(k => k.nhom === v.nhom && k.kenh === v.kenh && V.filter(y => y.nhom === v.nhom && y.trang_thai !== 'bo').length <= k.so_luong)).map(v => v.id);
+    if (doi.length) await sb.from('lht_viec').delete().in('id', doi); await taiViec(); d.close(); veNay(); toast('Đã lưu kế hoạch');
+  };
+  d.showModal(); d.scrollTop = 0;
+};
+const batDau = () => { viecNay = false; const dv = $('p-dv').value, kv = $('p-kv').value, hop = r => (!dv || sv(r).includes(dv)) && (!kv || r.khu_vuc === kv); const A = [...den().filter(hop), ...D.filter(r => r.trang_thai === 'Chưa liên hệ' && !r.lan_cuoi && r.sdt.length && hop(r))]; phien = [...new Set(A)].map(r => r.id); if (!phien.length) { phien = null; return toast('Không còn khách nào cần liên hệ với lựa chọn này.') } tiep() };
+const tiep = () => { while (phien?.length) { const id = phien.shift(), r = D.find(x => x.id === id); if (!r || dong(r)) continue; if (!viecNay) return moCT(r);
+    const v = V.find(x => x.khach_id === id && x.trang_thai === 'cho'); if (!v) continue; const p = r.sdt.find(mob); $('ct').close(); cur = r;
+    if (v.kenh === 'email' ? r.email : v.kenh === 'zalo' && p && demHN('zalo') < ZALO_NGAY) return moSo(r, v.kenh, p, v); return moCT(r) } phien = null; $('ct').close(); toast('Đã hết danh sách hôm nay.'); ve() };
 
 // ---- chi tiết ----
 const moCT = async r => {
-  cur = r; const w = web(r), g = M.filter(m => m.loai === 'goi'), k = dong(r);
+  cur = r; const w = web(r), g = mauCho('goi', r), k = dong(r);
   $('ct').innerHTML = `<div class="d"><div class="top"><div><h2>${esc(r.ten)}</h2><small>${esc([sv(r).join(', '), dc(r) || r.dia_chi].join(' · '))}</small>${r.nguoi_lien_he ? `<small>Người liên hệ: <b>${esc(r.nguoi_lien_he)}</b></small>` : ''}</div><button data-dong>Đóng</button></div>
 ${r.sdt.length > 1 ? `<label>Số dùng để liên hệ<select id="so-dt">${r.sdt.map(p => `<option value="${esc(p)}">${dep(esc(p))}${mob(p) ? '' : ' (số bàn, tổng đài)'}</option>`).join('')}</select></label>` : r.sdt[0] ? `<b style="font-size:20px">${dep(esc(r.sdt[0]))}</b>` : '<div class="note">Chưa có số điện thoại. Bấm Sửa để thêm.</div>'}
-${k ? '<div class="note">Khách đã yêu cầu dừng. App khóa các nút liên hệ. Muốn mở lại, đổi trạng thái bên dưới.</div>' : `<div class="act"><button class="g" data-k="goi">${ic('goi')}Gọi</button><button class="b" data-k="zalo">${ic('zalo')}Zalo</button><button data-k="sms">${ic('sms')}SMS</button><button data-k="email">${ic('email')}Email</button><button data-k="thu">${ic('thu')}Gửi thư</button><button data-k="gap">${ic('gap')}Chỉ đường</button></div>`}
+${k ? '<div class="note">Khách đã yêu cầu dừng. App khóa các nút liên hệ. Muốn mở lại, đổi trạng thái bên dưới.</div>' : `<div class="act"><button class="g" data-k="goi">${ic('goi')}Gọi</button><button class="b" data-k="zalo">${ic('zalo')}Zalo</button><button data-k="sms">${ic('sms')}SMS</button><button data-k="email">${ic('email')}Email</button><button data-k="thu">${ic('thu')}Gửi thư</button><button data-k="gap">${ic('gap')}Chỉ đường</button>${fb(r) ? `<button data-k="mess">${ic('sms')}Messenger</button>` : ''}</div>`}
 ${phien ? `<button class="w" data-tiep>Bỏ qua, khách tiếp theo (còn ${phien.length})</button>` : ''}
 ${g.length && !k ? `<details><summary style="min-height:44px;font-weight:600;cursor:pointer">Câu nói gợi ý khi gọi</summary>${g.map(m => `<p><b>${esc(m.ten)}</b><br>${esc(dien(m.noi_dung, r)).replace(/\n/g, '<br>')}</p>`).join('')}</details>` : ''}
 ${r.ghi_chu ? `<p style="margin:0"><b>Ghi chú:</b> ${esc(r.ghi_chu)}</p>` : ''}
@@ -93,22 +124,24 @@ const lam = (r, k) => {
   if (k === 'zalo' && demHN('zalo') >= ZALO_NGAY && !confirm(`Hôm nay đã mở Zalo ${demHN('zalo')} lượt. Làm tiếp dễ bị Zalo khóa tạm. Vẫn mở?`)) return;
   moSo(r, k, p);
 };
-const moSo = (r, k, p) => {
-  const lo = k === 'email' ? 'email' : k === 'thu' ? 'thu' : 'tin', A = M.filter(m => m.loai === lo), d = $('so');
+const moSo = (r, k, p, v) => {
+  const lo = k === 'email' ? 'email' : k === 'thu' ? 'thu' : 'tin', A = mauCho(lo, r), d = $('so');
   if (k === 'thu' && !coDC(r)) return toast('Khách này chưa có địa chỉ cụ thể. Bấm Sửa để thêm.');
-  let i = lo === 'tin' && r.so_lan > 0 ? (r.trang_thai === 'Đã chốt' ? 3 : ['Quan tâm', 'Đang trao đổi'].includes(r.trang_thai) ? 2 : 1) : 0; if (i >= A.length) i = 0;
-  d.innerHTML = `<div class="d"><div class="top"><h2>${KENH[k]}: ${esc(r.ten)}</h2><button data-dong>Đóng</button></div>
-${k === 'email' ? `<label>Gửi tới<input id="s-em" type="email" inputmode="email" value="${esc(r.email)}" placeholder="Nhập email của khách"></label>` : k === 'thu' ? `<p style="margin:0"><b>Người nhận:</b> ${esc(r.nguoi_lien_he || r.ten)}, ${esc(dc(r))}</p>` : `<b>${dep(p)}</b>`}
+  const bc = !r.so_lan ? 'dau' : r.trang_thai === 'Đã chốt' ? 'chot' : L.find(x => x.khach_id === r.id && x.kenh !== 'ghi_chu')?.ket_qua === 'Không nghe máy' ? 'khong_nghe' : 'nhac';
+  v = v || V.find(x => x.khach_id === r.id && x.kenh === k && x.trang_thai === 'cho'); if (v?.noi_dung) A.unshift({ ten: 'Claude soạn riêng', noi_dung: v.noi_dung, tieu_de: v.tieu_de, buoc: bc });
+  const i = Math.max(0, A.findIndex(m => m.buoc === bc));
+  d.innerHTML = `<div class="d"><div class="top"><h2 tabindex="-1" autofocus style="outline:0">${KENH[k]}: ${esc(r.ten)}</h2><button data-dong>Đóng</button></div>
+${k === 'email' ? `<label>Gửi tới<input id="s-em" type="email" inputmode="email" value="${esc(r.email)}" placeholder="Nhập email của khách"></label>` : k === 'thu' ? `<p style="margin:0"><b>Người nhận:</b> ${esc(r.nguoi_lien_he || r.ten)}, ${esc(dc(r))}</p>` : `<b>${k === 'mess' ? esc(fb(r)) : dep(p)}</b><small>${esc([sv(r).join(', '), r.khu_vuc, r.ghi_chu].filter(Boolean).join(' · '))}</small>`}
 ${A.length ? `<div class="sc" style="margin-block:-6px">${A.map((m, j) => `<button data-m="${j}" aria-pressed="${i === j}">${esc(m.ten)}</button>`).join('')}</div>` : '<p class="m">Chưa có mẫu. Vào mục Mẫu câu để tạo.</p>'}
 ${k === 'email' ? '<label>Tiêu đề<input id="s-td"></label>' : ''}<label>Nội dung, sửa thoải mái<textarea id="s-nd" rows="${k === 'zalo' || k === 'sms' ? 7 : 11}"></textarea></label>
 ${!H.cong_ty || !H.cung_cap ? '<div class="note">Chỗ trong ngoặc vuông là thông tin của bạn chưa nhập. Vào mục Kết quả để nhập một lần.</div>' : ''}
-${{ zalo: '<button class="b w" data-gui>Copy tin và mở Zalo</button><small>Zalo mở ra, bạn giữ vào ô nhập rồi bấm Dán.</small><button data-mo>Chỉ mở Zalo, không copy tin</button>', sms: '<button class="p w" data-gui>Mở tin nhắn SMS</button><small>Nội dung đã điền sẵn, bạn chỉ bấm gửi.</small>', email: '<button class="p w" data-gui>Mở ứng dụng email</button><small>Người nhận, tiêu đề, nội dung đã điền sẵn.</small>', thu: '<button class="p w" data-gui>In thư và nhãn phong bì</button><div class="r"><button data-nn>Copy người nhận</button><button data-cs>Chia sẻ nội dung</button></div><small>Chưa có máy in: chia sẻ nội dung cho tiệm in, hoặc copy người nhận để tạo đơn trên app bưu điện.</small>' }[k]}</div>`;
+${{ zalo: '<button class="b w" data-gui>Copy tin và mở Zalo</button><small>Zalo mở ra, bạn giữ vào ô nhập rồi bấm Dán.</small><button data-mo>Chỉ mở Zalo, không copy tin</button>', mess: '<button class="b w" data-gui>Copy tin và mở Messenger</button><small>Messenger mở ra, bạn giữ vào ô nhập rồi bấm Dán.</small>', sms: '<button class="p w" data-gui>Mở tin nhắn SMS</button><small>Nội dung đã điền sẵn, bạn chỉ bấm gửi.</small>', email: '<button class="p w" data-gui>Mở ứng dụng email</button><small>Người nhận, tiêu đề, nội dung đã điền sẵn.</small>', thu: '<button class="p w" data-gui>In thư và nhãn phong bì</button><div class="r"><button data-nn>Copy người nhận</button><button data-cs>Chia sẻ nội dung</button></div><small>Chưa có máy in: chia sẻ nội dung cho tiệm in, hoặc copy người nhận để tạo đơn trên app bưu điện.</small>' }[k]}${phien && viecNay ? `<button data-boqua>Bỏ qua khách này (còn ${phien.length})</button>` : ''}</div>`;
   const nap = j => { const m = A[j]; if (!m) return; $('s-nd').value = dien(m.noi_dung, r); if ($('s-td')) $('s-td').value = dien(m.tieu_de, r); d.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === j)); tdThu = m.tieu_de };
   let tdThu = ''; nap(i);
   const xong = () => { d.close(); setTimeout(() => moKQ(r, k, p || ''), 500) };
   d.onclick = async e => {
     const b = e.target.closest('button'); if (!b) return; const nd = $('s-nd').value;
-    if ('dong' in b.dataset) return d.close(); if (b.dataset.m) return nap(+b.dataset.m);
+    if ('dong' in b.dataset) { if (viecNay) { phien = null; veNay() } return d.close() } if ('boqua' in b.dataset) { d.close(); await boViec(r); return tiep() } if (b.dataset.m) return nap(+b.dataset.m);
     const nn = [r.nguoi_lien_he, r.ten, r.sdt[0], dc(r)].filter(Boolean).join('\n');
     if ('nn' in b.dataset) return copy(nn, 'Đã copy người nhận');
     if ('cs' in b.dataset) { if (navigator.share) { try { await navigator.share({ text: nd + '\n\nNgười nhận:\n' + nn }) } catch (x) { return } } else await copy(nd + '\n\nNgười nhận:\n' + nn, 'Đã copy nội dung và người nhận'); return xong() }
@@ -116,6 +149,7 @@ ${{ zalo: '<button class="b w" data-gui>Copy tin và mở Zalo</button><small>Za
     if (!('gui' in b.dataset)) return;
     if (/\[(tên|dịch vụ|số)[^\]]*của bạn\]|\[tên công ty bạn\]/.test(nd) && !confirm('Nội dung còn chỗ trong ngoặc vuông chưa điền. Vẫn gửi?')) return;
     if (k === 'zalo') { const c = navigator.clipboard?.writeText(nd).then(() => toast('Đã copy tin. Sang Zalo bấm Dán.')).catch(() => toast('Máy chặn copy. Hãy tự copy nội dung.')); window.open('https://zalo.me/' + p, '_blank'); await c }
+    if (k === 'mess') { const c = navigator.clipboard?.writeText(nd).then(() => toast('Đã copy tin. Sang Messenger bấm Dán.')).catch(() => toast('Máy chặn copy. Hãy tự copy nội dung.')); window.open('https://m.me/' + fb(r), '_blank'); await c }
     if (k === 'sms') { const h = new Date().getHours(); if ((h < 7 || h >= 22) && !confirm('Ngoài giờ nhắn tin quảng cáo cho phép (7h đến 22h). Vẫn nhắn?')) return; location.href = `sms:${p}?&body=${encodeURIComponent(nd)}` }
     if (k === 'email') { const em = $('s-em').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return toast('Nhập email của khách trước nhé.'); location.href = `mailto:${encodeURIComponent(em).replace('%40', '@')}?subject=${encodeURIComponent($('s-td').value)}&body=${encodeURIComponent(nd.replace(/\n/g, '\r\n'))}`; if (em !== r.email) await save(r, { email: em }) }
     if (k === 'thu') { $('in').innerHTML = `<p style="text-align:right">Ngày ${new Date().getDate()} tháng ${new Date().getMonth() + 1} năm ${new Date().getFullYear()}</p><h2 style="text-align:center;text-transform:uppercase">${esc(dien(tdThu, r))}</h2><pre>${esc(nd)}</pre><p style="margin-top:14mm;text-align:right"><b>${esc(H.ten)}</b><br>${esc(H.cong_ty)}</p><div class="nh"><p>Người gửi: ${esc([H.ten, H.cong_ty, H.sdt, H.dia_chi].filter(Boolean).join(', '))}</p><p><b>Người nhận:</b><br><pre>${esc(nn)}</pre></p></div>`; window.print() }
@@ -128,17 +162,17 @@ ${{ zalo: '<button class="b w" data-gui>Copy tin và mở Zalo</button><small>Za
 const KQ = {
   goi: [['Nghe máy, có quan tâm', 'Quan tâm', 2], ['Nghe máy, đang bận', null, 1], ['Không nghe máy', null, 2], ['Đang dùng bên khác', 'Đang trao đổi', 30], ['Không có nhu cầu', 'Không phù hợp', 0], ['Yêu cầu đừng gọi nữa', 'Đừng liên hệ', 0], ['Sai số, số không dùng', null, 0, 1]],
   zalo: [['Đã nhắn, đã gửi kết bạn', 'Đã kết bạn', 3], ['Khách trả lời, có quan tâm', 'Quan tâm', 2], ['Số không có Zalo', null, 1], ['Yêu cầu đừng nhắn nữa', 'Đừng liên hệ', 0]],
-  sms: [['Đã gửi', 'Đang trao đổi', 3]], email: [['Đã gửi', 'Đang trao đổi', 4]], thu: [['Đã gửi, đã in', 'Đang trao đổi', 7]],
+  mess: [['Đã nhắn', 'Đang trao đổi', 3], ['Khách trả lời, có quan tâm', 'Quan tâm', 2], ['Không nhắn được', null, 1], ['Yêu cầu đừng nhắn nữa', 'Đừng liên hệ', 0]], sms: [['Đã gửi', 'Đang trao đổi', 3]], email: [['Đã gửi', 'Đang trao đổi', 4]], thu: [['Đã gửi, đã in', 'Đang trao đổi', 7]],
   gap: [['Đã gặp, có quan tâm', 'Quan tâm', 2], ['Đã gặp, cần suy nghĩ', 'Đang trao đổi', 7], ['Đã chốt', 'Đã chốt', 30], ['Chưa gặp được', null, 2]]
 };
 const moKQ = (r, k, p) => {
   const d = $('kq'); d.innerHTML = `<div class="d"><h2 tabindex="-1" autofocus style="outline:0">${KENH[k]} ${esc(r.ten)}: kết quả thế nào?</h2><label>Ghi thêm nếu cần<textarea id="k-gc" rows="2"></textarea></label><div class="kq">${KQ[k].map((x, i) => `<button data-i="${i}">${x[0]}${x[2] ? ` <span class="m">nhắc lại sau ${x[2]} ngày</span>` : ''}</button>`).join('')}</div><button data-huy>Chưa liên hệ, không ghi</button></div>`;
   let ban = false;
   d.onclick = async e => {
-    const b = e.target.closest('button'); if (!b || ban) return; if ('huy' in b.dataset) return d.close(); const x = KQ[k][b.dataset.i]; if (!x) return; ban = true;
+    const b = e.target.closest('button'); if (!b || ban) return; if ('huy' in b.dataset) { d.close(); if (viecNay && phien && !$('ct').open) { phien = null; veNay() } return } const x = KQ[k][b.dataset.i]; if (!x) return; ban = true;
     const { data, error } = await sb.from('lht_lien_he').insert({ khach_id: r.id, kenh: k, ket_qua: x[0], ghi_chu: $('k-gc').value.trim(), so: p }).select();
     if (error) { ban = false; return toast('Chưa lưu được. Kiểm tra mạng rồi bấm lại.') }
-    L.unshift(data[0]); const v = { hen_lai: x[2] ? ngay(x[2]) : null }; const giu = ['Đã chốt', 'Quan tâm'].includes(r.trang_thai) && ['Đang trao đổi', 'Đã kết bạn'].includes(x[1]);
+    L.unshift(data[0]); V.forEach(y => { if (y.khach_id === r.id && y.trang_thai === 'cho') y.trang_thai = 'xong' }); const v = { hen_lai: x[2] ? ngay(x[2]) : null }; const giu = ['Đã chốt', 'Quan tâm'].includes(r.trang_thai) && ['Đang trao đổi', 'Đã kết bạn'].includes(x[1]);
     if (x[1] && !giu) v.trang_thai = x[1]; else if (!x[1] && r.trang_thai === 'Chưa liên hệ' && !x[3]) v.trang_thai = 'Đang trao đổi';
     if (k === 'zalo' && p && !r.da_tim.includes(p)) v.da_tim = [...r.da_tim, p];
     if (x[3]) { v.ghi_chu = [r.ghi_chu, 'Số sai: ' + p].filter(Boolean).join('. '); v.sdt = r.sdt.filter(y => y !== p); if (v.sdt.length) v.hen_lai = ngay() }
@@ -186,12 +220,12 @@ const luuVcf = async R => {
 };
 
 // ---- mẫu câu ----
-const veMau = () => { $('v-mau').innerHTML = `<h2>Mẫu câu</h2><p class="m">App tự thay chữ trong ngoặc nhọn bằng tên khách, dịch vụ và thông tin của bạn.</p><button class="p w" data-mm>Tạo mẫu mới</button>${Object.entries(LOAI).map(([k, t]) => `<h2>${t}</h2>${M.filter(m => m.loai === k).map(m => `<div class="go" style="margin-top:8px"><h3>${esc(m.ten)}</h3><p class="m" style="white-space:pre-line">${esc(m.noi_dung)}</p><button data-ms="${m.id}">Sửa mẫu</button></div>`).join('') || '<p class="m">Chưa có mẫu.</p>'}`).join('')}` };
+const veMau = () => { $('v-mau').innerHTML = `<h2>Mẫu câu</h2><p class="m">App tự thay chữ trong ngoặc nhọn bằng tên khách, dịch vụ và thông tin của bạn.</p><button class="p w" data-mm>Tạo mẫu mới</button>${Object.entries(LOAI).map(([k, t]) => `<h2>${t}</h2>${M.filter(m => m.loai === k).map(m => `<div class="go" style="margin-top:8px"><h3>${esc(m.ten)}</h3><small>${esc(m.nhom || 'Mọi loại khách')} · ${BUOC[m.buoc]}</small><p class="m" style="white-space:pre-line">${esc(m.noi_dung)}</p><button data-ms="${m.id}">Sửa mẫu</button></div>`).join('') || '<p class="m">Chưa có mẫu.</p>'}`).join('')}` };
 const moMau = m => {
-  const d = $('sua'); d.innerHTML = `<form class="d"><div class="top"><h2>${m ? 'Sửa mẫu' : 'Tạo mẫu'}</h2><button type="button" data-dong>Đóng</button></div><label>Tên mẫu<input id="m-ten" required value="${esc(m?.ten)}"></label><label>Dùng cho<select id="m-loai">${Object.entries(LOAI).map(([k, t]) => `<option value="${k}"${m?.loai === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Tiêu đề (email, thư)<input id="m-td" value="${esc(m?.tieu_de)}"></label><label>Nội dung<textarea id="m-nd" rows="9" required>${esc(m?.noi_dung)}</textarea></label><b>Bấm để chèn</b><div class="r">${[['khach', 'Tên khách'], ['nguoi', 'Người liên hệ'], ['dich_vu', 'Dịch vụ của khách'], ['khu_vuc', 'Khu vực'], ['toi', 'Tên tôi'], ['cong_ty', 'Công ty tôi'], ['cung_cap', 'Tôi cung cấp'], ['sdt_toi', 'Số của tôi']].map(([a, b]) => `<button type="button" data-ch="{${a}}">${b}</button>`).join('')}</div><p class="err" role="alert"></p><button class="p">Lưu mẫu</button>${m ? '<button type="button" data-xm>Bỏ mẫu này</button>' : ''}</form>`;
+  const d = $('sua'); d.innerHTML = `<form class="d"><div class="top"><h2>${m ? 'Sửa mẫu' : 'Tạo mẫu'}</h2><button type="button" data-dong>Đóng</button></div><label>Tên mẫu<input id="m-ten" required value="${esc(m?.ten)}"></label><label>Dùng cho<select id="m-loai">${Object.entries(LOAI).map(([k, t]) => `<option value="${k}"${m?.loai === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Loại khách<select id="m-nhom"><option value="">Mọi loại khách</option>${[...new Set([...demDV().map(x => x[0]), ...(m?.nhom ? [m.nhom] : [])])].map(x => `<option${m?.nhom === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label><label>Dùng khi<select id="m-buoc">${Object.entries(BUOC).map(([k, t]) => `<option value="${k}"${(m?.buoc || '') === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Tiêu đề (email, thư)<input id="m-td" value="${esc(m?.tieu_de)}"></label><label>Nội dung<textarea id="m-nd" rows="9" required>${esc(m?.noi_dung)}</textarea></label><b>Bấm để chèn</b><div class="r">${[['khach', 'Tên khách'], ['nguoi', 'Người liên hệ'], ['dich_vu', 'Dịch vụ của khách'], ['khu_vuc', 'Khu vực'], ['toi', 'Tên tôi'], ['cong_ty', 'Công ty tôi'], ['cung_cap', 'Tôi cung cấp'], ['sdt_toi', 'Số của tôi']].map(([a, b]) => `<button type="button" data-ch="{${a}}">${b}</button>`).join('')}</div><p class="err" role="alert"></p><button class="p">Lưu mẫu</button>${m ? '<button type="button" data-xm>Bỏ mẫu này</button>' : ''}</form>`;
   const ghi = async v => { v.updated_at = new Date().toISOString(); const q = m ? sb.from('lht_mau_tin').update(v).eq('id', m.id) : sb.from('lht_mau_tin').insert(v); const { data, error } = await q.select(); if (error || !data?.length) { d.querySelector('.err').textContent = 'Chưa lưu được, thử lại nhé.'; return } if (v.archived_at) M = M.filter(x => x !== m); else if (m) Object.assign(m, data[0]); else M.push(data[0]); d.close(); veMau(); toast('Đã lưu') };
   d.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('dong' in b.dataset) d.close(); if (b.dataset.ch) { const t = $('m-nd'); t.setRangeText(b.dataset.ch, t.selectionStart, t.selectionEnd, 'end'); t.focus() } if ('xm' in b.dataset && confirm('Bỏ mẫu "' + m.ten + '"?')) ghi({ archived_at: new Date().toISOString() }) };
-  d.querySelector('form').onsubmit = e => { e.preventDefault(); ghi({ ten: $('m-ten').value.trim(), loai: $('m-loai').value, tieu_de: $('m-td').value.trim(), noi_dung: $('m-nd').value.trim() }) };
+  d.querySelector('form').onsubmit = e => { e.preventDefault(); ghi({ ten: $('m-ten').value.trim(), loai: $('m-loai').value, nhom: $('m-nhom').value, buoc: $('m-buoc').value, tieu_de: $('m-td').value.trim(), noi_dung: $('m-nd').value.trim() }) };
   d.showModal(); d.scrollTop = 0;
 };
 
@@ -199,9 +233,9 @@ const moMau = m => {
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), laApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone; let ip = null;
 const veToi = () => {
   const W = L.filter(x => x.kenh !== 'ghi_chu' && Date.now() - new Date(x.created_at) < 7 * 864e5), mx = Math.max(1, ...Object.keys(KENH).map(k => W.filter(x => x.kenh === k).length)), tm2 = Math.max(1, ...TT.map(t => D.filter(r => r.trang_thai === t).length)), o = (a, c, m) => `<div class="bx"><span>${a}</span><div class="pg"><i style="width:${c / m * 100}%"></i></div><b>${c}</b></div>`;
-  $('v-toi').innerHTML = `<h2>7 ngày qua: ${W.length} lượt tiếp cận</h2>${['goi', 'zalo', 'sms', 'email', 'thu', 'gap'].map(k => o(KENH[k], W.filter(x => x.kenh === k).length, mx)).join('')}
+  $('v-toi').innerHTML = `<h2>7 ngày qua: ${W.length} lượt tiếp cận</h2>${['goi', 'zalo', 'mess', 'sms', 'email', 'thu', 'gap'].map(k => o(KENH[k], W.filter(x => x.kenh === k).length, mx)).join('')}
 <h2>Khách theo trạng thái</h2>${TT.map(t => o(t, D.filter(r => r.trang_thai === t).length, tm2)).join('')}
-<h2 id="hs">Thông tin của tôi</h2><p class="m">App dùng để điền sẵn vào tin nhắn, email và thư.</p><form id="f-hs" style="display:grid;gap:12px">${[['ten', 'Tên của tôi'], ['cong_ty', 'Tên công ty'], ['cung_cap', 'Tôi cung cấp gì, ví dụ: cho thuê xe tải và vận chuyển hàng'], ['sdt', 'Số điện thoại của tôi'], ['email', 'Email của tôi'], ['dia_chi', 'Địa chỉ (in ở phần người gửi)']].map(([f, t]) => `<label>${t}<input id="h-${f}" value="${esc(H[f])}"></label>`).join('')}<label>Mục tiêu mỗi ngày (lượt)<input id="h-muc_tieu" type="number" inputmode="numeric" min="1" max="200" value="${H.muc_tieu || 20}"></label><button class="p">Lưu thông tin</button></form>
+<h2 id="hs">Thông tin của tôi</h2><p class="m">App dùng để điền sẵn vào tin nhắn, email và thư.</p><form id="f-hs" style="display:grid;gap:12px">${[['ten', 'Tên của tôi'], ['cong_ty', 'Tên công ty'], ['cung_cap', 'Tôi cung cấp gì, ví dụ: hộp quà Tết đặc sản miền Nam'], ['sdt', 'Số điện thoại của tôi'], ['email', 'Email của tôi'], ['dia_chi', 'Địa chỉ (in ở phần người gửi)']].map(([f, t]) => `<label>${t}<input id="h-${f}" value="${esc(H[f])}"></label>`).join('')}<label>Mục tiêu mỗi ngày (lượt)<input id="h-muc_tieu" type="number" inputmode="numeric" min="1" max="200" value="${H.muc_tieu || 20}"></label><button class="p">Lưu thông tin</button></form>
 <h2>Ứng dụng</h2><div class="r">${laApp ? '' : '<button data-cai>Cài app vào máy</button>'}<button data-ra>Đăng xuất</button></div><p class="m" id="hd" style="margin-top:10px"></p>
 <h2>Quy định cần nhớ</h2><p class="m">Gọi, nhắn quảng cáo cần khách đồng ý trước. Chỉ gọi từ 8h đến 17h, tối đa 1 cuộc mỗi số trong 24 giờ. SMS từ 7h đến 22h. Gọi, nhắn quảng cáo hàng loạt phải dùng tên định danh đã đăng ký, không dùng số thường. Khách từ chối thì dừng hẳn. App nhắc theo Nghị định 91/2020, nhưng không thay cho tư vấn pháp lý.</p>`;
   $('f-hs').onsubmit = async e => { e.preventDefault(); const v = { user_id: uid, muc_tieu: Math.min(200, Math.max(1, +$('h-muc_tieu').value || 20)), updated_at: new Date().toISOString() }; ['ten', 'cong_ty', 'cung_cap', 'sdt', 'email', 'dia_chi'].forEach(f => v[f] = $('h-' + f).value.trim()); const { data, error } = await sb.from('lht_ho_so').upsert(v).select(); if (error) return toast('Chưa lưu được, thử lại nhé.'); H = data[0]; toast('Đã lưu thông tin'); veNay() };
@@ -214,14 +248,15 @@ document.querySelector('nav').onclick = e => { const b = e.target.closest('butto
 document.querySelector('main').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.closest('.k'), s = b.dataset;
   if (k) { const r = D.find(x => x.id == k.dataset.id); phien = null; return s.k ? lam(r, s.k) : moCT(r) }
-  if ('hs' in s) { di('toi'); return $('h-ten').scrollIntoView({ block: 'center' }) } if ('bd' in s) return batDau();
+  if ('hs' in s) { di('toi'); return $('h-ten').scrollIntoView({ block: 'center' }) } if ('bd' in s) return batDau(); if ('gv' in s) return lamViec(); if ('kh' in s) return moKH();
+  if ('yc' in s) { const t = $('yc').value.trim(); if (!t) return toast('Bạn chưa ghi yêu cầu.'); const { data, error } = await sb.from('lht_yeu_cau').insert({ noi_dung: t }).select(); if (error) return toast('Chưa gửi được, thử lại nhé.'); YC.unshift(data[0]); veNay(); return toast('Đã ghi nhận. Claude làm vào sáng mai.') }
   if ('dv' in s) { loc.dv = s.dv; n = 40; veLoc(); return veDS() } if ('mm' in s) return moMau(null); if (s.ms) return moMau(M.find(m => m.id == s.ms));
   if ('ra' in s) { await sb.auth.signOut({ scope: 'local' }); return location.reload() }
   if ('cai' in s) { if (ip) { ip.prompt(); await ip.userChoice; ip = null; return } $('hd').textContent = /Zalo|FBAN|FBAV/.test(navigator.userAgent) ? 'Bạn đang mở trong Zalo hoặc Facebook. Bấm dấu ba chấm, chọn mở bằng trình duyệt, rồi cài.' : ios ? 'Trên iPhone: mở bằng Safari, bấm nút Chia sẻ, chọn Thêm vào MH chính, rồi bấm Thêm.' : 'Mở bằng Chrome, bấm dấu ba chấm ở góc trên, chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính.' }
 });
 $('ct').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || !cur) return; const s = b.dataset, r = cur;
-  if ('dong' in s) { phien = null; $('ct').close(); return ve() } if (s.k) return lam(r, s.k); if ('tiep' in s) return tiep(); if ('sua' in s) return moSua(r); if ('vcf' in s) return luuVcf([r]); if ('web' in s) return window.open('https://' + web(r), '_blank', 'noopener');
+  if ('dong' in s) { phien = null; $('ct').close(); return ve() } if (s.k) return lam(r, s.k); if ('tiep' in s) { if (viecNay) await boViec(r); return tiep() } if ('sua' in s) return moSua(r); if ('vcf' in s) return luuVcf([r]); if ('web' in s) return window.open('https://' + web(r), '_blank', 'noopener');
   if (s.tt) { const v = { trang_thai: s.tt }; if (s.tt === 'Đừng liên hệ' || s.tt === 'Không phù hợp') v.hen_lai = null; if (await save(r, v)) { ve(); moCT(r); toast('Đã đổi trạng thái') } }
   if (s.hen) { if (await save(r, { hen_lai: s.hen === 'x' ? null : ngay(+s.hen) })) { ve(); moCT(r); toast(r.hen_lai ? 'Sẽ nhắc ngày ' + vn(r.hen_lai) : 'Đã bỏ nhắc') } }
   if ('gn' in s) { const t = $('gn').value.trim(); if (!t) return toast('Bạn chưa ghi gì.'); const { data, error } = await sb.from('lht_lien_he').insert({ khach_id: r.id, kenh: 'ghi_chu', ghi_chu: t }).select(); if (error) return toast('Chưa lưu được, thử lại nhé.'); L.unshift(data[0]); moCT(r); toast('Đã lưu ghi chú') }
@@ -238,12 +273,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 // ---- đăng nhập, tải dữ liệu ----
 const tai = async () => {
   const all = []; for (let i = 0; ; i += 1000) { const { data, error } = await sb.from(T).select('*').is('archived_at', null).order('id').range(i, i + 999); if (error) { $('cho').textContent = 'Không tải được dữ liệu. Kiểm tra mạng rồi mở lại app.'; return } all.push(...data); if (data.length < 1000) break }
-  const [a, b, c] = await Promise.all([sb.from('lht_lien_he').select('*').gte('created_at', new Date(Date.now() - 8 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(1000), sb.from('lht_mau_tin').select('*').is('archived_at', null).order('id'), sb.from('lht_ho_so').select('*').eq('user_id', uid)]);
-  D = all; L = a.data || []; M = b.data || []; H = c.data?.[0] || { ten: 'Lê Hoài Thanh', sdt: '0399 831 228', cong_ty: '', cung_cap: '', email: '', dia_chi: '', muc_tieu: 20 };
+  const [a, b, c, e, f] = await Promise.all([sb.from('lht_lien_he').select('*').gte('created_at', new Date(Date.now() - 8 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(1000), sb.from('lht_mau_tin').select('*').is('archived_at', null).order('id'), sb.from('lht_ho_so').select('*').eq('user_id', uid), sb.from('lht_ke_hoach').select('*'), sb.from('lht_yeu_cau').select('*').order('created_at', { ascending: false }).limit(5), taiViec()]);
+  D = all; KH = e.data || []; YC = f.data || []; L = a.data || []; M = b.data || []; H = c.data?.[0] || { ten: 'Lê Hoài Thanh', sdt: '0399 831 228', cong_ty: '', cung_cap: '', email: '', dia_chi: '', muc_tieu: 20 };
   if (!D.length) { $('cho').textContent = 'Không có dữ liệu. Tài khoản này có thể chưa được cấp quyền quản trị, quản lý hoặc kinh doanh.'; return }
   $('cho').hidden = true; document.querySelector('nav').hidden = false; ve(); di('nay');
 };
 const vao = s => { $('login').hidden = !!s; $('cho').hidden = !s; if (s) { uid = s.user.id; tai() } };
 $('login').onsubmit = async e => { e.preventDefault(); $('le').textContent = ''; const g = $('em').value.trim(), email = g.includes('@') ? g : norm(g) + '@taixe.kimhoanggia.vn'; const { data, error } = await sb.auth.signInWithPassword({ email, password: $('pw').value }); if (error) { $('le').textContent = 'Sai tên đăng nhập hoặc mật khẩu.'; return } $('pw').value = ''; vao(data.session) };
 sb.auth.getSession().then(({ data }) => vao(data.session));
+let moLuc = ngay(); document.addEventListener('visibilitychange', () => { if (!document.hidden && uid && moLuc !== ngay()) { moLuc = ngay(); tai() } });
 }
