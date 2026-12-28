@@ -1,7 +1,7 @@
-2026-12-28T11:59:18.424Z
+2026-12-28T22:48:55.714Z
 VL1 bang=:14 ghiban=11 tran=0
 VL2 bang=:14 ghiban=12 tran=0
-PL bang=Premier League table:20 ghiban=11 tran=0
+PL bang=:20 ghiban=11 tran=0
 PD bang=:20 ghiban=11 tran=0
 SA bang=:20 ghiban=11 tran=0
 BL1 bang=:18 ghiban=11 tran=0
