@@ -58,7 +58,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}label>*{font-size:16px
 <p id="cho">Đang mở danh bạ...</p>
 <section id="v-nay" hidden></section>
 <section id="v-khach" hidden><div style="padding-top:14px"><input id="q" class="w" type="search" placeholder="Tìm tên, số, khu vực (gõ không dấu cũng được)" aria-label="Tìm khách"></div>
-<div class="sc" id="dv" role="group" aria-label="Loại dịch vụ"></div><div class="r"><select id="kv" aria-label="Khu vực"></select><select id="ttl" aria-label="Trạng thái"></select></div>
+<div class="sc" id="dv" role="group" aria-label="Loại dịch vụ"></div><select id="pl" class="w" style="margin-bottom:8px" aria-label="Phân loại nhỏ" hidden></select><div class="r"><select id="kv" aria-label="Khu vực"></select><select id="ttl" aria-label="Trạng thái"></select></div>
 <p class="m" id="dem" aria-live="polite" style="margin:10px 0"></p><div id="ds"></div><button class="w" id="xem" hidden>Xem thêm</button>
 <h2>Dùng cho danh sách đang lọc</h2><div class="r"><button id="vcf">Lưu vào danh bạ máy</button><button id="cps">Copy các số</button><button id="cpt">Copy tên + số</button></div></section>
 <section id="v-mau" hidden></section><section id="v-toi" hidden></section>
@@ -66,4 +66,4 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}label>*{font-size:16px
 <nav hidden><button data-v="nay"><svg><use href="#i-nay"/></svg>Hôm nay</button><button data-v="khach"><svg><use href="#i-khach"/></svg>Khách</button><button id="them"><svg><use href="#i-them"/></svg>Thêm</button><button data-v="mau"><svg><use href="#i-thu"/></svg>Mẫu câu</button><button data-v="toi"><svg><use href="#i-toi"/></svg>Kết quả</button></nav>
 <dialog id="ct" aria-label="Chi tiết khách"></dialog><dialog id="so" aria-label="Soạn nội dung"></dialog><dialog id="kq" aria-label="Kết quả liên hệ"></dialog><dialog id="sua" aria-label="Sửa thông tin"></dialog>
 <div id="toast" role="status" popover="manual"></div><div id="in"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=5"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=6"></script></body></html>
