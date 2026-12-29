@@ -1,21 +1,22 @@
 /* THANH TRỨNG GÀ & FOOD - MỌI THỨ CẦN ĐỔI NẰM Ở FILE NÀY
-   - Đổi giá: sửa số ở "gia" (đồng/quả). Trang tự tính lại giá mỗi cây.
+   - Đổi giá: sửa "gia" (đồng/quả). Trang tự tính lại giá mỗi cây, mỗi ký, mỗi tháng.
    - Đổi nguồn trứng: sửa khối "nguon". Chỉ ghi giấy tờ của đúng trại đang giao.
-   - Bán nhiều nguồn cùng lúc: thêm một khối { ... } nữa vào "nguon". */
+   - Nhiều nguồn cùng lúc: thêm một khối { ... } nữa vào "nguon". */
 window.TRUNG = {
   sdt: '0765875198',
-  giaoTu: 50,          // số cây tối thiểu để giao tận nơi
+  giaoTu: 50,          // số cây tối thiểu mỗi đợt để giao tận nơi
   quaMoiCay: 300,
-  gia: [
-    { co: 'L',    kg: '16,9–18,4', gia: 2100 },
-    { co: 'XL',   kg: '18,4–19,9', gia: 2200 },
-    { co: 'XXL',  kg: '19,9–20,8', gia: 2300 },
-    { co: 'XXXL', kg: '20,8–22',   gia: 2400 }
+  gia: [               // kg = trọng lượng cả cây, gồm vỉ giấy
+    { co: 'L',    kg: [16.9, 18.4], gia: 2100 },
+    { co: 'XL',   kg: [18.4, 19.9], gia: 2200 },
+    { co: 'XXL',  kg: [19.9, 20.8], gia: 2300 },
+    { co: 'XXXL', kg: [20.8, 22],   gia: 2400 }
   ],
   nguon: [
     {
       ten: 'Mebi Farm',
-      noi: 'Trang trại tại xã Sơn Mỹ, tỉnh Lâm Đồng. Sản phẩm: trứng gà nâu ORI3.',
+      noi: 'Trang trại tại xã Sơn Mỹ, tỉnh Lâm Đồng. Sản phẩm trứng gà nâu ORI3.',
+      sanLuong: 'Sản lượng ghi trên giấy chứng nhận chuỗi TP.HCM: 55.872.000 quả mỗi năm.',
       giayTo: [
         ['Chuỗi thực phẩm an toàn TP.HCM', 'Cấp 06/2026', 'Sở An toàn thực phẩm TP.HCM cấp, giá trị 3 năm.'],
         ['ISO 22000:2018', 'Đến 28/08/2028', 'Hệ thống quản lý an toàn thực phẩm.'],
