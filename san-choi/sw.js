@@ -1,5 +1,5 @@
 // Lưu khung app và phông chữ để chơi được khi mất mạng. Đổi số ở C mỗi lần cập nhật.
-const C='sanchoi-1',F=['./','app.webmanifest','icon-192.png'];
+const C='sanchoi-2',F=['./','app.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('sanchoi-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
