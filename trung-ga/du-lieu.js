@@ -6,10 +6,16 @@ window.TRUNG = {
   sdt: '0765875198',
   giaoTu: 50,          // số cây tối thiểu mỗi đợt để giao tận nơi
   quaMoiCay: 300,
+  baoGia: {            // mẫu báo giá xuất ra ảnh
+    nguoi: 'Lê Hoài Thanh',
+    hieuLuc: 3,        // số ngày giữ giá
+    vatCongTy: 0,      // bán cho công ty, hợp tác xã: không phải kê khai, tính nộp VAT (từ 01/01/2026)
+    vatKhac: 5         // bán cho hộ kinh doanh, cá nhân, đơn vị khác: 5%
+  },
   gia: [               // kg = trọng lượng cả cây, gồm vỉ giấy. gia: null = báo giá riêng. cho = cách gọi theo ký ngoài thị trường
-    { co: 'SO',   kg: [null, 14.5], gia: null, cho: '' },
-    { co: 'S',    kg: [14.5, 15.4], gia: null, cho: '15 ký' },
-    { co: 'M',    kg: [15.4, 16.9], gia: null, cho: '16 ký' },
+    { co: 'SO',   kg: [null, 14.5], gia: 1800, cho: '' },
+    { co: 'S',    kg: [14.5, 15.4], gia: 1900, cho: '15 ký' },
+    { co: 'M',    kg: [15.4, 16.9], gia: 2000, cho: '16 ký' },
     { co: 'L',    kg: [16.9, 18.4], gia: 2100, cho: '17, 18 ký' },
     { co: 'XL',   kg: [18.4, 19.9], gia: 2200, cho: '19 ký' },
     { co: 'XXL',  kg: [19.9, 20.8], gia: 2300, cho: '20 ký' },
