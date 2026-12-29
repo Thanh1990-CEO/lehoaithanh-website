@@ -1,5 +1,5 @@
 // Mở app từ máy trước, cập nhật ngầm sau. Không lưu dữ liệu khách hàng.
-const C='datakhach-9',F=['./','app.js?v=10','supabase.js','favicon.png','f-latin-400.woff2','f-latin-600.woff2','f-vietnamese-400.woff2','f-vietnamese-600.woff2'];
+const C='datakhach-10',F=['./','app.js?v=11','supabase.js','favicon.png','f-latin-400.woff2','f-latin-600.woff2','f-vietnamese-400.woff2','f-vietnamese-600.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('datakhach-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
