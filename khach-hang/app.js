@@ -10,7 +10,7 @@ const BD = ['Thủ Dầu Một', 'Thuận An', 'Dĩ An', 'Tân Uyên', 'Bến C�
 const LOAI = { tin: 'Tin Zalo, SMS', goi: 'Câu nói khi gọi', email: 'Email', thu: 'Thư giấy' };
 const ZALO_NGAY = 30;
 const BUOC = { '': 'Bất kỳ lúc nào', dau: 'Lần đầu', khong_nghe: 'Khách không nghe máy', nhac: 'Hỏi lại', chot: 'Sau khi chốt' };
-let D = [], L = [], M = [], H = {}, KH = [], V = [], YC = [], NV = [], NL = [], viecNay = false, uid = null, cur = null, loc = { dv: '', pl: '', kv: '', tt: '#moi', q: '' }, n = 40, phien = null, tm;
+let D = [], L = [], M = [], H = {}, KH = [], V = [], YC = [], NV = [], NL = [], WL = [], viecNay = false, uid = null, cur = null, loc = { dv: '', pl: '', kv: '', tt: '#moi', q: '' }, n = 40, phien = null, tm;
 
 const toast = m => { const t = $('toast'); t.textContent = m; try { t.hidePopover(); t.showPopover() } catch (e) {} clearTimeout(tm); tm = setTimeout(() => { try { t.hidePopover() } catch (e) {} }, 2600) };
 const mob = p => /^0[35789]\d{8}$/.test(p), norm = p => p.replace(/\D/g, '').replace(/^84(?=\d{9,10}$)/, '0');
@@ -59,12 +59,55 @@ const veLoc = () => {
 };
 const veDS = () => { const R = locDS(); $('dem').textContent = `${R.length} khách`; $('ds').innerHTML = R.slice(0, n).map(dongKhach).join('') || '<p>Không có khách nào khớp. Thử bỏ bớt bộ lọc.</p>'; $('xem').hidden = R.length <= n };
 
+// ---- giục chào khách ----
+const VAPID = 'BJwkjUre0aD3d2-z5MU_GQjm1kS-TlU6EuuZwI6ok04sR3wrAb3M5aTchz7zaDSFY7-nCAjtoknO1BgTPuvSozc';
+const cai = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, iph = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+const coPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let mayBat = false, hoan = 0;
+const dangKy = async () => { const g = await navigator.serviceWorker.ready; let s = await g.pushManager.getSubscription(); if (!s) { const p = VAPID.replace(/-/g, '+').replace(/_/g, '/') + '='; s = await g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(p), c => c.charCodeAt(0)) }) } const { error } = await sb.rpc('lht_push_luu', { p: s.toJSON() }); if (error) throw error; mayBat = true };
+const batNhac = async () => {
+  if (!coPush()) return toast(iph() && !cai() ? 'iPhone: mở bằng Safari, bấm Chia sẻ, chọn Thêm vào MH chính, rồi mở app từ màn hình chính và bật lại.' : 'Trình duyệt này không nhận được thông báo. Hãy mở bằng Chrome.');
+  const q = await Notification.requestPermission(); if (q !== 'granted') return toast('Máy đang chặn thông báo. Vào Cài đặt của máy, mục Thông báo, cho phép app này.');
+  try { await dangKy(); if (!H.user_id || !H.nhac_moi) await luuNhip({ nhac_moi: 30 }); await sb.rpc('lht_push_thu'); toast('Đã bật. Máy sẽ hiện một thông báo thử.') } catch (e) { toast('Chưa bật được, thử lại nhé.') } veNay();
+};
+const luuNhip = async v => { const { data, error } = await sb.from('lht_ho_so').upsert({ user_id: uid, ten: H.ten, ...v }).select(); if (error) { toast('Chưa lưu được, thử lại nhé.'); return false } H = data[0]; return true };
+const theNhac = () => {
+  const nghi = H.nghi_den && new Date(H.nghi_den) > new Date();
+  if (!mayBat) return `<div class="go" style="border:2px solid var(--red)"><b>Cho app gọi bạn dậy chào khách</b><p class="m" style="margin:4px 0 10px">Từ 8h đến 17h30, cứ 30 phút app gửi thông báo nếu còn khách chưa chào. Đang làm thì app không làm phiền.</p><button class="p w" data-bn>Bật thông báo giục</button></div>`;
+  return `<div class="go"><label>Giục tôi chào khách<select id="nhip">${[[15, 'Mỗi 15 phút'], [30, 'Mỗi 30 phút'], [60, 'Mỗi giờ'], [0, 'Không giục']].map(([a, b]) => `<option value="${a}"${(H.nhac_moi ?? 30) === a ? ' selected' : ''}>${b}</option>`).join('')}</select></label><button class="w" data-ng style="margin-top:8px">${nghi ? 'Hôm nay đang nghỉ. Bấm để giục lại' : 'Hôm nay nghỉ, đừng giục'}</button></div>`;
+};
+const veWeb = () => WL.length ? `<h2>Khách tự tìm đến, gọi trước (${WL.length})</h2>${WL.map(w => { const p = norm(w.phone || ''); return `<div class="nv tre" data-wl="${esc(w.id)}"><p><b>${esc(w.name)}</b><small>${dep(esc(p))} · ${luc(w.created_at)}</small></p><p class="m">${esc([w.listing_title, w.message].filter(Boolean).join('. '))}</p><div class="r"><button class="p" data-wg>Gọi</button>${mob(p) ? '<button class="b" data-wz>Zalo</button>' : ''}<button data-wx>Đã liên hệ, lưu khách</button></div></div>` }).join('')}` : '';
+const xuWeb = async (w, s) => {
+  const p = norm(w.phone || ''); if ('wg' in s) return location.href = 'tel:' + p; if ('wz' in s) return window.open('https://zalo.me/' + p, '_blank');
+  const cu = D.find(r => r.sdt.includes(p));
+  if (cu) { if (!dong(cu) && !await save(cu, { trang_thai: cu.trang_thai === 'Đã chốt' ? 'Đã chốt' : 'Quan tâm', hen_lai: ngay(1) })) return }
+  else { const { data, error } = await sb.from(T).insert({ ten: w.name, sdt: p ? [p] : [], nhom: w.collection === 'trung-ga' ? 'Suất ăn công nghiệp' : 'Xây Dựng Thương Hiệu - CN & DN', nguon: 'Khách để lại số trên web', ghi_chu: [w.listing_title, w.message].filter(Boolean).join('. '), trang_thai: 'Quan tâm', hen_lai: ngay(1), da_bam_at: new Date().toISOString() }).select(); if (error) return toast('Chưa lưu được, thử lại nhé.'); D.push(data[0]) }
+  await sb.from('web_leads').update({ status: 'added' }).eq('id', w.id).select('id'); WL = WL.filter(x => x !== w); ve(); toast('Đã lưu khách. Mai app nhắc hỏi lại.');
+};
+const viecTiep = () => { const h = new Date().getHours(), N = nhanhNay().filter(o => o.x < o.t && (o.kenh !== 'goi' || (h >= 8 && h < 17))); return N.find(o => o.gio === h) || N.find(o => o.gio != null && o.gio < h) || N[0] };
+const giuc = () => {
+  const h = new Date().getHours(), o = viecTiep(), dn = den(); if (new Date().getDay() === 0 || h < 8 || h >= 20 || Date.now() < hoan || document.querySelector('dialog[open]') || (H.nghi_den && new Date(H.nghi_den) > new Date()) || (!o && !dn.length)) return false;
+  const r = o ? D.find(x => x.id === V.find(v => v.nhom === o.nhom && v.trang_thai === 'cho')?.khach_id) : dn[0]; if (!r) return false; const tr = nhacMo().filter(v => tre(v) > 0).length;
+  const d = hop(o ? 'Chào khách tiếp theo ngay' : 'Đến lúc hỏi thăm khách cũ', `<div><h3 style="font-size:20px">${esc(r.ten)}</h3><small>${esc([loaiKH(r), r.khu_vuc].join(' · '))}</small></div><p style="margin:0">Hôm nay đã chào <b>${demHN()}</b> khách, còn <b>${o ? o.t - o.x : dn.length}</b> khách ${o ? 'nhánh ' + esc(o.nhanh) : 'đến hẹn'}.${tr ? ` Bạn cũng đang trễ ${tr} việc khác.` : ''}</p><button type="button" class="p" data-lam>Chào ngay</button><button type="button" data-hoan>Tôi bận, 15 phút nữa</button>`);
+  d.querySelector('.top [data-dong]').remove(); d.oncancel = e => { hoan = Date.now() + 9e5 };
+  d.onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); if ('lam' in b.dataset) { hoan = Date.now() + 3e5; lamNgay(o) } else { hoan = Date.now() + 9e5; toast('Được. 15 phút nữa app hỏi lại.') } }; return true;
+};
+const lamNgay = o => { if (o) return lamViec(o.nhom); phien = den().map(r => r.id); viecNay = false; if (phien.length) tiep(); else { phien = null; toast('Hôm nay không còn khách nào chờ.') } };
+const moLink = u => { const k = new URL(u, location.href).searchParams.get('lam'); if (!k) return false; history.replaceState(null, '', location.pathname); if (document.querySelector('dialog[open]')) return true; di('nay'); if (k === 'web' && WL.length) return true; lamNgay(k === 'hen' ? null : viecTiep()); return true };
+const kiemPush = async () => { try { if (coPush() && Notification.permission === 'granted') { const g = await navigator.serviceWorker.ready; if (await g.pushManager.getSubscription()) { await dangKy(); veNay() } } } catch (e) {} };
+setInterval(() => { if (!document.hidden && uid && D.length && !$('v-nay').hidden) giuc() }, 6e4);
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (e.data?.type === 'mo' && D.length) { await taiWeb(); veNay(); moLink(e.data.url) } });
+const taiWeb = async () => { const { data } = await sb.from('web_leads').select('*').eq('status', 'new').order('created_at', { ascending: false }).limit(20); WL = data || [] };
+
 // ---- hôm nay ----
 const veNay = () => {
   const x = demHN(), g = H.muc_tieu || 20, d = den(), h = new Date().getHours(), moi = D.filter(r => r.trang_thai === 'Chưa liên hệ' && !daBam(r) && r.sdt.length), cho = D.filter(r => r.kenh_bam && !dong(r)), zl = demHN('zalo');
   $('v-nay').innerHTML = `${!H.cong_ty || !H.cung_cap ? `<div class="note"><b>Làm một lần trước khi bắt đầu:</b> nhập tên công ty và dịch vụ của bạn để app tự điền vào tin nhắn, email và thư.<button class="p w" data-hs style="margin-top:10px">Nhập thông tin của tôi</button></div>` : ''}
-${veNhac()}
+${veWeb()}
+${mayBat ? '' : theNhac()}
 ${veViec()}
+${veNhac()}
+${mayBat ? theNhac() : ''}
 <div class="go"><span class="m">Đã tiếp cận hôm nay</span><div class="big">${x} / ${g}</div><div class="pg"><i style="width:${Math.min(100, x / g * 100)}%"></i></div>
 <div class="r"><select id="p-dv" aria-label="Dịch vụ cần tiếp cận"><option value="">Mọi dịch vụ</option>${demDV().map(([a]) => `<option${loc.dv === a ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select><select id="p-kv" aria-label="Khu vực cần tiếp cận"><option value="">Mọi khu vực</option>${dsKV().map(a => `<option${loc.kv === a ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
 <button class="w" data-bd style="margin-top:10px">Tự chọn, lần lượt từng khách</button><small style="margin-top:8px">Còn ${moi.length} khách chưa bấm lần nào. App đưa từng người, xong tự chuyển người tiếp theo.</small></div>
@@ -72,7 +115,7 @@ ${h < 8 || h >= 17 ? '<div class="note">Ngoài giờ 8h đến 17h: không gọi
 ${zl >= ZALO_NGAY ? `<div class="note">Hôm nay đã mở Zalo ${zl} lượt. Nên dừng Zalo, chuyển sang gọi hoặc email để tránh bị Zalo khóa tạm.</div>` : ''}
 ${cho.length ? `<h2>Đã bấm, chưa ghi kết quả (${cho.length})</h2>${cho.slice(0, 20).map(r => `<div class="nv" data-cho="${r.id}"><p><b>${esc(r.ten)}</b><small>${KENH[r.kenh_bam] || ''} · ${luc(r.da_bam_at)}</small></p><button class="w" data-gk>Ghi kết quả</button></div>`).join('')}` : ''}
 <h2>Cần chăm lại (${d.length})</h2>${d.slice(0, 30).map(dongKhach).join('') || '<p class="m">Chưa có khách nào đến hẹn. Sau mỗi lần liên hệ, app tự đặt ngày nhắc lại ở đây.</p>'}
-<h2>Giao việc cho Claude</h2><p class="m">Ghi yêu cầu, Claude đọc và làm vào sáng hôm sau. Ví dụ: tìm 20 trường mầm non tư thục ở Dĩ An, thêm vào nhóm Khách đặt quà Tết.</p><label>Yêu cầu<textarea id="yc" rows="3" maxlength="2000"></textarea></label><button class="w" data-yc style="margin-top:8px">Gửi yêu cầu</button>
+<h2>Giao việc cho Claude</h2><p class="m">Mỗi sáng Claude tự tìm thêm khách cho nhóm sắp hết. Cần nhóm khác thì ghi ở đây. Ví dụ: tìm 20 trường mầm non tư thục ở Dĩ An, thêm vào nhóm Khách đặt quà Tết.</p><label>Yêu cầu<textarea id="yc" rows="3" maxlength="2000"></textarea></label><button class="w" data-yc style="margin-top:8px">Gửi yêu cầu</button>
 ${YC.map(y => `<p class="hs" style="margin-top:12px"><b>${{ cho: 'Đang chờ', xong: 'Đã làm', khong_lam_duoc: 'Chưa làm được' }[y.trang_thai]}</b> ${luc(y.created_at)}<br>${esc(y.noi_dung)}${y.ket_qua ? `<br><span class="m">${esc(y.ket_qua)}</span>` : ''}</p>`).join('')}`;
 };
 const khung = h => h == null ? 'Chưa đặt giờ' : `${h}h-${h + 1}h`;
@@ -327,6 +370,8 @@ document.querySelector('nav').onclick = e => { const b = e.target.closest('butto
 document.querySelector('main').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.closest('.k'), s = b.dataset;
   if (k) { const r = D.find(x => x.id == k.dataset.id); phien = null; return s.k ? lam(r, s.k) : moCT(r) }
+  if ('bn' in s) return batNhac(); if (b.closest('[data-wl]')) return xuWeb(WL.find(x => x.id === b.closest('[data-wl]').dataset.wl), s);
+  if ('ng' in s) { const x = H.nghi_den && new Date(H.nghi_den) > new Date(); if (await luuNhip({ nghi_den: x ? null : new Date(new Date().setHours(23, 59, 0, 0)).toISOString() })) { veNay(); toast(x ? 'Đã giục lại' : 'Hôm nay nghỉ. Mai app giục tiếp.') } return }
   if ('hs' in s) { di('toi'); return $('h-ten').scrollIntoView({ block: 'center' }) } if ('bd' in s) return batDau(); if ('gv' in s) return lamViec(s.gv); if ('cl' in s) { phien = den().map(r => r.id); viecNay = false; return tiep() } if ('gk' in s) { const r = D.find(x => x.id == b.closest('[data-cho]').dataset.cho); phien = null; cur = r; return moKQ(r, r.kenh_bam, r.sdt.find(mob) || r.sdt[0] || '') } if ('nm' in s) return themViec(); if ('nan' in s) return dangNan();
   if ('nx' in s || 'nd' in s) { const v = NV.find(x => x.id == b.closest('[data-nv]').dataset.nv); return 'nx' in s ? xongNhac(v) : chuaLam(v) } if ('kh' in s) return moKH();
   if ('yc' in s) { const t = $('yc').value.trim(); if (!t) return toast('Bạn chưa ghi yêu cầu.'); const { data, error } = await sb.from('lht_yeu_cau').insert({ noi_dung: t }).select(); if (error) return toast('Chưa gửi được, thử lại nhé.'); YC.unshift(data[0]); veNay(); return toast('Đã ghi nhận. Claude làm vào sáng mai.') }
@@ -342,6 +387,7 @@ $('ct').addEventListener('click', async e => {
   if ('gn' in s) { const t = $('gn').value.trim(); if (!t) return toast('Bạn chưa ghi gì.'); const { data, error } = await sb.from('lht_lien_he').insert({ khach_id: r.id, kenh: 'ghi_chu', ghi_chu: t }).select(); if (error) return toast('Chưa lưu được, thử lại nhé.'); L.unshift(data[0]); moCT(r); toast('Đã lưu ghi chú') }
 });
 $('ct').addEventListener('change', async e => { const r = cur; if (e.target.id === 'henngay' && e.target.value && await save(r, { hen_lai: e.target.value })) { ve(); toast('Sẽ nhắc ngày ' + vn(r.hen_lai)) } if (e.target.id === 'dy' && await save(r, { dong_y_at: e.target.checked ? new Date().toISOString() : null })) toast(e.target.checked ? 'Đã ghi nhận khách đồng ý' : 'Đã bỏ ghi nhận') });
+$('v-nay').addEventListener('change', async e => { if (e.target.id === 'nhip' && await luuNhip({ nhac_moi: +e.target.value })) toast('Đã đổi nhịp giục') });
 $('ct').addEventListener('cancel', () => { phien = null; ve() });
 $('q').oninput = e => { loc.q = e.target.value; n = 40; veDS() }; $('pl').onchange = e => { loc.pl = e.target.value; n = 40; veDS() }; $('kv').onchange = e => { loc.kv = e.target.value; n = 40; veDS() }; $('ttl').onchange = e => { loc.tt = e.target.value; n = 40; veDS() };
 $('xem').onclick = () => { n += 60; veDS() }; $('vcf').onclick = () => luuVcf(locDS());
@@ -357,10 +403,10 @@ const tai = async () => {
   NV = nv.data || []; NL = nl.data || [];
   D = all; KH = e.data || []; YC = f.data || []; L = a.data || []; M = b.data || []; H = c.data?.[0] || { ten: 'Lê Hoài Thanh', sdt: '0399 831 228', cong_ty: '', cung_cap: '', email: '', dia_chi: '', muc_tieu: 20 };
   if (!D.length) { $('cho').textContent = 'Không có dữ liệu. Tài khoản này có thể chưa được cấp quyền quản trị, quản lý hoặc kinh doanh.'; return }
-  $('cho').hidden = true; document.querySelector('nav').hidden = false; ve(); di('nay'); chanCua();
+  $('cho').hidden = true; document.querySelector('nav').hidden = false; await taiWeb(); ve(); di('nay'); kiemPush(); if (!moLink(location.href) && !giuc()) chanCua();
 };
 const vao = s => { $('login').hidden = !!s; $('cho').hidden = !s; if (s) { uid = s.user.id; tai() } };
 $('login').onsubmit = async e => { e.preventDefault(); $('le').textContent = ''; const g = $('em').value.trim(), email = g.includes('@') ? g : norm(g) + '@taixe.kimhoanggia.vn'; const { data, error } = await sb.auth.signInWithPassword({ email, password: $('pw').value }); if (error) { $('le').textContent = 'Sai tên đăng nhập hoặc mật khẩu.'; return } $('pw').value = ''; vao(data.session) };
 sb.auth.getSession().then(({ data }) => vao(data.session));
-let moLuc = ngay(); document.addEventListener('visibilitychange', () => { if (!document.hidden && uid && moLuc !== ngay()) { moLuc = ngay(); tai() } else if (!document.hidden && uid && D.length && !$('v-nay').hidden && !document.querySelector('dialog[open]') && !$('yc')?.value) veNay(); });
+let moLuc = ngay(); document.addEventListener('visibilitychange', () => { if (!document.hidden && uid && moLuc !== ngay()) { moLuc = ngay(); tai() } else if (!document.hidden && uid && D.length && !$('v-nay').hidden && !document.querySelector('dialog[open]') && !$('yc')?.value) taiWeb().then(() => { veNay(); giuc() }) });
 }
