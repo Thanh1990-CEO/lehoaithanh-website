@@ -6,11 +6,14 @@ window.TRUNG = {
   sdt: '0765875198',
   giaoTu: 50,          // số cây tối thiểu mỗi đợt để giao tận nơi
   quaMoiCay: 300,
-  gia: [               // kg = trọng lượng cả cây, gồm vỉ giấy
-    { co: 'L',    kg: [16.9, 18.4], gia: 2100 },
-    { co: 'XL',   kg: [18.4, 19.9], gia: 2200 },
-    { co: 'XXL',  kg: [19.9, 20.8], gia: 2300 },
-    { co: 'XXXL', kg: [20.8, 22],   gia: 2400 }
+  gia: [               // kg = trọng lượng cả cây, gồm vỉ giấy. gia: null = báo giá riêng. cho = cách gọi theo ký ngoài thị trường
+    { co: 'SO',   kg: [null, 14.5], gia: null, cho: '' },
+    { co: 'S',    kg: [14.5, 15.4], gia: null, cho: '15 ký' },
+    { co: 'M',    kg: [15.4, 16.9], gia: null, cho: '16 ký' },
+    { co: 'L',    kg: [16.9, 18.4], gia: 2100, cho: '17, 18 ký' },
+    { co: 'XL',   kg: [18.4, 19.9], gia: 2200, cho: '19 ký' },
+    { co: 'XXL',  kg: [19.9, 20.8], gia: 2300, cho: '20 ký' },
+    { co: 'XXXL', kg: [20.8, 22],   gia: 2400, cho: '21, 22 ký' }
   ],
   nguon: [
     {
