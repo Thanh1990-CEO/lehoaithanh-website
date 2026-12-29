@@ -1,0 +1,29 @@
+/* THANH TRỨNG GÀ & FOOD - MỌI THỨ CẦN ĐỔI NẰM Ở FILE NÀY
+   - Đổi giá: sửa số ở "gia" (đồng/quả). Trang tự tính lại giá mỗi cây.
+   - Đổi nguồn trứng: sửa khối "nguon". Chỉ ghi giấy tờ của đúng trại đang giao.
+   - Bán nhiều nguồn cùng lúc: thêm một khối { ... } nữa vào "nguon". */
+window.TRUNG = {
+  sdt: '0765875198',
+  giaoTu: 50,          // số cây tối thiểu để giao tận nơi
+  quaMoiCay: 300,
+  gia: [
+    { co: 'L',    kg: '16,9–18,4', gia: 2100 },
+    { co: 'XL',   kg: '18,4–19,9', gia: 2200 },
+    { co: 'XXL',  kg: '19,9–20,8', gia: 2300 },
+    { co: 'XXXL', kg: '20,8–22',   gia: 2400 }
+  ],
+  nguon: [
+    {
+      ten: 'Mebi Farm',
+      noi: 'Trang trại tại xã Sơn Mỹ, tỉnh Lâm Đồng. Sản phẩm: trứng gà nâu ORI3.',
+      giayTo: [
+        ['Chuỗi thực phẩm an toàn TP.HCM', 'Cấp 06/2026', 'Sở An toàn thực phẩm TP.HCM cấp, giá trị 3 năm.'],
+        ['ISO 22000:2018', 'Đến 28/08/2028', 'Hệ thống quản lý an toàn thực phẩm.'],
+        ['ISO 9001:2015', 'Đến 10/06/2029', 'Hệ thống quản lý chất lượng.'],
+        ['Bản tự công bố sản phẩm', '19/09/2026', 'Số 02/2026/MEBIFARM.']
+      ]
+    }
+  ],
+  // Để trống '' nếu không còn làm đại diện cho đơn vị nào
+  daiDien: 'Đại diện bán hàng Công ty TNHH Thực phẩm Vivifoods (MST 3703106358).'
+};
