@@ -9,6 +9,7 @@ const KENH = { goi: 'Gọi điện', zalo: 'Zalo', mess: 'Messenger', sms: 'Tin 
 const BD = ['Thủ Dầu Một', 'Thuận An', 'Dĩ An', 'Tân Uyên', 'Bến Cát', 'Bàu Bàng'];
 const LOAI = { tin: 'Tin Zalo, SMS', goi: 'Câu nói khi gọi', email: 'Email', thu: 'Thư giấy' };
 const ZALO_NGAY = 30;
+const THU_TU = ['Trứng Gà', 'Xây Dựng Kênh Online', 'Mua Bán Cho Thuê Xe Ô Tô', 'Nông Hải Sản Quê', 'Kho Xưởng', 'Vận Chuyển'];
 const BUOC = { '': 'Bất kỳ lúc nào', dau: 'Lần đầu', khong_nghe: 'Khách không nghe máy', nhac: 'Hỏi lại', chot: 'Sau khi chốt' };
 let D = [], L = [], M = [], H = {}, KH = [], V = [], YC = [], NV = [], NL = [], WL = [], viecNay = false, uid = null, cur = null, loc = { dv: '', pl: '', kv: '', tt: '#moi', q: '' }, n = 40, phien = null, tm;
 
@@ -48,7 +49,7 @@ const den = () => D.filter(r => r.hen_lai && r.hen_lai <= ngay() && !dong(r) && 
 // ---- danh sách ----
 const dongKhach = r => `<div class="k" data-id="${r.id}"><button class="o"><h3>${esc(r.ten)}</h3><small>${esc([loaiKH(r), r.khu_vuc].join(' · '))}</small><span class="tt ${mauTT(r.trang_thai)}">${esc(r.trang_thai)}</span>${r.hen_lai && !dong(r) ? ` <span class="m">Hẹn ${vn(r.hen_lai)}</span>` : ''}</button>${r.sdt.length && !dong(r) ? `<button class="ic g" data-k="goi" aria-label="Gọi ${esc(r.ten)}">${ic('goi')}</button>${r.sdt.some(mob) ? `<button class="ic z" data-k="zalo" aria-label="Nhắn Zalo ${esc(r.ten)}">Zalo</button>` : '<span></span>'}` : '<span></span><span></span>'}</div>`;
 const locDS = (f = loc) => { const q = kd(f.q).trim(), d = q.replace(/[\s.]/g, ''); return D.filter(r => (!f.dv || sv(r).includes(f.dv)) && (!f.pl || r.phan_loai === f.pl) && (!f.kv || r.khu_vuc === f.kv) && (!f.tt || (f.tt === '#chuaso' ? !r.sdt.length : f.tt === '#email' ? r.email : f.tt === '#moi' ? q || !daBam(r) : f.tt === '#dabam' ? daBam(r) : r.trang_thai === f.tt)) && (!q || kd([r.ten, r.nhom, r.phan_loai, r.khu_vuc, r.dia_chi, r.ghi_chu, r.nguoi_lien_he, r.email].join(' ')).includes(q) || (/^\d{3,}$/.test(d) && r.sdt.some(p => p.includes(d))))) };
-const demDV = () => { const c = {}; D.forEach(r => sv(r).forEach(x => c[x] = (c[x] || 0) + 1)); return Object.entries(c).sort((a, b) => a[0].localeCompare(b[0], 'vi')) };
+const demDV = () => { const c = {}; D.forEach(r => sv(r).forEach(x => c[x] = (c[x] || 0) + 1)); const u = x => { const i = THU_TU.indexOf(x); return i < 0 ? 99 : i }; return Object.entries(c).sort((a, b) => u(a[0]) - u(b[0]) || a[0].localeCompare(b[0], 'vi')) };
 const dsKV = () => [...new Set([...BD, ...D.map(r => r.khu_vuc)])];
 const veLoc = () => {
   $('dv').innerHTML = [['', D.length], ...demDV()].map(([x, c]) => `<button data-dv="${esc(x)}" aria-pressed="${loc.dv === x}">${esc(x || 'Tất cả')} (${c})</button>`).join('');
@@ -81,7 +82,7 @@ const xuWeb = async (w, s) => {
   const p = norm(w.phone || ''); if ('wg' in s) return location.href = 'tel:' + p; if ('wz' in s) return window.open('https://zalo.me/' + p, '_blank');
   const cu = D.find(r => r.sdt.includes(p));
   if (cu) { if (!dong(cu) && !await save(cu, { trang_thai: cu.trang_thai === 'Đã chốt' ? 'Đã chốt' : 'Quan tâm', hen_lai: ngay(1) })) return }
-  else { const { data, error } = await sb.from(T).insert({ ten: w.name, sdt: p ? [p] : [], nhom: w.collection === 'trung-ga' ? 'Suất ăn công nghiệp' : 'Xây Dựng Thương Hiệu - CN & DN', nguon: 'Khách để lại số trên web', ghi_chu: [w.listing_title, w.message].filter(Boolean).join('. '), trang_thai: 'Quan tâm', hen_lai: ngay(1), da_bam_at: new Date().toISOString() }).select(); if (error) return toast('Chưa lưu được, thử lại nhé.'); D.push(data[0]) }
+  else { const { data, error } = await sb.from(T).insert({ ten: w.name, sdt: p ? [p] : [], nhom: w.collection === 'trung-ga' ? 'Trứng Gà' : 'Xây Dựng Kênh Online', nguon: 'Khách để lại số trên web', ghi_chu: [w.listing_title, w.message].filter(Boolean).join('. '), trang_thai: 'Quan tâm', hen_lai: ngay(1), da_bam_at: new Date().toISOString() }).select(); if (error) return toast('Chưa lưu được, thử lại nhé.'); D.push(data[0]) }
   await sb.from('web_leads').update({ status: 'added' }).eq('id', w.id).select('id'); WL = WL.filter(x => x !== w); ve(); toast('Đã lưu khách. Mai app nhắc hỏi lại.');
 };
 const viecTiep = () => { const h = new Date().getHours(), N = nhanhNay().filter(o => o.x < o.t && (o.kenh !== 'goi' || (h >= 8 && h < 17))); return N.find(o => o.gio === h) || N.find(o => o.gio != null && o.gio < h) || N[0] };
