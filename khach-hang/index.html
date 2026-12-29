@@ -6,8 +6,7 @@
 <link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Data Khách Hàng"><meta name="description" content="Gọi, nhắn, email, gửi thư và chăm khách trên điện thoại.">
 <meta property="og:type" content="website"><meta property="og:title" content="Data Khách Hàng"><meta property="og:description" content="Gọi, nhắn, email, gửi thư và chăm khách trên điện thoại."><meta property="og:url" content="https://thanh1990-ceo.github.io/lehoaithanh-website/khach-hang/"><meta property="og:image" content="https://thanh1990-ceo.github.io/lehoaithanh-website/khach-hang/anh-bia.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
+<link rel="preconnect" href="https://kbpcmifwplbtggfcnfrx.supabase.co" crossorigin><style>@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(f-latin-400.woff2) format("woff2")}@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(f-vietnamese-400.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:"Be Vietnam Pro";font-weight:600 800;font-display:swap;src:url(f-latin-600.woff2) format("woff2")}@font-face{font-family:"Be Vietnam Pro";font-weight:600 800;font-display:swap;src:url(f-vietnamese-600.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 :root{--red:#C9302A;--ink:#2C2C2C;--mut:#5F5F5F;--line:#E3DFDB;--soft:#F6F4F2;--blue:#0058D6;--ok:#0A7A4E;color-scheme:light}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -52,7 +51,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}label>*{font-size:16px
 <symbol id="i-gap" viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></symbol>
 <symbol id="i-nay" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol><symbol id="i-khach" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M19 14c2 1 3 4 3 7"/></symbol>
 <symbol id="i-them" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8"/></symbol><symbol id="i-toi" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol></defs></svg>
-<header><div class="bar"><img src="icon-192.png" alt="" width="40" height="40"><h1 id="tieu">Data Khách Hàng</h1></div></header>
+<header><div class="bar"><img src="favicon.png" alt="" width="40" height="40"><h1 id="tieu">Data Khách Hàng</h1></div></header>
 <main>
 <form id="login" hidden><b>Đăng nhập bằng tài khoản CRM KHG</b><label>Email hoặc số điện thoại<input id="em" autocomplete="username" required></label><label>Mật khẩu<input id="pw" type="password" autocomplete="current-password" required></label><button class="p">Đăng nhập</button><p class="err" id="le" role="alert"></p></form>
 <p id="cho">Đang mở danh bạ...</p>
@@ -66,4 +65,4 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}label>*{font-size:16px
 <nav hidden><button data-v="nay"><svg><use href="#i-nay"/></svg>Hôm nay</button><button data-v="khach"><svg><use href="#i-khach"/></svg>Khách</button><button id="them"><svg><use href="#i-them"/></svg>Thêm</button><button data-v="mau"><svg><use href="#i-thu"/></svg>Mẫu câu</button><button data-v="toi"><svg><use href="#i-toi"/></svg>Kết quả</button></nav>
 <dialog id="ct" aria-label="Chi tiết khách"></dialog><dialog id="so" aria-label="Soạn nội dung"></dialog><dialog id="kq" aria-label="Kết quả liên hệ"></dialog><dialog id="sua" aria-label="Sửa thông tin"></dialog>
 <div id="toast" role="status" popover="manual"></div><div id="in"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js?v=7"></script></body></html>
+<script src="supabase.js"></script><script src="app.js?v=8"></script></body></html>
