@@ -82,7 +82,24 @@ const batNhac = async () => {
   const q = await Notification.requestPermission(); if (q !== 'granted') return toast('Máy đang chặn thông báo. Vào Cài đặt của máy, mục Thông báo, cho phép app này.');
   try { await dangKy(); await sb.rpc('lht_push_thu'); toast('Đã bật. Máy sẽ hiện một thông báo thử.') } catch (e) { toast('Chưa bật được, thử lại nhé.') } veNay();
 };
-const theNhac = () => mayBat ? '<p class="m" style="margin-top:20px"><b>Đang bật nhắc mỗi giờ,</b> từ 7h đến 21h hằng ngày.</p>' : `<div class="go" style="border:2px solid var(--red)"><b>Nhắc tìm khách mới mỗi giờ</b><p class="m" style="margin:4px 0 10px">Từ 7h đến 21h hằng ngày. Bật một lần là chạy mãi.</p><button class="p w" data-bn>Bật nhắc mỗi giờ</button></div>`;
+// Chuông và giọng nói "Làm việc đi". Chỉ phát được khi app đang mở; app đóng thì máy dùng tiếng thông báo của máy.
+let ac = null, keuLuc = 0;
+const coKeu = () => { try { return localStorage.getItem('dk_chuong') !== '0' } catch (e) { return true } };
+const moTieng = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume() } catch (e) {} };
+const moGiong = () => { try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u) } } catch (e) {} };
+addEventListener('pointerup', moTieng); addEventListener('pointerup', moGiong, { once: true });
+const gioChuong = t => [[1, .5, 1.8], [2, .28, 1.3], [3, .16, .8], [4.2, .1, .5]].forEach(([k, v, dai]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880 * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .6, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + dai); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dai) });
+const noi = cau => { try { const S = window.speechSynthesis; if (!S) return; S.cancel(); const u = new SpeechSynthesisUtterance(cau), g = S.getVoices().find(v => /^vi/i.test(v.lang)); u.lang = 'vi-VN'; if (g) u.voice = g; u.rate = .95; S.speak(u) } catch (e) {} };
+const keu = thu => {
+  if (!thu && (!coKeu() || Date.now() - keuLuc < 9e4)) return; keuLuc = Date.now(); moTieng();
+  try { [0, .55, 1.1].forEach(x => gioChuong(ac.currentTime + .05 + x)) } catch (e) {}
+  setTimeout(() => noi('Làm việc đi! Đến giờ chào khách rồi. Làm việc đi!'), 1900);
+};
+let gioKeu = new Date().getHours();
+setInterval(() => { const h = new Date().getHours(); if (h === gioKeu) return; gioKeu = h; if (uid && h >= 7 && h <= 21) keu() }, 15e3);
+const theChuong = () => `<div class="go"><b>Chuông và giọng nói "Làm việc đi"</b><p class="m" style="margin:4px 0 10px">Kêu mỗi giờ khi app đang mở. App đã đóng thì máy báo bằng tiếng thông báo của máy.</p><div class="r"><button data-nghe>Nghe thử</button><button data-chuong aria-pressed="${coKeu()}">${coKeu() ? 'Đang bật' : 'Đang tắt'}</button></div></div>`;
+const theNhac = () => theNhac0() + theChuong();
+const theNhac0 = () => mayBat ? '<p class="m" style="margin-top:20px"><b>Đang bật nhắc mỗi giờ,</b> từ 7h đến 21h hằng ngày.</p>' : `<div class="go" style="border:2px solid var(--red)"><b>Nhắc tìm khách mới mỗi giờ</b><p class="m" style="margin:4px 0 10px">Từ 7h đến 21h hằng ngày. Bật một lần là chạy mãi.</p><button class="p w" data-bn>Bật nhắc mỗi giờ</button></div>`;
 const moiBat = () => {
   if (mayBat || document.querySelector('dialog[open]')) return false; const c = iph() && !cai();
   const d = hop('Bật nhắc tìm khách mỗi giờ', c ? '<p style="margin:0">iPhone chỉ cho nhắc khi app nằm trên màn hình chính:</p><ol style="margin:0;padding-left:22px"><li>Mở link này bằng Safari</li><li>Bấm nút Chia sẻ, chọn Thêm vào MH chính</li><li>Mở app từ biểu tượng mới, bấm Bật nhắc</li></ol><button type="button" class="p" data-dong>Tôi hiểu</button>' : '<p style="margin:0">Từ 7h đến 21h hằng ngày, mỗi giờ máy báo một lần để bạn tập trung tìm khách mới. Bấm nút dưới rồi chọn Cho phép.</p><button type="button" class="p" data-bat>Bật nhắc mỗi giờ</button>');
@@ -101,14 +118,14 @@ const giuc = () => {
   const h = new Date().getHours(), o = viecTiep(), dn = den(); if (h < 7 || h >= 21 || Date.now() < hoan || document.querySelector('dialog[open]') || (!o && !dn.length)) return false;
   const r = o ? D.find(x => x.id === V.find(v => v.nhom === o.nhom && v.trang_thai === 'cho')?.khach_id) : dn[0]; if (!r) return false; const tr = nhacMo().filter(v => tre(v) > 0).length;
   const d = hop(o ? 'Chào khách tiếp theo ngay' : 'Đến lúc hỏi thăm khách cũ', `<div><h3 style="font-size:20px">${esc(r.ten)}</h3><small>${esc([loaiKH(r), r.khu_vuc].join(' · '))}</small></div><p style="margin:0">Hôm nay đã chào <b>${demHN()}</b> khách, còn <b>${o ? o.t - o.x : dn.length}</b> khách ${o ? 'nhánh ' + esc(o.nhanh) : 'đến hẹn'}.${tr ? ` Bạn cũng đang trễ ${tr} việc khác.` : ''}</p><button type="button" class="p" data-lam>Chào ngay</button><button type="button" data-hoan>Tôi bận, 15 phút nữa</button>`);
-  d.querySelector('.top [data-dong]').remove(); d.oncancel = e => { hoan = Date.now() + 9e5 };
+  keu(); d.querySelector('.top [data-dong]').remove(); d.oncancel = e => { hoan = Date.now() + 9e5 };
   d.onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); if ('lam' in b.dataset) { hoan = Date.now() + 3e5; lamNgay(o) } else { hoan = Date.now() + 9e5; toast('Được. 15 phút nữa app hỏi lại.') } }; return true;
 };
 const lamNgay = o => { if (o) return lamViec(o.nhom); phien = den().map(r => r.id); viecNay = false; if (phien.length) tiep(); else { phien = null; toast('Hôm nay không còn khách nào chờ.') } };
 const moLink = u => { const k = new URL(u, location.href).searchParams.get('lam'); if (!k) return false; history.replaceState(null, '', location.pathname); if (document.querySelector('dialog[open]')) return true; if (k === 'tim') { di('khach'); return true } di('nay'); if (k === 'web' && WL.length) return true; lamNgay(k === 'hen' ? null : viecTiep()); return true };
 const kiemPush = async () => { try { if (coPush() && Notification.permission === 'granted') { const g = await navigator.serviceWorker.ready; if (await g.pushManager.getSubscription()) { mayBat = true; veNay(); dangKy().catch(() => {}) } } } catch (e) {} };
 setInterval(() => { if (!document.hidden && uid && D.length && !$('v-nay').hidden) giuc() }, 6e4);
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (e.data?.type === 'mo' && D.length) { await taiWeb(); veNay(); moLink(e.data.url) } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (e.data?.type === 'chuong') return uid && keu(); if (e.data?.type === 'mo' && D.length) { await taiWeb(); veNay(); moLink(e.data.url) } });
 const taiWeb = async () => { const { data } = await sb.from('web_leads').select('*').eq('status', 'new').order('created_at', { ascending: false }).limit(20); WL = data || [] };
 
 // ---- hôm nay ----
@@ -389,7 +406,7 @@ document.querySelector('nav').onclick = e => { const b = e.target.closest('butto
 document.querySelector('main').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.closest('.k'), s = b.dataset;
   if (k) { const r = D.find(x => x.id == k.dataset.id); phien = null; if (s.nut) return bamNut(r, s.nut); return s.k ? lam(r, s.k) : moCT(r) }
-  if ('lai' in s) return tai(); if ('bn' in s) return batNhac(); if (b.closest('[data-wl]')) return xuWeb(WL.find(x => x.id === b.closest('[data-wl]').dataset.wl), s);
+  if ('lai' in s) return tai(); if ('bn' in s) return batNhac(); if ('nghe' in s) return keu(true); if ('chuong' in s) { try { localStorage.setItem('dk_chuong', coKeu() ? '0' : '1') } catch (e) {} veNay(); return toast(coKeu() ? 'Đã bật chuông và giọng nói' : 'Đã tắt chuông và giọng nói') } if (b.closest('[data-wl]')) return xuWeb(WL.find(x => x.id === b.closest('[data-wl]').dataset.wl), s);
   if ('hs' in s) { di('toi'); return $('h-ten').scrollIntoView({ block: 'center' }) } if ('bd' in s) return batDau(); if ('gv' in s) return lamViec(s.gv); if ('cl' in s) { phien = den().map(r => r.id); viecNay = false; return tiep() } if ('gk' in s) { const r = D.find(x => x.id == b.closest('[data-cho]').dataset.cho); phien = null; cur = r; return moKQ(r, r.kenh_bam, r.sdt.find(mob) || r.sdt[0] || '') } if ('nm' in s) return themViec(); if ('nan' in s) return dangNan();
   if ('nx' in s || 'nd' in s) { const v = NV.find(x => x.id == b.closest('[data-nv]').dataset.nv); return 'nx' in s ? xongNhac(v) : chuaLam(v) } if ('kh' in s) return moKH();
   if ('yc' in s) { const t = $('yc').value.trim(); if (!t) return toast('Bạn chưa ghi yêu cầu.'); const { data, error } = await sb.from('lht_yeu_cau').insert({ noi_dung: t }).select(); if (error) return toast('Chưa gửi được, thử lại nhé.'); YC.unshift(data[0]); veNay(); return toast('Đã ghi nhận. Claude làm vào sáng mai.') }
