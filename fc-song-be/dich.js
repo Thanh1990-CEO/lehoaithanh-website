@@ -243,6 +243,16 @@ Trận này đã hết giờ bình chọn.|Voting for this match has closed.|本
 , còn # giờ # phút. Phiếu đang được lưu trên máy này. Xem thêm trận đấu, bạn vẫn sửa được.|, in # h # min. Your choices are saved on this device and can still be changed.|，还有#小时#分钟。选择已保存在本设备，仍可修改。
 Trận này đã đá ngày #.|This match was played on #.|本场比赛日期：#。
 Chỉ bình chọn nếu bạn có xem hoặc có đá trận này. Mở đến # ngày #.|Please vote only if you watched or played in it. Open until # on #.|仅限观看或参加过本场比赛的人投票。截止：{2} {1}。
+Máy chủ đã ghi phiếu của bạn, hay nhất trận|The server recorded your vote for man of the match|服务器已记录你选的本场最佳
+Mã phiếu|Vote code|选票编号
+Đối chiếu tất cả phiếu|Check all votes|核对全部选票
+Mỗi dòng là một phiếu. Tìm mã phiếu của bạn để kiểm tra tên đã ghi. Danh sách không cho biết ai bầu.|Each line is one vote. Find your code to check the recorded name. The list does not show who voted.|每行为一张选票。请找到你的编号核对姓名。列表不显示投票人。
+Chờ kiểm tra|Being checked|待核查
+Bị loại|Rejected|作废
+Người bầu đã tự sửa|Corrected by the voter|投票人已自行修改
+Gửi phiếu, hay nhất: {}|Submit vote, best player: {}|提交投票，本场最佳：{}
+Gửi lại phiếu|Submit again|重新提交
+Tên máy chủ ghi khác với tên bạn chọn. Hãy bấm sửa lại phiếu và báo ban quản trị.|The recorded name differs from your choice. Correct your vote and tell the team admin.|记录的姓名与你的选择不同。请修改投票并告知管理员。
 Tất cả|All|全部
 Sắp đá|Upcoming|未开赛
 Đã đá|Played|已结束
