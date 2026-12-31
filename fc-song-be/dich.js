@@ -253,6 +253,57 @@ Người bầu đã tự sửa|Corrected by the voter|投票人已自行修改
 Gửi phiếu, hay nhất: {}|Submit vote, best player: {}|提交投票，本场最佳：{}
 Gửi lại phiếu|Submit again|重新提交
 Tên máy chủ ghi khác với tên bạn chọn. Hãy bấm sửa lại phiếu và báo ban quản trị.|The recorded name differs from your choice. Correct your vote and tell the team admin.|记录的姓名与你的选择不同。请修改投票并告知管理员。
+Trận gặp {}|Match against {}|对阵{}
+Tiếp tục|Continue|继续
+Trang đội FC Sông Bé|FC Sông Bé team page|FC Sông Bé 球队主页
+Đã ghi: Tham gia|Saved: Coming|已登记：参加
+Đã ghi: Tới trễ|Saved: Coming late|已登记：会迟到
+Đã ghi: Bận|Saved: Not available|已登记：没空
+Điểm danh FC Sông Bé|FC Sông Bé attendance|FC Sông Bé 出勤登记
+Điểm danh|Attendance|出勤登记
+Đang mở điểm danh|Opening attendance|正在打开登记
+Bạn là ai?|Who are you?|你是谁？
+Chạm vào tên của bạn.|Tap your name.|点选你的名字。
+Nhập|Enter|请输入
+# số cuối điện thoại|the last # digits of the phone number|电话号码后#位
+bạn đã đăng ký với đội. Chỉ cần làm một lần trên máy này.|you registered with the team. Only once on this device.|（在球队登记的号码）。本设备只需一次。
+Không phải tôi, chọn lại|Not me, choose again|不是我，重新选择
+Chào {}!|Hi {}!|你好，{}！
+Bạn có tham gia không?|Are you coming?|你参加吗？
+Bạn đã báo:|You said:|你已登记：
+Tham gia|Coming|参加
+Tới trễ|Coming late|会迟到
+Bận|Not available|没空
+Có mặt đúng giờ|I will be on time|准时到场
+Vẫn tính là tham gia|Still counts as coming|仍算参加
+Báo lý do để được tính có phép|Give a reason to be excused|说明原因可算请假
+Bạn bận việc gì?|What is the reason?|什么原因？
+Chỉ ban quản trị và đội trưởng thấy lý do.|Only the admin and captain see the reason.|仅管理员和队长可见。
+Đi làm|Work|上班
+Việc gia đình|Family|家事
+Đi xa|Travelling|外出
+Sức khoẻ|Health|身体原因
+Lý do khác|Other reason|其他原因
+Gửi|Send|提交
+Rủ thêm người ngoài đội?|Bringing a guest player?|带队外球员？
+Khách cũng chia tiền như mọi người.|Guests share the cost too.|客人同样分摊费用。
+Thêm|Add|添加
+Đổi được đến giờ bóng lăn. Đã báo tham gia mà không tới, cũng không báo lại, thì|You can change this until kick-off. If you say you are coming but do not show up or tell us, you|开赛前可修改。登记参加却未到场也未告知者，
+vẫn tính tiền trận|still pay for the match|仍需分摊费用
+và ghi|and are marked|并记为
+vắng không phép|absent without notice|无故缺席
+Đổi được đến giờ bắt đầu. Đội dựa vào danh sách này để đặt chỗ và chia tiền.|You can change this until the start. The team books and splits costs from this list.|开始前可修改。球队据此订位和分摊费用。
+Tham gia: #|Coming: #|参加：#
+Bận: #|Not available: #|没空：#
+Chưa trả lời: #|No answer yet: #|未回复：#
+tới trễ|late|迟到
+Chưa có ai|Nobody yet|暂无
+khách của {}|guest of {}|{}的客人
+Gửi link cho anh em|Share with teammates|分享给队友
+Sắp tới còn có|Also coming up|接下来还有
+Không phải {}?|Not {}?|不是{}？
+Đã hết giờ điểm danh|Attendance has closed|登记已结束
+Cần đổi thì nhắn ban quản trị.|Message the admin to change it.|如需更改请联系管理员。
 Tất cả|All|全部
 Sắp đá|Upcoming|未开赛
 Đã đá|Played|已结束
