@@ -221,7 +221,10 @@ Chọn một người hay nhất trận, rồi chấm từng cầu thủ còn l�
 Bắt đầu|Start|开始
 Trận đang đá. Bạn chọn trước được, gửi từ #.|The match is on. You can choose now and submit from #.|比赛进行中。可先选择，#起可提交。
 Gửi được từ #|Submit from #|#起可提交
-Mỗi máy một phiếu cho mỗi trận, gửi rồi không sửa được. Để giữ công bằng, hệ thống lưu mã ẩn của máy và mạng, xoá sau # ngày. Không lấy tên hay số điện thoại.|One vote per device per match, and it cannot be changed. To keep it fair we store a hidden code for your device and network, deleted after # days. No name or phone number is taken.|每台设备每场一票，提交后不可更改。为保证公平，系统保存设备和网络的隐藏代码，#天后删除。不收集姓名或电话。
+Mỗi máy một phiếu cho mỗi trận, gửi nhầm được sửa một lần trước giờ đóng. Để giữ công bằng, hệ thống lưu mã ẩn của máy và mạng, xoá sau # ngày. Không lấy tên hay số điện thoại.|One vote per device per match. A mistake can be corrected once before voting closes. To keep it fair we store a hidden code for your device and network, deleted after # days. No name or phone number is taken.|每台设备每场一票，投错可在截止前修改一次。为保证公平，系统保存设备和网络的隐藏代码，#天后删除。不收集姓名或电话。
+Tôi bầu nhầm, sửa lại phiếu|I made a mistake, change my vote|投错了，修改投票
+Mỗi máy được sửa một lần, trước # ngày #.|One correction per device, before # on #.|每台设备可修改一次，截止：{2} {1}。
+Máy này đã bình chọn và đã sửa một lần rồi.|This device has voted and already used its correction.|本设备已投票并已修改过一次。
 Khán giả chọn hay nhất|Fans' best player|球迷评选最佳
 Điểm khán giả chấm|Fan ratings|球迷评分
 # phiếu|# votes|#票
