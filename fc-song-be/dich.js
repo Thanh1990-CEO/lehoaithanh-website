@@ -259,6 +259,22 @@ Trang đội FC Sông Bé|FC Sông Bé team page|FC Sông Bé 球队主页
 Đã ghi: Tham gia|Saved: Coming|已登记：参加
 Đã ghi: Tới trễ|Saved: Coming late|已登记：会迟到
 Đã ghi: Bận|Saved: Not available|已登记：没空
+FC Sông Bé: bạn tham gia không?|FC Sông Bé: are you coming?|FC Sông Bé：你参加吗？
+# người đã bình chọn|# people have voted|#人已投票
+Chưa có ai bình chọn|No votes yet|暂无投票
+Chạm một ô để chọn.|Tap an option to vote.|点选一项投票。
+Muốn đổi thì chạm ô khác.|Tap another option to change.|如需更改，请点选其他项。
+Chọn tham gia mà không tới thì vẫn tính tiền trận.|If you choose Coming but do not show up, you still pay for the match.|选择参加却未到场，仍需分摊费用。
+Chạm một ô để chọn. Chọn tham gia mà không tới thì vẫn tính tiền trận.|Tap an option to vote. If you choose Coming but do not show up, you still pay for the match.|点选一项投票。选择参加却未到场，仍需分摊费用。
+Muốn đổi thì chạm ô khác. Chọn tham gia mà không tới thì vẫn tính tiền trận.|Tap another option to change. If you choose Coming but do not show up, you still pay for the match.|如需更改，请点选其他项。选择参加却未到场，仍需分摊费用。
+Đã hết giờ bình chọn.|Voting has closed.|投票已结束。
+Chưa chọn: #|Not voted: #|未投票：#
+Tới trễ: #|Coming late: #|会迟到：#
+Rủ thêm khách|Bring a guest|带客人
+Thêm lý do|Add a reason|添加原因
+Sửa lý do|Edit reason|修改原因
+Chạm vào tên của bạn. Chỉ làm một lần trên máy này.|Tap your name. Only once on this device.|点选你的名字。本设备只需一次。
+Chọn tên khác|Choose another name|选择其他名字
 Điểm danh FC Sông Bé|FC Sông Bé attendance|FC Sông Bé 出勤登记
 Điểm danh|Attendance|出勤登记
 Đang mở điểm danh|Opening attendance|正在打开登记
