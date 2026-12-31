@@ -204,6 +204,13 @@ Hay|Great|很好
 Rất hay|Excellent|出色
 Quay lại|Back|返回
 Không rõ, bỏ qua|Not sure, skip|不确定，跳过
+Bạn đã chọn hay nhất trận|Your man of the match|您选的本场最佳
+Bước sau là chấm điểm từng cầu thủ còn lại. Bạn cũng có thể gửi luôn.|Next, rate the other players. You can also submit now.|下一步为其余球员评分，也可以直接提交。
+Bạn đã chấm hết các cầu thủ còn lại.|You have rated all the other players.|您已为其余球员全部评分。
+Chấm điểm cầu thủ khác|Rate other players|为其他球员评分
+Chọn lại người khác|Choose someone else|重新选择
+Hay nhất trận, đã ghi|Man of the match, saved|本场最佳，已记录
+Giờ chấm điểm cầu thủ khác: # trên #|Now rate the others: # of #|现在为其他球员评分：# / #
 Tới phần gửi|Go to submit|前往提交
 Bỏ qua|Skipped|已跳过
 Xem lại rồi gửi|Check and submit|检查并提交
