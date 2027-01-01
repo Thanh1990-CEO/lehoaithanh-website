@@ -382,7 +382,7 @@ tr.rw:hover td{background:#FFF7F7}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/khg-presence.js?v=107"></script>
-<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=137"></script>
+<script src="/khg-fin-xlsx.js?v=115"></script><script src="/khg-flow.js?v=137"></script><script src="/khg-tong.js?v=1"></script>
 <script>
 /*KADDR-START*/
 /* KHG · Gợi ý địa chỉ nhanh dùng chung (CRM + các app)
@@ -8806,6 +8806,11 @@ VIEWS.cashflow=async m=>{m.innerHTML='<div class="empty">Đang tải dòng tiề
   $('#cfLo').onclick=()=>{const h=document.createElement('div');modal('<h3>Tiền vay & nguồn vốn</h3><div id="cfLoL"></div>',true);renderList('loans',$('#cfLoL'),{sumKey:'amount'})};
   $('#cfQu').onclick=()=>go('cash');
   $('#cfCh').onclick=()=>{modal('<h3>Khoản chi chưa xác định nguồn tiền</h3><p class="sub">Bấm từng dòng để chọn “Nguồn chi”.</p><div id="cfChL"></div>',true);dataGrid($('#cfChL'),'expenses',{allDates:true,inModal:true,eq:{fund_source:'chua_ro'}})}};
+
+// ===================== v160 · KHÁCH CHUNG MỌI APP (khg-tong.js), chỉ quản trị =====================
+TABS.push(['tong','Khách chung mọi app',['admin']]);ICONS.tong=IC('<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.500 6.500l3.300 3.300M17.500 6.500l-3.300 3.300M6.500 17.500l3.300-3.300M17.500 17.500l-3.300-3.300"/>');
+{const g=NAV_STD.find(x=>x[1].includes('customers'));if(g)g[1].unshift('tong')}
+VIEWS.tong=async m=>{if(!window.KHGTong)throw new Error('Chưa tải được mục này, hãy tải lại trang');KHGTong.ve(m,{sb,go,toast})};
 
 $('#logout').onclick=async()=>{try{KHGP.stop()}catch(e){}await sb.auth.signOut().catch(()=>{});location.hash='';location.reload()};
 (async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)start(data.session);else $('#login').classList.remove('hidden')})();
