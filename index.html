@@ -344,6 +344,14 @@
     .social-float-toggle.open svg{ transform:rotate(45deg); }
   }
 
+  /* 01/2027: khi phần hero (và 2 nút CTA "Khám phá năng lực" / "Kết nối hợp tác") còn trong màn
+     hình, tạm ẩn các nút nổi (Zalo, nút "+" mở nhanh các kênh liên hệ) để không đè lên CTA chính —
+     xem initHeroFloatToggle() trong script phía dưới. Tự hiện lại ngay khi cuộn qua khỏi hero. */
+  body.hero-in-view .zalo-float,
+  body.hero-in-view .social-float-toggle{
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .2s ease, box-shadow .2s ease;
+  }
+
   /* ---------------- bảng chỉ số nhỏ ở góc (thống kê số lượng sản phẩm/dịch vụ) ---------------- */
   .lht-stats-widget{ position:fixed; left:18px; bottom:20px; z-index:9997; }
   .lht-stats-toggle{
@@ -429,6 +437,15 @@
     .home-btn{ padding:7px 9px; font-size:0.68rem; gap:4px; }
     .home-btn .ic{ font-size:0.82rem; }
   }
+  /* 01/2027: trên màn rất hẹp, hàng tiêu đề (logo + tìm kiếm + Zalo + Kết nối ngay) quá chật,
+     khiến tên thương hiệu bị bóp về 0 và nút "Kết nối ngay" bị cắt chữ ở mép màn hình. Ẩn bớt
+     nút Zalo rời (đã có sẵn nút Zalo nổi + nút "Kết nối ngay" cũng trỏ tới Zalo) và rút gọn nút
+     "Kết nối ngay" về dạng chỉ-biểu-tượng để tên thương hiệu luôn hiển thị đủ, không bị cắt. */
+  @media (max-width:400px){
+    .zalo-icon-btn{ display:none; }
+    .cta-gold span{ display:none; }
+    .cta-gold{ padding:8px 10px; }
+  }
 
   /* ---------------- Hero ---------------- */
   /* 13/10/2026: ảnh nền hero đổi từ 1 ảnh tĩnh sang slideshow tự động chuyển (nhiều ảnh KCN/logistics
@@ -450,8 +467,8 @@
     opacity:0;
     animation:heroSlideFade 14s infinite;
   }
-  .hero-bg-slide:nth-child(1){ background-image:url('images/hero-industrial-park.jpg'); animation-delay:0s; }
-  .hero-bg-slide:nth-child(2){ background-image:url('images/hero-truck-container.jpg'); animation-delay:7s; }
+  .hero-bg-slide:nth-child(1){ background-image:url('https://lehoaithanh.org/trung-ga/img/kho-lanh.webp'); animation-delay:0s; }
+  .hero-bg-slide:nth-child(2){ background-image:url('https://lehoaithanh.org/trung-ga/img/cay-trung.webp'); animation-delay:7s; }
   @keyframes heroSlideFade{
     0%{opacity:0;}
     5%{opacity:1;}
@@ -1742,7 +1759,7 @@
   <div class="wrap hero-grid">
     <div class="portrait">
       <div class="portrait-frame">
-        <img src="images/hero-portrait.jpg" alt="Lê Hoài Thanh — CEO Lê Hoài Thanh Industrial &amp; Logistics Investment Advisory">
+        <img src="images/hero-portrait.jpg" alt="Lê Hoài Thanh — Trứng gà sỉ, vận chuyển &amp; kho xưởng khép kín">
       </div>
       <div class="portrait-caption">
         <div class="name">Lê Hoài Thanh</div>
@@ -1751,12 +1768,12 @@
     </div>
 
     <div class="hero-mid">
-      <div class="eyebrow-script" data-i18n="hero.eyebrow">Dời đúng. Chạy ngay.</div>
+      <div class="eyebrow-script" data-i18n="hero.eyebrow">Nguồn ổn định. Giao đúng hẹn.</div>
       <h1>Lê Hoài Thanh</h1>
       <h2 class="sub" data-i18n="hero.subtitle">Cung Cấp Trứng Gà Sỉ Cho Đại Lý · Vận Chuyển &amp; Kho Xưởng Khép Kín</h2>
       <div class="pill-line">
-        <a href="#bds-cong-nghiep"><span class="n">01</span> <span data-i18n="nav.industrial-re">BĐS công nghiệp</span></a>
-        <a href="#logistics-xe-nang"><span class="n">02</span> <span data-i18n="nav.logistics-forklift">Phát Triển Dự Án</span></a>
+        <a href="#trung-ga-si"><span class="n">01</span> <span data-i18n="pill.eggs">Trứng gà sỉ</span></a>
+        <a href="#nang-luc-truoc-day"><span class="n">02</span> <span data-i18n="pill.history">Kinh nghiệm trước đây</span></a>
       </div>
       <p class="lede" data-i18n="hero.lede">Tôi xây dựng một công việc khép kín, làm đều mỗi ngày: tìm nguồn trứng gà chất lượng, tự vận chuyển và lưu kho, rồi cung cấp sỉ trực tiếp cho đại lý và vựa — không qua trung gian, giao đúng hẹn, giá ổn định. Song song đó, tôi nhận tư vấn xây dựng kênh nội dung và mạng xã hội cho doanh nghiệp muốn phát triển thương hiệu trên các nền tảng online.</p>
       <div class="hero-ctas">
@@ -1773,7 +1790,7 @@
   <div class="wrap">
     <div class="hero-scene">
       <div class="hero-scene-photo">
-        <img src="images/hero-main.jpg" alt="Lê Hoài Thanh tại lễ ký kết đầu tư — uy tín và kinh nghiệm thực tế">
+        <img src="https://lehoaithanh.org/trung-ga/img/xe-hang.webp" alt="Trứng gà đóng cây, xếp lên xe tải giao hàng mỗi ngày">
         <div class="hero-scene-badge">
           <img src="images/logo.jpg" alt="Logo Lê Hoài Thanh">
           <b>LÊ HOÀI THANH</b>
@@ -1793,14 +1810,48 @@
   </div>
 </section>
 
-<section class="asset-lookup-bar">
-  <div class="wrap asset-lookup-inner">
-    <div class="asset-lookup-label">🔎 Tra cứu theo Mã tài sản</div>
-    <div class="asset-lookup-toolbar">
-      <input type="text" id="asset-lookup-input" placeholder="Nhập mã tài sản, VD: LHT-00001" aria-label="Tra cứu theo mã tài sản" inputmode="text">
-      <button type="button" id="asset-lookup-btn" class="btn primary">Tra cứu →</button>
+<!-- ============ TRỨNG GÀ SỈ — NGHỀ CHÍNH (thêm 01/2027, ảnh lấy lại từ /trung-ga/) ============ -->
+<section class="pillar-section" id="trung-ga-si">
+  <div class="wrap">
+    <div class="pillar-head">
+      <div>
+        <div class="kicker" data-i18n="section.eggs.kicker">Nghề chính</div>
+        <h2 data-i18n="section.eggs.title">Trứng Gà Sỉ — Vận Chuyển — Kho Xưởng Khép Kín</h2>
+        <p class="desc" data-i18n="section.eggs.intro">Nguồn trứng gà chất lượng, tự vận chuyển và lưu kho, cung cấp sỉ trực tiếp cho đại lý và vựa — không qua trung gian, giao đúng hẹn mỗi ngày.</p>
+      </div>
+      <a class="btn primary" href="https://lehoaithanh.org/trung-ga/?v=2" target="_blank" rel="noopener" data-i18n="section.eggs.cta">Xem bảng giá &amp; lập kế hoạch →</a>
     </div>
-    <div class="asset-lookup-msg" id="asset-lookup-msg" hidden></div>
+
+    <div class="region-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin-bottom:26px;">
+      <div class="region-card" style="--accent:#E03C31; padding:0; overflow:hidden;">
+        <div class="lht-photo"><img src="https://lehoaithanh.org/trung-ga/img/xe-hang.webp" alt="Trứng gà đóng cây, xếp lên xe giao hàng" style="width:100%; aspect-ratio:4/3; object-fit:cover; display:block;"></div>
+        <div style="padding:14px 18px 18px;">
+          <h3 style="margin:0;" data-i18n="section.eggs.photo1.title">Đóng cây, xếp lên xe giao hàng</h3>
+          <div class="tag" data-i18n="section.eggs.photo1.tag">Tự vận chuyển, giao đúng hẹn mỗi ngày</div>
+        </div>
+      </div>
+      <div class="region-card" style="--accent:#E03C31; padding:0; overflow:hidden;">
+        <div class="lht-photo"><img src="https://lehoaithanh.org/trung-ga/img/kho-lanh.webp" alt="Phòng trữ trứng có máy lạnh, trứng xếp trên pallet" style="width:100%; aspect-ratio:4/3; object-fit:cover; display:block;"></div>
+        <div style="padding:14px 18px 18px;">
+          <h3 style="margin:0;" data-i18n="section.eggs.photo2.title">Kho lạnh, trứng xếp pallet</h3>
+          <div class="tag" data-i18n="section.eggs.photo2.tag">Kho xưởng khép kín, bảo quản đúng chuẩn</div>
+        </div>
+      </div>
+      <div class="region-card" style="--accent:#E03C31; padding:0; overflow:hidden;">
+        <div class="lht-photo"><img src="https://lehoaithanh.org/trung-ga/img/cay-trung.webp" alt="Từng cây trứng có thẻ nguồn gốc rõ ràng" style="width:100%; aspect-ratio:4/3; object-fit:cover; display:block;"></div>
+        <div style="padding:14px 18px 18px;">
+          <h3 style="margin:0;" data-i18n="section.eggs.photo3.title">Từng cây có thẻ nguồn gốc</h3>
+          <div class="tag" data-i18n="section.eggs.photo3.tag">Minh bạch nguồn hàng, đủ hóa đơn chứng từ</div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="about-list" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px 18px;">
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12l3 3 5-6"/><circle cx="12" cy="12" r="9"/></svg><span data-i18n="section.eggs.feat1">An toàn thực phẩm, có hồ sơ chứng nhận</span></li>
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12l3 3 5-6"/><circle cx="12" cy="12" r="9"/></svg><span data-i18n="section.eggs.feat2">Đủ hóa đơn, chứng từ cho kế toán</span></li>
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12l3 3 5-6"/><circle cx="12" cy="12" r="9"/></svg><span data-i18n="section.eggs.feat3">Nhận số lượng lớn, từ 50 cây mỗi đợt</span></li>
+      <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12l3 3 5-6"/><circle cx="12" cy="12" r="9"/></svg><span data-i18n="section.eggs.feat4">Giao tận nơi tại Bình Dương &amp; các tỉnh lân cận</span></li>
+    </ul>
   </div>
 </section>
 
@@ -1857,7 +1908,7 @@
          năng lực — nội dung được viết lại/rút gọn từ tài liệu nội bộ "Hệ thống thông tin bất động
          sản" của Lê Hoài Thanh, không chạm vào bất kỳ API/Supabase/collection nào, chỉ là nội dung
          tĩnh thêm mới trong khối about-block hiện có. -->
-    <div class="about-block">
+    <div class="about-block" id="nang-luc-truoc-day" style="scroll-margin-top:76px;">
       <div class="about-subhead">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
         <span data-i18n="section.about.cap.head">Năng lực định vị tài sản &amp; thương hiệu cá nhân</span>
@@ -2005,6 +2056,17 @@
         </ul>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="asset-lookup-bar">
+  <div class="wrap asset-lookup-inner">
+    <div class="asset-lookup-label">🔎 Tra cứu theo Mã tài sản</div>
+    <div class="asset-lookup-toolbar">
+      <input type="text" id="asset-lookup-input" placeholder="Nhập mã tài sản, VD: LHT-00001" aria-label="Tra cứu theo mã tài sản" inputmode="text">
+      <button type="button" id="asset-lookup-btn" class="btn primary">Tra cứu →</button>
+    </div>
+    <div class="asset-lookup-msg" id="asset-lookup-msg" hidden></div>
   </div>
 </section>
 
@@ -3897,6 +3959,21 @@
       a.addEventListener('click', goToAbout);
     });
     if (location.hash === '#ve-le-hoai-thanh') revealAbout();
+  })();
+
+  // =========================================================================
+  // 01/2027: ẩn tạm các nút nổi (Zalo, nút "+") trong lúc phần hero còn hiển thị, để không đè lên
+  // 2 nút CTA chính của hero trên di động — không đụng tới luồng Zalo/điện thoại, chỉ thêm/bỏ class
+  // "hero-in-view" trên <body> theo IntersectionObserver của .hero-ctas.
+  (function initHeroFloatToggle(){
+    var ctas = document.querySelector('.hero-ctas');
+    if (!ctas || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        document.body.classList.toggle('hero-in-view', entry.isIntersecting);
+      });
+    }, { threshold: 0 });
+    io.observe(ctas);
   })();
 
   // =========================================================================
@@ -6112,7 +6189,23 @@
     "detail.aria-label": "Product/Service Details",
     "common.zalo-label": "Message on Zalo",
     "header.cta-connect": "Connect Now",
-    "hero.eyebrow": "Seeing the value behind every asset.",
+    "hero.eyebrow": "Stable supply. On-time delivery.",
+    "pill.eggs": "Wholesale Eggs",
+    "pill.history": "Prior Experience",
+    "section.eggs.kicker": "Core Business",
+    "section.eggs.title": "Wholesale Eggs — Transport — Closed-Loop Warehousing",
+    "section.eggs.intro": "Quality eggs, sourced, transported and warehoused by me, supplied wholesale directly to distributors and traders — no middlemen, on-time delivery every day.",
+    "section.eggs.cta": "View pricing &amp; plan supply →",
+    "section.eggs.photo1.title": "Packed and loaded for delivery",
+    "section.eggs.photo1.tag": "Self-run transport, on-time every day",
+    "section.eggs.photo2.title": "Cold storage, palletized",
+    "section.eggs.photo2.tag": "Closed-loop warehousing, properly preserved",
+    "section.eggs.photo3.title": "Every crate carries a traceability tag",
+    "section.eggs.photo3.tag": "Transparent sourcing, full invoices &amp; documentation",
+    "section.eggs.feat1": "Food safety, certified sourcing",
+    "section.eggs.feat2": "Full invoices &amp; documentation for accounting",
+    "section.eggs.feat3": "Bulk orders, from 50 crates per batch",
+    "section.eggs.feat4": "Delivered to Bình Dương &amp; nearby provinces",
     "hero.subtitle": "Wholesale Chicken Eggs for Distributors · Self-Run Transport & Warehousing",
     "hero.lede": "I run one closed-loop operation, every single day: sourcing quality chicken eggs, transporting and warehousing them myself, then supplying wholesale directly to distributors and traders — no middlemen, on-time delivery, stable pricing. Alongside this, I offer content and social-media channel-building consulting for businesses building their online brand.",
     "hero.cta-primary": "Explore Our Capabilities →",
@@ -6722,7 +6815,23 @@
     "detail.aria-label": "產品／服務詳情",
     "common.zalo-label": "傳訊息至 Zalo",
     "header.cta-connect": "立即聯繫",
-    "hero.eyebrow": "看見資產背後的價值。",
+    "hero.eyebrow": "穩定供應，準時交貨。",
+    "pill.eggs": "雞蛋批發",
+    "pill.history": "過往經歷",
+    "section.eggs.kicker": "核心業務",
+    "section.eggs.title": "雞蛋批發 — 運輸 — 閉環倉儲",
+    "section.eggs.intro": "優質雞蛋，由本人親自採購、運輸與倉儲，直接批發供應給經銷商與批發商——不經中間商，每日準時交貨。",
+    "section.eggs.cta": "查看報價與供應計劃 →",
+    "section.eggs.photo1.title": "裝箱並裝車配送",
+    "section.eggs.photo1.tag": "自營運輸，每日準時",
+    "section.eggs.photo2.title": "冷藏倉庫，棧板存放",
+    "section.eggs.photo2.tag": "閉環倉儲，妥善保存",
+    "section.eggs.photo3.title": "每箱皆有溯源標籤",
+    "section.eggs.photo3.tag": "貨源透明，發票憑證齊全",
+    "section.eggs.feat1": "食品安全，具認證文件",
+    "section.eggs.feat2": "發票憑證齊全，便於做賬",
+    "section.eggs.feat3": "大批量供應，每批至少50件",
+    "section.eggs.feat4": "平陽省及周邊省份均可送達",
     "hero.subtitle": "雞蛋批發供應予經銷商・自營運輸與倉儲",
     "hero.lede": "我每天運作一條閉環作業:尋找優質雞蛋貨源,親自負責運輸與倉儲,再直接批發給經銷商與批發商——不經中間商、準時交貨、價格穩定。同時,我也為想在網路平台上建立品牌的企業提供內容與社群媒體頻道建設諮詢。",
     "hero.cta-primary": "探索我們的服務能力 →",
@@ -7332,7 +7441,23 @@
     "detail.aria-label": "製品・サービス詳細",
     "common.zalo-label": "Zaloでメッセージ",
     "header.cta-connect": "今すぐ連絡",
-    "hero.eyebrow": "すべての資産の裏にある価値を見出す。",
+    "hero.eyebrow": "安定供給。時間通りの配送。",
+    "pill.eggs": "鶏卵卸売",
+    "pill.history": "これまでの経験",
+    "section.eggs.kicker": "本業",
+    "section.eggs.title": "鶏卵卸売 — 輸送 — 閉鎖型倉庫管理",
+    "section.eggs.intro": "良質な鶏卵を自ら仕入れ、輸送し、倉庫管理したうえで、卸売業者や仲買業者に直接卸売——中間業者を介さず、毎日時間通りに配送します。",
+    "section.eggs.cta": "価格表を見て供給計画を立てる →",
+    "section.eggs.photo1.title": "梱包して配送車に積み込み",
+    "section.eggs.photo1.tag": "自社運営の輸送、毎日時間通り",
+    "section.eggs.photo2.title": "冷蔵倉庫、パレット保管",
+    "section.eggs.photo2.tag": "閉鎖型倉庫管理、適切な保存",
+    "section.eggs.photo3.title": "各箱にトレーサビリティタグ付き",
+    "section.eggs.photo3.tag": "仕入れの透明性、請求書・証憑完備",
+    "section.eggs.feat1": "食品安全、認証書類あり",
+    "section.eggs.feat2": "経理用の請求書・証憑完備",
+    "section.eggs.feat3": "大ロット対応、1回あたり50箱から",
+    "section.eggs.feat4": "ビンズオン省および近隣省へ配送",
     "hero.subtitle": "卸売業者向け鶏卵卸売・自社運営の輸送と倉庫管理",
     "hero.lede": "私は毎日一つの閉じたサイクルを運営しています:良質な鶏卵の仕入れ、自社での輸送と倉庫管理、そして卸売業者や仲買業者への直接卸売——中間業者を介さず、毎日の時間通りの配送と安定した価格を実現しています。同時に、オンラインでブランドを構築したい企業向けに、コンテンツ・SNSチャネル構築のコンサルティングも行っています。",
     "hero.cta-primary": "私たちの強みを見る →",
