@@ -1,4 +1,4 @@
-2027-01-01T07:22:18.751Z
+2027-01-01T17:37:46.549Z
 VL1 bang=:14 ghiban=11 tran=0
 VL2 bang=:14 ghiban=12 tran=0
 PL bang=:20 ghiban=11 tran=0
@@ -27,7 +27,7 @@ QA1 bang=:12 ghiban=11 tran=0
 AE1 bang=:14 ghiban=0 tran=0
 IR1 bang=:18 ghiban=21 tran=0
 IN1 bang=:14 ghiban=12 tran=0
-AU1 bang=:12 ghiban=13 tran=0
+AU1 bang=:12 ghiban=11 tran=0
 PT1 bang=:18 ghiban=12 tran=0
 NL1 bang=:18 ghiban=14 tran=0
 BE1 bang=:18 ghiban=12 tran=0
