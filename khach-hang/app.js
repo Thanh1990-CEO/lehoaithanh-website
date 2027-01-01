@@ -97,7 +97,7 @@ const keu = thu => {
 };
 let gioKeu = new Date().getHours();
 setInterval(() => { const h = new Date().getHours(); if (h === gioKeu) return; gioKeu = h; if (uid && h >= 7 && h <= 21) keu() }, 15e3);
-const theChuong = () => `<div class="go"><b>Chuông và giọng nói "Làm việc đi"</b><p class="m" style="margin:4px 0 10px">Kêu mỗi giờ khi app đang mở. App đã đóng thì máy báo bằng tiếng thông báo của máy.</p><div class="r"><button data-nghe>Nghe thử</button><button data-chuong aria-pressed="${coKeu()}">${coKeu() ? 'Đang bật' : 'Đang tắt'}</button></div></div>`;
+const theChuong = () => `<div class="go"><b>Chuông và giọng nói "Làm việc đi"</b><p class="m" style="margin:4px 0 10px">Kêu mỗi giờ và kêu ngay khi có khách để lại số, lúc app đang mở. App đã đóng thì máy báo bằng tiếng thông báo của máy.</p><div class="r"><button data-nghe>Nghe thử</button><button data-chuong aria-pressed="${coKeu()}">${coKeu() ? 'Đang bật' : 'Đang tắt'}</button></div></div>`;
 const theNhac = () => theNhac0() + theChuong();
 const theNhac0 = () => mayBat ? '<p class="m" style="margin-top:20px"><b>Đang bật nhắc mỗi giờ,</b> từ 7h đến 21h hằng ngày.</p>' : `<div class="go" style="border:2px solid var(--red)"><b>Nhắc tìm khách mới mỗi giờ</b><p class="m" style="margin:4px 0 10px">Từ 7h đến 21h hằng ngày. Bật một lần là chạy mãi.</p><button class="p w" data-bn>Bật nhắc mỗi giờ</button></div>`;
 const moiBat = () => {
@@ -111,7 +111,7 @@ const xuWeb = async (w, s) => {
   const cu = D.find(r => r.sdt.includes(p));
   if (cu) { if (!dong(cu) && !await save(cu, { trang_thai: cu.trang_thai === 'Đã chốt' ? 'Đã chốt' : 'Quan tâm', hen_lai: ngay(1) })) return }
   else { const { data, error } = await sb.from(T).insert({ ten: w.name, sdt: p ? [p] : [], nhom: w.collection === 'trung-ga' ? 'Trứng Gà' : 'Xây Dựng Kênh Online', nguon: 'Khách để lại số trên web', ghi_chu: [w.listing_title, w.message].filter(Boolean).join('. '), trang_thai: 'Quan tâm', hen_lai: ngay(1), da_bam_at: new Date().toISOString() }).select(); if (error) return toast('Chưa lưu được, thử lại nhé.'); D.push(data[0]) }
-  await sb.from('web_leads').update({ status: 'added' }).eq('id', w.id).select('id'); WL = WL.filter(x => x !== w); ve(); toast('Đã lưu khách. Mai app nhắc hỏi lại.');
+  await sb.from('web_leads').update({ status: 'added' }).eq('id', w.id).select('id'); WL = WL.filter(x => x.id !== w.id); ve(); toast('Đã lưu khách. Mai app nhắc hỏi lại.');
 };
 const viecTiep = () => { const h = new Date().getHours(), N = nhanhNay().filter(o => o.x < o.t && (o.kenh !== 'goi' || (h >= 8 && h < 17))); return chonNhanh(N, h) };
 const giuc = () => {
@@ -125,8 +125,35 @@ const lamNgay = o => { if (o) return lamViec(o.nhom); phien = den().map(r => r.i
 const moLink = u => { const k = new URL(u, location.href).searchParams.get('lam'); if (!k) return false; history.replaceState(null, '', location.pathname); if (document.querySelector('dialog[open]')) return true; if (k === 'tim') { di('khach'); return true } di('nay'); if (k === 'web' && WL.length) return true; lamNgay(k === 'hen' ? null : viecTiep()); return true };
 const kiemPush = async () => { try { if (coPush() && Notification.permission === 'granted') { const g = await navigator.serviceWorker.ready; if (await g.pushManager.getSubscription()) { mayBat = true; veNay(); dangKy().catch(() => {}) } } } catch (e) {} };
 setInterval(() => { if (!document.hidden && uid && D.length && !$('v-nay').hidden) giuc() }, 6e4);
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (e.data?.type === 'chuong') return uid && keu(); if (e.data?.type === 'mo' && D.length) { await taiWeb(); veNay(); moLink(e.data.url) } });
-const taiWeb = async () => { const { data } = await sb.from('web_leads').select('*').eq('status', 'new').order('created_at', { ascending: false }).limit(20); WL = data || [] };
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (e.data?.type === 'chuong') return uid && keu(); if (e.data?.type === 'web') return doWeb(); if (e.data?.type === 'mo' && D.length) { await taiWeb(); veNay(); moLink(e.data.url); baoWeb() } });
+const taiWeb = async () => { const { data } = await sb.from('web_leads').select('*').eq('status', 'new').order('created_at', { ascending: false }).limit(20); if (data) WL = data };
+// Khách vừa để lại số trên web: app đang mở thì tự hiện trong 10 giây, kêu chuông nhắc lại tới khi bạn chạm vào màn hình.
+const daBao = new Set((() => { try { return JSON.parse(localStorage.getItem('dk_web')) || [] } catch (e) { return [] } })()), daKeu = new Set();
+let dangDo = false, canVe = false, henKeu = null;
+const loaNgoai = x => { try { if (navigator.audioSession) navigator.audioSession.type = x } catch (e) {} };
+const ngungKeu = () => { if (!henKeu) return; clearInterval(henKeu); henKeu = null; loaNgoai('auto') };
+const keuWeb = () => {
+  if (!coKeu()) return; ngungKeu(); let lan = 0;
+  const k = () => { if (++lan > 5) return ngungKeu(); keuLuc = Date.now(); loaNgoai('playback'); moTieng(); try { [0, .4, .8, 1.2].forEach(x => gioChuong(ac.currentTime + .05 + x)) } catch (e) {} setTimeout(() => henKeu && noi('Có khách mới vừa để lại số. Gọi khách ngay!'), 2000) };
+  henKeu = setInterval(k, 12e3); k();
+};
+addEventListener('pointerdown', ngungKeu);
+const baoWeb = () => {
+  const N = WL.filter(w => !daBao.has(w.id)); if (!N.length) return false; const w = N[0], p = norm(w.phone || ''), mo = document.querySelector('dialog[open]');
+  if (N.some(x => !daKeu.has(x.id))) { N.forEach(x => daKeu.add(x.id)); keuWeb(); if (mo) toast('Khách mới vừa để lại số: ' + w.name) }
+  if (mo && !(mo === $('sua') && mo.querySelector('[data-hoan]'))) return false;
+  N.forEach(x => daBao.add(x.id)); try { localStorage.setItem('dk_web', JSON.stringify([...daBao].slice(-100))) } catch (e) {}
+  const d = hop('Khách mới vừa để lại số', `<div><h3 style="font-size:20px">${esc(w.name)}</h3><div class="big" style="margin:4px 0">${dep(esc(p))}</div><small>${luc(w.created_at)}</small></div><p style="margin:0">${esc([w.listing_title, w.message].filter(Boolean).join('. '))}</p><button type="button" class="p" data-wg>Gọi ngay</button>${mob(p) ? '<button type="button" class="b" data-wz>Nhắn Zalo</button>' : ''}${N.length > 1 ? `<small>Còn ${N.length - 1} khách mới nữa ở màn hình Hôm nay.</small>` : ''}`);
+  d.oncancel = null; d.onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); hoan = Math.max(hoan, Date.now() + 3e5); if ($('v-nay').hidden) di('nay'); if (!('dong' in b.dataset)) xuWeb(w, b.dataset) }; return true;
+};
+const doWeb = async () => {
+  if (!uid || dangDo || document.hidden || document.querySelector('nav').hidden) return false; dangDo = true;
+  try {
+    const cu = WL.map(w => w.id).join(); await taiWeb(); if (cu !== WL.map(w => w.id).join()) canVe = true;
+    if (canVe && !$('yc')?.value && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) { canVe = false; veNay() } return baoWeb();
+  } catch (e) { return false } finally { dangDo = false }
+};
+setInterval(doWeb, 1e4);
 
 // ---- hôm nay ----
 const veNay = () => {
@@ -438,10 +465,10 @@ const tai = async () => {
   if (!x) { $('cho').textContent = 'Tài khoản này chưa được cấp quyền quản trị, quản lý hoặc kinh doanh.'; return }
   ({ D, L, M, KH, YC, V, NV, NL, WL } = x); H = x.H || { ten: 'Lê Hoài Thanh', sdt: '0399 831 228', cong_ty: '', cung_cap: '', email: '', dia_chi: '', muc_tieu: 20 };
   const dau = !$('cho').hidden; $('cho').hidden = true; document.querySelector('nav').hidden = false; ve(); if (!dau) return; di('nay');
-  await kiemPush(); if (!moLink(location.href) && !moiBat() && !giuc()) chanCua();
+  await kiemPush(); const quaLink = moLink(location.href); if (!baoWeb() && !quaLink && !moiBat() && !giuc()) chanCua();
 };
 const vao = s => { $('login').hidden = !!s; $('cho').hidden = !s; if (s) { uid = s.user.id; tai() } };
 $('login').onsubmit = async e => { e.preventDefault(); $('le').textContent = ''; const g = $('em').value.trim(), email = g.includes('@') ? g : norm(g) + '@taixe.kimhoanggia.vn'; const { data, error } = await sb.auth.signInWithPassword({ email, password: $('pw').value }); if (error) { $('le').textContent = 'Sai tên đăng nhập hoặc mật khẩu.'; return } $('pw').value = ''; vao(data.session) };
 sb.auth.getSession().then(({ data }) => vao(data.session));
-let moLuc = ngay(); document.addEventListener('visibilitychange', () => { if (!document.hidden && uid && moLuc !== ngay()) { moLuc = ngay(); tai() } else if (!document.hidden && uid && D.length && !$('v-nay').hidden && !document.querySelector('dialog[open]') && !$('yc')?.value) taiWeb().then(() => { veNay(); giuc() }) });
+let moLuc = ngay(); document.addEventListener('visibilitychange', () => { if (!document.hidden && uid && moLuc !== ngay()) { moLuc = ngay(); tai() } else if (!document.hidden && uid && D.length) doWeb().then(b => { if (!b && !$('v-nay').hidden && !document.querySelector('dialog[open]') && !$('yc')?.value) { veNay(); giuc() } }) });
 }
