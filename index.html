@@ -48,24 +48,20 @@
   @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
   :root{
-    /* ---- LHT Design System v5 (13/10/2026) — theo đúng bảng màu của batdongsan.com.vn
-       (xem yêu cầu "làm theo màu sắc trang batdongsan.com.vn"): nền trắng + chữ xám than trung tính
-       + MỘT màu đỏ-cam rực làm điểm nhấn duy nhất (nút, link, hover, viền active) — không dùng vàng
-       ánh kim nữa (trang tham chiếu không có vàng). Giá trị lấy trực tiếp từ màu đã đo được trên
-       batdongsan.com.vn: đỏ accent rgb(224,60,49)/#E03C31, chữ chính rgb(44,44,44)/#2C2C2C, chữ phụ
-       rgb(153,153,153)/#999999, viền rgb(226,226,226)/#E2E2E2, nền phụ rgb(242,242,242)/#F2F2F2.
-       Toàn bộ site tham chiếu qua các biến --lht-* / --navy / --gold bên dưới nên chỉ cần đổi
-       giá trị ở đây là áp dụng xuyên suốt, không đổi nội dung/cấu trúc/API. Một số nơi dùng màu
-       rgba() viết trực tiếp (không qua biến) đã được dò và cập nhật tương ứng — xem ghi chú tại
-       từng vị trí trong file (ví dụ overlay ảnh hero). */
-    --lht-navy:#2C2C2C;       /* xám than trung tính (như batdongsan.com.vn) — chữ chính, heading, footer, badge */
+    /* ---- LHT Design System v6 (01/2027) — đổi điểm nhấn thương hiệu từ đỏ-cam sang XANH LÁ + TRẮNG
+       theo yêu cầu gắn với ngành trứng gà sạch (nổi bật, tươi, sạch). Toàn bộ site tham chiếu qua
+       các biến --lht-* / --navy / --gold bên dưới nên chỉ cần đổi giá trị ở đây là áp dụng xuyên
+       suốt toàn bộ trang (kể cả các mục lịch sử BĐS/Logistics/Dự án), không đổi nội dung/cấu trúc/API.
+       Một số nơi dùng màu hex viết trực tiếp (không qua biến, ví dụ --accent trên card, canvas chart)
+       đã được dò và cập nhật tương ứng — xem ghi chú tại từng vị trí trong file. */
+    --lht-navy:#2C2C2C;       /* xám than trung tính — chữ chính, heading, footer, badge (giữ nguyên để dễ đọc) */
     --lht-deep:#1A1A1A;       /* tối hơn — gradient/dark-surface */
     --lht-blue:#0D0D0D;       /* gần đen — điểm cuối gradient/viền trên nền tối */
-    --lht-gold:#E03C31;       /* ĐỎ-CAM accent duy nhất (giống batdongsan.com.vn) — CTA, số liệu, hover, viền active */
-    --lht-gold-light:#EC6459; /* đỏ nhạt hơn cho gradient highlight/hover sáng */
+    --lht-gold:#15803D;       /* XANH LÁ accent duy nhất (thay đỏ-cam cũ) — CTA, số liệu, hover, viền active */
+    --lht-gold-light:#34B668; /* xanh lá nhạt hơn cho gradient highlight/hover sáng */
     --lht-earth:#0D0D0D;      /* (không còn dùng làm accent riêng — gộp theo navy) */
-    --lht-amber:#C62F27;      /* đỏ đậm hơn — điểm đầu gradient/hover đậm */
-    --lht-fire:#C62F27;       /* (alias, giữ biến cũ không vỡ nơi còn tham chiếu) */
+    --lht-amber:#0B5C2E;      /* xanh lá đậm hơn — điểm đầu gradient/hover đậm */
+    --lht-fire:#0B5C2E;       /* (alias, giữ biến cũ không vỡ nơi còn tham chiếu) */
     --lht-white:#FFFFFF;
     --lht-light:#F2F2F2;      /* nền phụ xám rất nhạt, trung tính (như batdongsan.com.vn) */
     --lht-cream:#F7F7F7;      /* nền xám nhạt luân phiên */
@@ -455,7 +451,7 @@
      bộ bảng màu "Đỏ Rực & Vàng Kim" mới — xem biến --lht-navy/--lht-deep ở :root phía trên. */
   .hero-section{
     position:relative;
-    background:#3A080D url('images/hero-industrial-park.jpg') center 65% / cover no-repeat;
+    background:#0A2E1A url('https://lehoaithanh.org/trung-ga/img/kho-lanh.webp') center 65% / cover no-repeat;
     color:var(--ink-on-navy);
     padding-block:44px 0;
     overflow:hidden;
@@ -513,16 +509,16 @@
        tách hẳn khỏi nền tối phía sau thay vì chìm vào nền */
     box-shadow:
       0 0 0 5px var(--lht-white),
-      0 0 0 7px rgba(224,60,49,.32),
+      0 0 0 7px rgba(21,128,61,.32),
       0 22px 46px -16px rgba(18,20,23,.55),
-      0 0 46px -14px rgba(224,60,49,.45);
+      0 0 46px -14px rgba(21,128,61,.45);
   }
   .portrait-frame::after{
     content:'';
     position:absolute; inset:0;
     background:
       linear-gradient(180deg, rgba(62,39,35,0) 52%, rgba(62,39,35,0.55) 100%),
-      linear-gradient(100deg, rgba(224,60,49,0.16), transparent 45%);
+      linear-gradient(100deg, rgba(21,128,61,0.16), transparent 45%);
     pointer-events:none;
   }
   .portrait-frame svg{ width:78%; }
@@ -636,7 +632,7 @@
   .side-item:last-child{border-bottom:none;}
   .side-item .ic{
     width:30px; height:30px; border-radius:6px;
-    background:rgba(224,60,49,0.14);
+    background:rgba(21,128,61,0.14);
     display:flex; align-items:center; justify-content:center;
     color:var(--gold-light);
     flex:none;
@@ -652,9 +648,9 @@
        để ảnh tách khỏi nền và thu hút mắt nhìn hơn */
     box-shadow:
       0 0 0 5px var(--lht-white),
-      0 0 0 7px rgba(224,60,49,.32),
+      0 0 0 7px rgba(21,128,61,.32),
       0 22px 46px -16px rgba(18,20,23,.55),
-      0 0 46px -14px rgba(224,60,49,.45);
+      0 0 46px -14px rgba(21,128,61,.45);
   }
   .hero-scene-photo{ position:relative; width:100%; height:280px; overflow:hidden; background:var(--lht-deep); }
   .hero-scene-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -676,7 +672,7 @@
     padding:16px 20px;
     background:linear-gradient(100deg, rgba(21,29,33,.58) 0%, rgba(21,29,33,.32) 65%, transparent 100%);
     border-radius:10px;
-    border-left:3px solid rgba(224,60,49,.75);
+    border-left:3px solid rgba(21,128,61,.75);
   }
   .hero-scene-quote p{
     margin:0; font-family:'Oswald',sans-serif; font-weight:700; text-transform:none;
@@ -686,7 +682,7 @@
   }
   .hero-scene-quote span{
     display:block; margin-top:10px; font-family:'Inter',sans-serif; font-size:0.74rem; font-weight:600;
-    letter-spacing:0.1em; text-transform:uppercase; color:rgba(224,60,49,0.92);
+    letter-spacing:0.1em; text-transform:uppercase; color:rgba(21,128,61,0.92);
     text-shadow:0 1px 6px rgba(0,0,0,.5);
   }
   @media (max-width:640px){
@@ -916,13 +912,13 @@
   }
   .toolbar .chip svg{vertical-align:-2px; margin-right:4px;}
   .toolbar .chip:hover{border-color:var(--lht-gold); color:var(--navy);}
-  .toolbar .chip.has-selection{border-color:var(--lht-gold); background:rgba(224,60,49,0.14); color:var(--navy);}
+  .toolbar .chip.has-selection{border-color:var(--lht-gold); background:rgba(21,128,61,0.14); color:var(--navy);}
   .toolbar .chip .chip-count{font-weight:700; color:var(--gold-deep,#a3803f);}
   .pillar-section.on-navy .toolbar{background:var(--navy-2); border-color:var(--rule);}
   .pillar-section.on-navy .toolbar input{color:#fff;}
   .pillar-section.on-navy .toolbar input::placeholder{color:var(--ink-on-navy-dim);}
   .pillar-section.on-navy .toolbar .chip{background:var(--navy-2); border-color:var(--rule); color:var(--ink-on-navy);}
-  .pillar-section.on-navy .toolbar .chip.has-selection{border-color:var(--gold); background:rgba(224,60,49,0.16); color:#fff;}
+  .pillar-section.on-navy .toolbar .chip.has-selection{border-color:var(--gold); background:rgba(21,128,61,0.16); color:#fff;}
   .toolbar .btn{padding:9px 18px; white-space:nowrap;}
 
   /* thanh tra cứu theo Mã tài sản — độc lập với các thanh tìm kiếm theo mục ở dưới,
@@ -992,13 +988,13 @@
   .pillar-section.on-navy .listing-flag:hover, .pillar-section.on-navy .listing-flag:focus-visible{background:var(--navy); color:#fff;}
   .listing-card{
     display:grid; grid-template-columns:1.1fr 1fr; gap:0;
-    background:var(--lht-white); border:1px solid rgba(224,60,49,.16); border-radius:var(--lht-radius); overflow:hidden;
+    background:var(--lht-white); border:1px solid rgba(21,128,61,.16); border-radius:var(--lht-radius); overflow:hidden;
     box-shadow:var(--shadow); margin-bottom:30px;
     transition:box-shadow .18s ease, border-color .18s ease;
   }
   .listing-card:hover{
     border-color:var(--lht-gold);
-    box-shadow:0 14px 34px rgba(18,20,23,0.12), 0 0 0 3px rgba(224,60,49,.14);
+    box-shadow:0 14px 34px rgba(18,20,23,0.12), 0 0 0 3px rgba(21,128,61,.14);
   }
   @media (max-width:860px){ .listing-card{grid-template-columns:1fr;} }
 
@@ -1189,7 +1185,7 @@
   .listing-cta .btn.listing-share-btn.is-copied{background:var(--gold); border-color:var(--gold); color:var(--navy);}
   .listing-card.lht-deep-link-highlight{
     outline:3px solid var(--lht-gold); outline-offset:3px;
-    box-shadow:0 0 0 8px rgba(224,60,49,0.22);
+    box-shadow:0 0 0 8px rgba(21,128,61,0.22);
     transition:outline-color .3s ease, box-shadow .3s ease;
   }
 
@@ -1289,7 +1285,7 @@
   .listing-form-panel .field textarea{ min-height:90px; resize:vertical; font-family:inherit; }
   .listing-form-panel .field input:focus,
   .listing-form-panel .field textarea:focus,
-  .listing-form-panel select:focus{ outline:none; border-color:var(--lht-gold, #E03C31); }
+  .listing-form-panel select:focus{ outline:none; border-color:var(--lht-gold, #15803D); }
   /* 01/11/2026: khối thông tin người đăng tin (CTV) + nguồn tin — chèn bằng JS vào cuối mỗi form
      đăng tin (6 mục có giao dịch/tài sản), KHÔNG áp dụng cho mục Kiến thức & Media. Thuần CSS phụ
      trợ, không đổi field/logic cũ. */
@@ -1391,7 +1387,7 @@
     position:absolute; inset:0;
     background:
       linear-gradient(180deg, rgba(62,39,35,0) 55%, rgba(62,39,35,0.48) 100%),
-      linear-gradient(100deg, rgba(224,60,49,0.16), transparent 45%);
+      linear-gradient(100deg, rgba(21,128,61,0.16), transparent 45%);
     pointer-events:none;
   }
   .region-card h3{font-size:1rem; color:var(--navy);}
@@ -1583,7 +1579,7 @@
     cursor:pointer; transition:border-color .15s ease, background .15s ease, color .15s ease, transform .15s ease;
   }
   .brand-row button:hover, .brand-row button:focus-visible{
-    border-color:var(--lht-gold); background:rgba(224,60,49,0.12); color:var(--navy); transform:translateY(-1px);
+    border-color:var(--lht-gold); background:rgba(21,128,61,0.12); color:var(--navy); transform:translateY(-1px);
   }
 
   /* ---------------- Nav: nút nổi bật "Về Lê Hoài Thanh" ---------------- */
@@ -1823,21 +1819,21 @@
     </div>
 
     <div class="region-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); margin-bottom:26px;">
-      <div class="region-card" style="--accent:#E03C31; padding:0; overflow:hidden;">
+      <div class="region-card" style="--accent:#15803D; padding:0; overflow:hidden;">
         <div class="lht-photo"><img src="https://lehoaithanh.org/trung-ga/img/xe-hang.webp" alt="Trứng gà đóng cây, xếp lên xe giao hàng" style="width:100%; aspect-ratio:4/3; object-fit:cover; display:block;"></div>
         <div style="padding:14px 18px 18px;">
           <h3 style="margin:0;" data-i18n="section.eggs.photo1.title">Đóng cây, xếp lên xe giao hàng</h3>
           <div class="tag" data-i18n="section.eggs.photo1.tag">Tự vận chuyển, giao đúng hẹn mỗi ngày</div>
         </div>
       </div>
-      <div class="region-card" style="--accent:#E03C31; padding:0; overflow:hidden;">
+      <div class="region-card" style="--accent:#15803D; padding:0; overflow:hidden;">
         <div class="lht-photo"><img src="https://lehoaithanh.org/trung-ga/img/kho-lanh.webp" alt="Phòng trữ trứng có máy lạnh, trứng xếp trên pallet" style="width:100%; aspect-ratio:4/3; object-fit:cover; display:block;"></div>
         <div style="padding:14px 18px 18px;">
           <h3 style="margin:0;" data-i18n="section.eggs.photo2.title">Kho lạnh, trứng xếp pallet</h3>
           <div class="tag" data-i18n="section.eggs.photo2.tag">Kho xưởng khép kín, bảo quản đúng chuẩn</div>
         </div>
       </div>
-      <div class="region-card" style="--accent:#E03C31; padding:0; overflow:hidden;">
+      <div class="region-card" style="--accent:#15803D; padding:0; overflow:hidden;">
         <div class="lht-photo"><img src="https://lehoaithanh.org/trung-ga/img/cay-trung.webp" alt="Từng cây trứng có thẻ nguồn gốc rõ ràng" style="width:100%; aspect-ratio:4/3; object-fit:cover; display:block;"></div>
         <div style="padding:14px 18px 18px;">
           <h3 style="margin:0;" data-i18n="section.eggs.photo3.title">Từng cây có thẻ nguồn gốc</h3>
@@ -1918,27 +1914,27 @@
       </div>
 
       <div class="region-grid" style="margin-bottom:22px;">
-        <div class="region-card" style="--accent:#E03C31;">
+        <div class="region-card" style="--accent:#15803D;">
           <h3 style="margin:0 0 6px;" data-i18n="section.about.cap.cat1.title">Bất động sản công nghiệp</h3>
           <p style="font-size:0.82rem; color:var(--text-dim); margin:0;" data-i18n="section.about.cap.cat1.desc">Nhà xưởng, nhà máy, đất khu công nghiệp.</p>
         </div>
-        <div class="region-card" style="--accent:#E03C31;">
+        <div class="region-card" style="--accent:#15803D;">
           <h3 style="margin:0 0 6px;" data-i18n="section.about.cap.cat2.title">Kho bãi &amp; Logistics</h3>
           <p style="font-size:0.82rem; color:var(--text-dim); margin:0;" data-i18n="section.about.cap.cat2.desc">Kho vận, vận tải, xe nâng, chuỗi cung ứng.</p>
         </div>
-        <div class="region-card" style="--accent:#E03C31;">
+        <div class="region-card" style="--accent:#15803D;">
           <h3 style="margin:0 0 6px;" data-i18n="section.about.cap.cat3.title">Quỹ đất &amp; dự án đầu tư</h3>
           <p style="font-size:0.82rem; color:var(--text-dim); margin:0;" data-i18n="section.about.cap.cat3.desc">Đất nền quy mô, dự án phát triển dài hạn.</p>
         </div>
-        <div class="region-card" style="--accent:#E03C31;">
+        <div class="region-card" style="--accent:#15803D;">
           <h3 style="margin:0 0 6px;" data-i18n="section.about.cap.cat4.title">Bất động sản nhà ở</h3>
           <p style="font-size:0.82rem; color:var(--text-dim); margin:0;" data-i18n="section.about.cap.cat4.desc">Nhà phố, căn hộ, đất dân cư.</p>
         </div>
-        <div class="region-card" style="--accent:#E03C31;">
+        <div class="region-card" style="--accent:#15803D;">
           <h3 style="margin:0 0 6px;" data-i18n="section.about.cap.cat5.title">Bất động sản thương mại</h3>
           <p style="font-size:0.82rem; color:var(--text-dim); margin:0;" data-i18n="section.about.cap.cat5.desc">Mặt bằng kinh doanh, văn phòng, mặt tiền.</p>
         </div>
-        <div class="region-card" style="--accent:#E03C31;">
+        <div class="region-card" style="--accent:#15803D;">
           <h3 style="margin:0 0 6px;" data-i18n="section.about.cap.cat6.title">BĐS khai thác dòng tiền</h3>
           <p style="font-size:0.82rem; color:var(--text-dim); margin:0;" data-i18n="section.about.cap.cat6.desc">Tài sản cho thuê tạo thu nhập ổn định.</p>
         </div>
@@ -3190,7 +3186,7 @@
 <footer class="site" id="lien-he">
   <div class="wrap" style="display:flex; justify-content:center; padding-top:22px;" aria-hidden="true">
     <svg width="120" height="28" viewBox="0 0 120 28" role="presentation">
-      <defs><linearGradient id="footCurveGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8D6E63"/><stop offset="1" stop-color="#FFD54F"/></linearGradient></defs>
+      <defs><linearGradient id="footCurveGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B5C2E"/><stop offset="1" stop-color="#34B668"/></linearGradient></defs>
       <path d="M4 24 C 34 24, 34 4, 64 4 C 90 4, 94 14, 116 6" fill="none" stroke="url(#footCurveGrad)" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
     </svg>
   </div>
@@ -6003,8 +5999,8 @@
       const baseline = H - 20;
       const topPad = 16;
       const grad = ctx.createLinearGradient(0, topPad, 0, baseline);
-      grad.addColorStop(0, '#EC6459');
-      grad.addColorStop(1, '#C62F27');
+      grad.addColorStop(0, '#34B668');
+      grad.addColorStop(1, '#0B5C2E');
       months.forEach((mo, i) => {
         const h = mo.count > 0 ? Math.max(5, Math.round((mo.count / max) * (baseline - topPad))) : 2;
         const x = gap + i * (barW + gap);
