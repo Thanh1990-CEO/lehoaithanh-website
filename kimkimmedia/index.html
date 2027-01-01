@@ -75,5 +75,6 @@ const gui=async()=>{
  $('gui').disabled=$('lai').disabled=true;$('gui').textContent='Đang gửi…';let ok=false;
  try{const c=new AbortController(),k=setTimeout(()=>c.abort(),12000),r=await fetch(API,{method:'POST',signal:c.signal,headers:{'content-type':'application/json',apikey:KEY,prefer:'return=minimal'},body:JSON.stringify({name:v('ch')+' - '+v('ten'),phone:p,message,collection:'xay-kenh',listing_id:'kimkimmedia',listing_title:'Xây kênh online, đăng ký từ TikTok @kimkimmedia'})});clearTimeout(k);ok=r.ok}catch(x){}
  $('gui').disabled=$('lai').disabled=false;$('gui').textContent='Kiểm tra giúp tôi';gtag('event','dang_ky_xay_kenh',{da_luu:ok});xong(ok,p)};
+$('f').addEventListener('input',e=>{if(e.target.getAttribute('aria-invalid')==='true'){e.target.setAttribute('aria-invalid',false);$('er').textContent=''}});
 $('f').addEventListener('submit',e=>{e.preventDefault();gui()});$('lai').addEventListener('click',gui);
 }</script></body></html>
