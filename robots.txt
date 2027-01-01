@@ -4,3 +4,4 @@ Disallow: /admin.html
 Disallow: /crm.html
 
 Sitemap: https://lehoaithanh.org/sitemap.xml
+Sitemap: https://lehoaithanh.org/sitemap-trung-ga.xml
