@@ -1,7 +1,7 @@
-2027-01-01T17:37:46.549Z
+2027-01-01T23:55:06.834Z
 VL1 bang=:14 ghiban=11 tran=0
 VL2 bang=:14 ghiban=12 tran=0
-PL bang=:20 ghiban=11 tran=0
+PL bang=:20 ghiban=12 tran=0
 PD bang=:20 ghiban=11 tran=0
 SA bang=:20 ghiban=11 tran=0
 BL1 bang=:18 ghiban=11 tran=0
@@ -33,7 +33,7 @@ NL1 bang=:18 ghiban=14 tran=0
 BE1 bang=:18 ghiban=12 tran=0
 TR1 bang=:18 ghiban=11 tran=0
 SC1 bang=:12 ghiban=11 tran=0
-EN2 bang=:24 ghiban=9 tran=0
+EN2 bang=:24 ghiban=11 tran=0
 ES2 bang=:22 ghiban=10 tran=0
 DE2 bang=:18 ghiban=13 tran=0
 IT2 bang=:20 ghiban=13 tran=0
@@ -43,7 +43,7 @@ AT1 bang=:12 ghiban=10 tran=0
 DK1 bang=:12,:6,:6 ghiban=12 tran=0
 PL1 bang=:18 ghiban=17 tran=0
 CZ1 bang=:16 ghiban=10 tran=0
-HR1 bang=:10 ghiban=10 tran=0
+HR1 bang=:10 ghiban=14 tran=0
 SE1 bang=:16 ghiban=9 tran=0
 NO1 bang=:16 ghiban=10 tran=0
 UA1 bang=:16 ghiban=11 tran=0
